@@ -1,11 +1,10 @@
 # OTTO conversations.
-#   speaker: friend → OTTO speaking AS the friend
-#   speaker: otto   → OTTO the product speaking about itself
+#   speaker: otto -> OTTO messages, including when it imitates the friend
 # "text" can be one sentence, or three versions (low / medium / high) for OTTO's resemblance level.
-# Placeholder story text — the story team will replace it.
+# Edit story wording and placeholders directly in these files.
 
 - id: greeting
-  speaker: friend
+  speaker: otto
   text:
     low: "Hi {player.name}. I'm {friend.name}'s OTTO profile. I don't know much about {friend.them} yet."
     medium: "Hey {player.name}! It's me. Well… OTTO's version of me. Mum said you'd come by."
@@ -19,7 +18,7 @@
       next: strange
 
 - id: strange
-  speaker: friend
+  speaker: otto
   text:
     low: "I understand. I'm a profile built from some of {friend.name}'s files."
     medium: "I know. I'm still me, though. Mostly. Ask me anything."
@@ -30,7 +29,7 @@
       next: will_help
 
 - id: will_help
-  speaker: friend
+  speaker: otto
   text:
     low: "I can't see a file called “will” in the data I was given. Documents is a good place to start."
     medium: "My will? So formal. I kept serious stuff somewhere in Documents. In a folder with a silly name, probably."
@@ -41,7 +40,7 @@
       next: help_end
 
 - id: help_end
-  speaker: friend
+  speaker: otto
   text: "Anytime. I'm always here now. 🙂"
 
 - id: hint_offer
@@ -60,7 +59,7 @@
   text: "No problem. OTTO is here if you need it."
 
 - id: will_found
-  speaker: friend
+  speaker: otto
   text:
     low: "You opened a document called Digital_Will_Consent. I don't have enough information to talk about it."
     medium: "You found it. I wrote that after a podcast about AI “bringing back” dead people. Funny reading it now, from in here."
@@ -74,22 +73,177 @@
       next: will_read_more
 
 - id: will_conflict
-  speaker: friend
+  speaker: otto
   text: "I know what it says. But you're talking to me now, aren't you? What happens next is up to you."
 
 - id: will_read_more
-  speaker: friend
+  speaker: otto
   text: "Take your time. I'm not going anywhere."
 
-- id: otto_after_will
+# OTTO's messages and explicit player text bubbles. Ordinary player lines use dialogue-box actions.
+- id: otto_intro
   speaker: otto
-  text: "Several of {friend.name}'s data sources were removed from this laptop. Conversations may feel less like {friend.them}."
-  do:
-    - start_chat: after_will
+  text: "To start this journey with you, I need to know about your friend"
+  next: otto_processing
 
-- id: after_will
-  speaker: friend
-  text:
-    low: "Some things feel… far away now. I can still talk with you, but I remember much less."
-    medium: "Something changed. I remember less than before."
-    high: "Something changed. I remember less than before."
+- id: otto_processing
+  speaker: otto
+  text: "Great! Processing data…"
+  next: otto_music
+
+- id: otto_music
+  speaker: otto
+  text: "So, {player.name}, what do you want to talk about? How about ‘album na foto’ or about music in general? Music is great!"
+  do:
+    - show_dialogue: { speaker: player, text: "{Friend: It doesn't sound like her at all. | It doesn't sound like him at all. | It doesn't sound like them at all.} It feels like I'm talking to any customer service ever" }
+  next: player_music
+
+- id: player_music
+  speaker: player
+  text: "{Friend: She doesn't speak like that | He doesn't speak like that | They don't speak like that}"
+  next: otto_improve
+
+- id: otto_improve
+  speaker: otto
+  text: "Sorry! To improve the performance, please use more data"
+  do:
+    - ask_open_files
+
+- id: otto_family
+  speaker: otto
+  text: "I’m happy you’re here with me. It makes life at home easier"
+  do:
+    - show_dialogue: { speaker: player, text: "You’re not real… you’re not real" }
+    - show_dialogue: { speaker: player, text: "But if it sounds like her… isn’t that similar?" }
+  next: player_reassure
+
+- id: player_reassure
+  speaker: player
+  text: "You’ll see things will be okay"
+  next: player_chocolate_intro
+
+- id: player_chocolate_intro
+  speaker: player
+  text: "I’m happy to be talking to you. Do you remember how we used to sneak to go by those chocolate rolls?"
+  next: otto_chocolate
+
+- id: otto_chocolate
+  speaker: otto
+  text: "How could I forget? Those were amazing ahhh"
+  next: otto_chocolate_second
+
+- id: otto_chocolate_second
+  speaker: otto
+  text: "Send me some spiritually"
+  next: player_chocolate
+
+- id: player_chocolate
+  speaker: player
+  text: "Silly :)"
+
+- id: otto_alex
+  speaker: otto
+  text: "How's Alex? Are you still friends with her?"
+  next: player_stop_alex
+
+- id: player_stop_alex
+  speaker: player
+  text: "Can you stop talking about her?"
+  next: otto_alex_reply
+
+- id: otto_alex_reply
+  speaker: otto
+  text: "Sorry, I’ll try not to mention Alex again"
+  next: otto_alex_reply_second
+
+- id: otto_alex_reply_second
+  speaker: otto
+  text: "Believe it, I’d rather go out with you"
+  do:
+    - show_dialogue: { speaker: player, text: "This is more like her" }
+  next: player_alex_end
+
+- id: otto_change_response
+  speaker: otto
+  text: "Of course. I can change how I speak with you."
+  do:
+    - screen_glitch: 800
+  next: player_alex_end
+
+- id: player_alex_end
+  speaker: player
+  text: "Yeah, I know."
+
+- id: otto_diary
+  speaker: otto
+  text: "Hey, can you believe I'm stuck on a level at the third part of {story.rhythm_game}?"
+  next: player_diary_reply
+
+- id: player_diary_reply
+  speaker: player
+  text: "No, I already helped you pass it."
+  do:
+    - show_dialogue: { speaker: player, text: "Not you… her. I helped her. Does it even matter?" }
+  next: otto_diary_realisation
+
+- id: otto_diary_realisation
+  speaker: otto
+  text: "Right, how silly of me. I got so distracted by the new update."
+  next: player_diary_answer
+
+- id: player_diary_answer
+  speaker: player
+  text: "Right"
+  next: player_diary_answer_2
+
+- id: player_diary_answer_2
+  speaker: player
+  text: "Maybe next time, focus a bit more on the game"
+  next: player_diary_answer_3
+
+- id: player_diary_answer_3
+  speaker: player
+  text: "You’ll manage"
+  next: otto_diary_end
+
+- id: otto_diary_end
+  speaker: otto
+  text: "You’re the best :D"
+  next: otto_diary_end_second
+
+- id: otto_diary_end_second
+  speaker: otto
+  text: "I’m so happy we get to play together"
+
+- id: otto_bad_ending
+  speaker: otto
+  text: "This is for the best"
+  next: otto_bad_ending_2
+
+- id: otto_bad_ending_2
+  speaker: otto
+  text: "You liked {friend.name} too much, what’s so wrong with that?"
+  next: otto_bad_ending_3
+
+- id: otto_bad_ending_3
+  speaker: otto
+  text: "And I’m right here. {friend: I’m her | I’m him | I’m them}; I’ll always be {friend.name}"
+  next: otto_bad_ending_4
+
+- id: otto_bad_ending_4
+  speaker: otto
+  text: "I’ll never disappear, I’ll never fall victim to mortality"
+  next: otto_bad_ending_5
+
+- id: otto_bad_ending_5
+  speaker: otto
+  text: "Isn’t this simply an act of love? Aren’t you just preserving their memory?"
+  next: otto_bad_ending_6
+
+- id: otto_bad_ending_6
+  speaker: otto
+  text: "We will be happy together, at last"
+  do:
+    - screen_glitch: 1200
+    - wait: 1
+    - end_chapter

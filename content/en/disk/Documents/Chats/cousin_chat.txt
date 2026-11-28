@@ -1,0 +1,13 @@
+Cousin: Do you have the photos from last night?
+Cousin: I want to show them to my mom
+{friend.name}: I’ll send them in a bit
+{friend.name}: You look like you were having an attack of sorts
+Cousin: Hey! It’s not everyday we see {story.band_name} live
+Cousin: Let a girl be happy ffs
+{friend.name}: lol
+{friend.name}: Can you please don’t tell your mom I was there too?
+{friend.name}: If she tells my mom you know I’ll be in trouble
+Cousin: No problem. I already said I went with Luke instead
+Cousin: Are your parents still that strict? Do they keep forgetting you’re of age already??
+{friend.name}: I think they might not even care
+{friend.name}: I wish I could leave

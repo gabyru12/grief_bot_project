@@ -1,11 +1,7 @@
 # Game settings shared by all languages.
 
-# Kinds of data on the friend's laptop. OTTO asks permission per category (theme B),
-# and "Carry out the will" deletes every category except the ones in will_keeps.
+# Kinds of data stored in the simulated laptop.
 categories: [photos, chats, voice, diary, documents, video]
-
-# What the will allows to keep.
-will_keeps: [photos]
 
 # OTTO's resemblance level = how many granted categories still exist on the laptop.
 #   fewer than "medium"   → low
@@ -15,5 +11,17 @@ resemblance:
   medium: 2
   high: 4
 
-# Seconds without any click or key press before the "idle" event fires.
-idle_seconds: 45
+# Replace with the author's exact lockscreen hint lines from the script.
+lockscreen_hints:
+  - "[LOCKSCREEN HINT 1 — TODO]"
+  - "[LOCKSCREEN HINT 2 — TODO]"
+  - "[LOCKSCREEN HINT 3 — TODO]"
+
+# Story values used by clues and dialogue. Edit these directly as needed.
+story_placeholders:
+  anniversary_date: "10/26/25"
+  wrong_album: "A random album"
+  correct_album: "ADD ALBUM TITLE"
+  cousin_pet: "[ADD PET NAME]"
+  band_name: "[ADD BAND NAME]"
+  rhythm_game: "[RHYTHM GAME NAME — COLLEAGUE TO ADD]"

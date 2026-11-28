@@ -1,0 +1,13 @@
+files:
+  Digital_Will_Consent.pdf:
+    category: none
+    puzzle:
+      id: digital_will
+      title: "Digital Will"
+      hint: "My favourite album!"
+      answer: "{story.correct_album}"
+      initialError: "That album name was rejected."
+      before:
+        - speaker: player
+          text: "{Friend: Her | His | Their} favourite album? That's easy, \"{story.wrong_album}\"! We used to hear it all the time. It was really a good one."
+      successDialogue: "Oh… was it this?"

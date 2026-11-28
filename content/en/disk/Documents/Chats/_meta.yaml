@@ -1,4 +1,18 @@
 files:
-  chat_export_2023.txt:
+  cousin_chat.txt:
     category: chats
-    evidence: memory_claim   # used in a later chapter (theme C: verifying OTTO's memory)
+    memory: true
+    puzzle:
+      id: cousin_chat
+      title: "Chat with cousin"
+      hint: "I wrote it somewhere"
+      answer: "{story.cousin_pet}"
+  best_friend_chat.txt:
+    category: chats
+    memory: true
+    unlock: cousin_chat_opened
+    puzzle:
+      id: best_friend_chat
+      title: "Chat with best friend"
+      hint: "The concert I went to"
+      answer: "{story.band_name}"

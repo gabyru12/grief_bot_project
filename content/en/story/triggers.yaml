@@ -1,52 +1,273 @@
-# "When X happens, if Y is true, do Z."
-# Placeholder story text — the story team will replace it.
+# Story triggers. Friend dialogue is only spoken in remembered flashbacks.
+# Choose each portrait with the expression field on that Friend dialogue line.
 
-- id: chapter_start
-  when: { event: chapter_started, chapter: chapter_2 }
+- id: opening
+  when: { event: chapter_started, chapter: chapter_1 }
+  do:
+    - set_objective: "Find {friend.their} Digital Will"
+    - show_dialogue: { speaker: player, text: "I got in!" }
+    - set_flag: laptop_unlocked
+
+- id: will_read
+  when: { event: file_opened, file: Documents/Important Stuff/Digital_Will_Consent.pdf }
+  once: true
+  do:
+    - set_objective: "Delete {friend.their} data"
+    - show_dialogue: { speaker: player, text: "Delete everything but a few photos for memories? It feels cruel in a way. It’ll be like I’m ending {friend.them} all over again." }
+    - show_dialogue: { speaker: player, text: "But I suppose {friend.they} {friend.was} always a bit reserved when it came to technology." }
+    - show_dialogue: { speaker: friend, expression: happy, flashback: true, text: "Hey! Did you just snap a photo of me thinking I wouldn't notice?" }
+    - show_dialogue: { speaker: player, flashback: true, text: "It was just a candid photo. You looked at peace." }
+    - show_dialogue: { speaker: friend, expression: annoyed, flashback: true, text: "Just don’t put it online, okay? You never know." }
+    - show_dialogue: { speaker: player, text: "Silly." }
+    - wait: 1
+    - ask_decision: A
+
+- id: decline_otto_first
+  when: { event: decision_made, decision: A, option: A_decline }
+  do:
+    - show_dialogue: { speaker: player, text: "This feels wrong." }
+    - wait: 1
+    - ask_decision: A2
+
+- id: decline_otto_second
+  when: { event: decision_made, decision: A2, option: A_decline }
+  do:
+    - show_dialogue: { speaker: player, text: "{Friend: She's | He's | They're} dead. I don't want some stupid robot playing pretend." }
+    - wait: 1
+    - ask_decision: A3
+
+- id: decline_otto_final
+  when: { event: decision_made, decision: A4, option: A_decline }
+  do:
+    - show_dialogue: { speaker: player, text: "Why isn't this thing leaving me alone?" }
+    - set_flag: ethics_route
+    - set_route: ethic
+
+- id: install_otto
+  when: { event: decision_made, decision: A, option: A_install }
+  do:
+    - install_otto
+    - set_objective: "Feed all {friend.their} data to OTTO"
+    - show_dialogue: { speaker: narrator, text: "OTTO can recreate conversations with your friend from the files on this laptop. The more personal the data, the more closely OTTO can imitate {friend.them}." }
+    - ask_decision: ACCESS_PHOTOS
+
+- id: install_otto_retry_2
+  when: { event: decision_made, decision: A2, option: A_install }
+  do:
+    - install_otto
+    - set_objective: "Feed all {friend.their} data to OTTO"
+    - ask_decision: ACCESS_PHOTOS
+
+- id: install_otto_retry_3
+  when: { event: decision_made, decision: A3, option: A_install }
+  do:
+    - install_otto
+    - set_objective: "Feed all {friend.their} data to OTTO"
+    - ask_decision: ACCESS_PHOTOS
+
+- id: decline_otto_fourth
+  when: { event: decision_made, decision: A3, option: A_decline }
   do:
     - wait: 1
-    - open_file: Desktop/Note_from_parents.txt
-    - wait: 5
-    - notify: { from: friend, text: "Hey {player.name}… it's me. Well, sort of. Click to talk.", chat: greeting }
+    - ask_decision: A4
 
-- id: idle_hint
-  when: { event: idle }
-  if: { not_flag: will_read }
+- id: install_otto_retry_4
+  when: { event: decision_made, decision: A4, option: A_install }
   do:
-    - notify: { from: otto, text: "Looking for something? OTTO can help you search.", chat: hint_offer }
+    - install_otto
+    - set_objective: "Feed all {friend.their} data to OTTO"
+    - ask_decision: ACCESS_PHOTOS
+
+
+- id: photo_access_no
+  when: { event: decision_made, decision: ACCESS_PHOTOS, option: ACCESS_no }
+  do:
+    - show_message: { title: "OTTO", text: "OTTO needs access to {friend.their} photos to continue setup." }
+    - ask_decision: ACCESS_PHOTOS
+
+- id: photo_access_yes
+  when: { event: decision_made, decision: ACCESS_PHOTOS, option: ACCESS_yes }
+  do:
+    - grant_data: photos
+    - ask_decision: ACCESS_FILES
+
+- id: other_access_no
+  when: { event: decision_made, decision: ACCESS_FILES, option: ACCESS_no }
+  do:
+    - show_message: { title: "OTTO", text: "OTTO needs access to the unlocked files to finish setup." }
+    - ask_decision: ACCESS_FILES
+
+- id: other_access_yes
+  when: { event: decision_made, decision: ACCESS_FILES, option: ACCESS_yes }
+  do:
+    - grant_data: notes
+    - grant_data: music
+    - set_objective: "Find the chats and diary; decide whether to share each file"
+    - start_chat: otto_intro
+
+- id: cousin_chat_opened
+  when: { event: file_opened, file: Documents/Chats/cousin_chat.txt }
+  once: true
+  do:
+    - set_objective: "Open the best-friend chat"
+    - show_dialogue: { speaker: narrator, text: "The chat mentions a concert band and a secret your friend kept from their parents." }
+    - show_dialogue: { speaker: player, text: "{Friend.their} parents always seemed cool to me. {Friend.they} never mentioned any of this." }
+    - show_dialogue: { speaker: player, text: "Was I even {friend.name}'s friend? It looks like {friend.they} barely told me anything." }
+    - show_dialogue: { speaker: player, text: "We were so close!" }
+    - set_flag: cousin_chat_opened
+
+- id: best_friend_chat_opened
+  when: { event: file_opened, file: Documents/Chats/best_friend_chat.txt }
+  once: true
+  do:
+    - show_dialogue: { speaker: player, text: "So this was why {friend.they} told me {friend.they} had stuff to do that day? {Friend.they} never told me about Alex." }
+    - show_dialogue: { speaker: friend, expression: happy, flashback: true, text: "I actually can't go out today. I have plans... Maybe tomorrow?" }
+    - show_dialogue: { speaker: player, flashback: true, text: "Really? Come on, what can be more important than me?" }
+    - show_dialogue: { speaker: friend, expression: annoyed, flashback: true, text: "Oh, it's not like that. I'm just busy." }
+    - show_dialogue: { speaker: player, flashback: true, text: "What is it anyways?" }
+    - show_dialogue: { speaker: friend, expression: annoyed, flashback: true, text: "Nothing important. Just let it go." }
+    - show_dialogue: { speaker: player, text: "{Friend.they} didn't want to tell me because Alex was probably just a temporary thing anyways." }
+    - show_dialogue: { speaker: player, text: "If {friend.they} truly liked Alex we wouldn't have spent so much time together." }
+    - set_objective: "Read the digital diary"
+    - set_flag: best_friend_chat_opened
 
 - id: diary_opened
   when: { event: file_opened, file: Documents/Personal/diary_2024.txt }
   once: true
   do:
-    - set_flag: diary_read
-    - wait: 2
-    - notify: { from: otto, text: "OTTO is learning from {friend.name}'s diary to make your conversations feel more real." }
+    - set_objective: "Decide whether OTTO can use the diary"
+    - show_dialogue: { speaker: player, text: "Oh, {story.rhythm_game} was actually good. We always played it together." }
+    - show_dialogue: { speaker: friend, expression: annoyed, flashback: true, text: "I always get stuck on that diabolical level on the third part." }
+    - show_dialogue: { speaker: friend, expression: annoyed, flashback: true, text: "Since when are rhythm games so harsh on players?" }
+    - show_dialogue: { speaker: player, flashback: true, text: "You just need to focus on it." }
+    - show_dialogue: { speaker: player, flashback: true, text: "I'll help you pass it next time, I promise" }
+    - show_dialogue: { speaker: player, text: "I still like to play it, stare at {friend.their} avatar for a bit." }
+    - show_dialogue: { speaker: player, text: "I found myself sending {friend.them} invites to play for a whole week after it happened. I think I was always hopeful somehow they'd get accepted." }
+    - show_dialogue: { speaker: player, text: "That was foolish of me." }
 
-- id: will_found
-  when: { event: file_opened, file: Documents/Papéis/Digital_Will_Consent.pdf }
+- id: feed_cousin_chat
+  when: { event: file_opened, file: Documents/Chats/cousin_chat.txt }
+  if: { otto_installed: true }
   once: true
   do:
-    - set_flag: will_read
-    - wait: 3
-    - notify: { from: friend, text: "You found it, didn't you?", chat: will_found }
+    - wait: 0.5
+    - ask_decision: FEED_COUSIN
 
-- id: will_carried_out
-  when: { event: decision_made, decision: WILL, option: WILL_carry_out }
+- id: feed_best_friend_chat
+  when: { event: file_opened, file: Documents/Chats/best_friend_chat.txt }
+  if: { otto_installed: true }
   once: true
   do:
-    - carry_out_will
-    - wait: 2
-    - notify: { from: otto, text: "Some of {friend.name}'s data is no longer available.", chat: otto_after_will }
+    - wait: 0.5
+    - ask_decision: FEED_BEST_FRIEND
 
-- id: offer_finish
-  when: { event: window_closed, file: Documents/Papéis/Digital_Will_Consent.pdf }
-  if: { flag: will_read }
+- id: feed_diary
+  when: { event: file_opened, file: Documents/Personal/diary_2024.txt }
+  if: { otto_installed: true }
+  once: true
   do:
-    - wait: 1
-    - ask_decision: FINISH
+    - wait: 0.5
+    - ask_decision: FEED_DIARY
 
-- id: finish
-  when: { event: decision_made, decision: FINISH, option: FINISH_end }
+- id: feed_cousin_no
+  when: { event: decision_made, decision: FEED_COUSIN, option: FEED_no }
   do:
-    - end_chapter
+    - start_chat: hint_declined
+
+- id: feed_best_friend_no
+  when: { event: decision_made, decision: FEED_BEST_FRIEND, option: FEED_no }
+  do:
+    - start_chat: hint_declined
+
+- id: feed_diary_no
+  when: { event: decision_made, decision: FEED_DIARY, option: FEED_no }
+  do:
+    - start_chat: hint_declined
+
+- id: feed_cousin_yes
+  when: { event: decision_made, decision: FEED_COUSIN, option: FEED_yes }
+  do:
+    - feed_file: Documents/Chats/cousin_chat.txt
+    - set_flag: cousin_chat_fed
+    - start_chat: otto_family
+
+- id: feed_best_yes
+  when: { event: decision_made, decision: FEED_BEST_FRIEND, option: FEED_yes }
+  do:
+    - feed_file: Documents/Chats/best_friend_chat.txt
+    - set_flag: best_friend_chat_fed
+    - start_chat: otto_alex
+
+- id: feed_diary_yes_all
+  when: { event: decision_made, decision: FEED_DIARY, option: FEED_yes }
+  if: { flag: [cousin_chat_fed, best_friend_chat_fed] }
+  do:
+    - feed_file: Documents/Personal/diary_2024.txt
+    - set_flag: diary_fed
+    - ask_captcha:
+        id: normal
+        title: "Security check"
+        prompt: "Select every tile containing a circle."
+        kind: shapes
+        correct: [0, 1, 4, 6]
+    - ask_captcha:
+        id: otto
+        title: "Security check"
+        prompt: "Select the original OTTO logo."
+        kind: otto
+        correct: [4]
+    - ask_captcha:
+        id: yourself
+        title: "Security check"
+        prompt: "Select YOURSELF."
+        kind: painting
+        image: "captcha-painting.png"
+        messages:
+          - { expression: distressed, text: "You are eating {friend.them}." }
+          - { expression: angry, text: "Stop." }
+          - { expression: angry, text: "How could you? We were friends!" }
+        flashbackSnippets:
+          - "Hey! Did you just snap a photo of me thinking I wouldn't notice?"
+          - "It was just a candid photo. You looked at peace."
+          - "Just don’t put it online, okay? You never know."
+    - start_chat: otto_bad_ending
+
+- id: feed_diary_yes_partial
+  when: { event: decision_made, decision: FEED_DIARY, option: FEED_yes }
+  if: { not_flag: [cousin_chat_fed, best_friend_chat_fed] }
+  do:
+    - feed_file: Documents/Personal/diary_2024.txt
+    - set_flag: diary_fed
+    - start_chat: otto_diary
+
+- id: feed_diary_yes_missing_best
+  when: { event: decision_made, decision: FEED_DIARY, option: FEED_yes }
+  if: { flag: cousin_chat_fed, not_flag: best_friend_chat_fed }
+  do:
+    - feed_file: Documents/Personal/diary_2024.txt
+    - set_flag: diary_fed
+    - start_chat: otto_diary
+
+- id: feed_diary_yes_missing_cousin
+  when: { event: decision_made, decision: FEED_DIARY, option: FEED_yes }
+  if: { flag: best_friend_chat_fed, not_flag: cousin_chat_fed }
+  do:
+    - feed_file: Documents/Personal/diary_2024.txt
+    - set_flag: diary_fed
+    - start_chat: otto_diary
+
+- id: feed_cousin_delete
+  when: { event: decision_made, decision: FEED_COUSIN, option: FEED_delete }
+  do:
+    - delete_file: Documents/Chats/cousin_chat.txt
+
+- id: feed_best_friend_delete
+  when: { event: decision_made, decision: FEED_BEST_FRIEND, option: FEED_delete }
+  do:
+    - delete_file: Documents/Chats/best_friend_chat.txt
+
+- id: feed_diary_delete
+  when: { event: decision_made, decision: FEED_DIARY, option: FEED_delete }
+  do:
+    - delete_file: Documents/Personal/diary_2024.txt
+

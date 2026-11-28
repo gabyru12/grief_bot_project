@@ -1,0 +1,8 @@
+Chat with best friend
+
+{friend.name}: Are you there?
+Best friend: yeah, what's up?
+{friend.name}: You won't believe it, like, I'm so happy rn.
+Best friend: lol is this about Alex?
+{friend.name}: obviously. I talked to her today and we're going out!
+Best friend: you better keep me updated on how the date goes.

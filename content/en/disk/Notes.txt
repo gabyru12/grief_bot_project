@@ -1,0 +1,9 @@
+Things I don't want to forget
+
+The birthday photos are from {story.anniversary_date}. That was the night of the little party.
+
+My favourite album is {story.correct_album}. I never get tired of it.
+
+The pet's name is {story.cousin_pet}.
+
+The album title and pet name here are editable story placeholders for the group to replace.

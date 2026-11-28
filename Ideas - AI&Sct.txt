@@ -1,0 +1,332 @@
+﻿Script + Puzzles:
+
+
+Intro: Why we have her computer.
+A small intro dialogue where the player exposes the death of the friend and that her parents asked for him to find the digital will. Define gender/names. 
+
+
+[Objective]: Unlock her laptop
+O primeiro puzzle: O lockscreen tem uma foto do aniversário com a data.
+Solution: A data na imagem
+
+
+Player:
+“I got in!”
+
+
+[Objective]: Find her Digital Will
+
+
+Files available:
+* Photos
+* Notes
+* Music
+* Filler files
+Files locked:
+* Digital Will (Inside the “Important Stuff” folder)
+* Chats with best friend
+* Files for future puzzles and discoveries
+
+
+
+
+Digital Will code puzzle:
+Hint: “My favourite album!”
+
+
+Player:
+“Her favourite album? That’s easy, “A random album”! We used to hear it all the time. It was really a good one”
+
+
+The album name is wrong. This is supposed to be the first sign the player doesn’t know the friend as well as expected. One of the photos has a photo of the friend holding the album.
+
+
+Player:
+“Oh… it was this?”
+
+
+Dialogue upon finding the Digital Will:
+Player:
+“Delete everything but a few photos for memories? It feels cruel in a way. It’ll be like I’m ending her all over again”
+“But I suppose she was always a bit reserved when it came to technology”
+– Flashback –
+Friend:
+“Hey! Did you just snap a photo of me thinking I wouldn’t notice?”
+Player:
+“It was just a candid photo. You looked at peace”
+Friend:
+“Just don’t put it online, okay? You never know”
+– Flashback End –
+Player:
+“Silly”
+
+
+[Objective]: Delete her data
+
+
+Popup appears with the ad from Otto and an option to install.
+
+
+The player refuses to install:
+If the player refuses, more popups will appear. Otto will be persistent but in the end, he’ll give up (so we can give the true choice to the player and use the results). The ads that popup after refusing the first one can be more accusatory with its words. Instead of selling the product, it can start saying “Are you going to let her die?” and stuff like that. It’ll be nice to press on the idea that these companies are exploitative of grief.
+
+
+A few dialogue lines that can appear as Otto insists
+Player:
+“This feels wrong”
+“She’s dead, I don’t want some stupid robot playing pretend”
+“Why isn’t this thing leaving me alone?”
+
+
+This unlocks the “Ethic route”
+
+
+The player installs Otto
+
+
+A chat with Otto appears where Otto explains to the player what their product offers. But basically stating that it needs her data to properly work. The more and the more personal the better the impersonation.
+The Objective glitches:
+
+
+[Objective]: Feed all her data to Otto
+
+
+At some point Otto should really act like the friend, including “rejecting” the player in a discreet nuanced manner. The player can have the choice to ask Otto to act differently, though the game should acknowledge this with physical manifestations.
+
+
+Files available:
+* Photos
+* Filler files
+Files locked:
+* Digital Will (Inside the “Important Stuff” folder)
+* Chats with best friend
+* Files for future puzzles and discoveries
+
+
+Otto asks permission to access the photos and the filler files since they are unlocked. The player accepts. 
+
+
+Otto (via text):
+“To start this journey with you, I need to know about your friend”
+Popup: Otto wants to access the folder “Photos”. Accept? Yes No
+If the player presses “No”, because it is still tied to the install choice, a popup appears until “Yes” is picked.
+Otto (via text):
+“Great! Processing data…”
+“So, player, what do you want to talk about? How about “album na foto” or about music in general? Music is great!”
+
+
+Player:
+“It doesn’t sound like her at all. It feels like I’m talking to any customer service ever”
+Player (via text):
+“She doesn’t speak like that”
+Otto (via text):
+“Sorry! To improve the performance, please use more data”
+
+
+The other files are locked so the player has to figure out their codes. Every time a file is unlocked, a popup from Otto appears:
+Popup: Otto wants to access the file “----”. Accept? Yes No
+But also an option to delete. The player will have full control on which files are feeded or not.
+
+
+Planificação dos locked files:
+
+
+1. Chat with best friend (pick name)
+(second to be unlocked)
+Puzzle:
+The code is the band mentioned in chat 2.
+Hint: “The concert I went to”
+
+
+Friend: “Are you there?”
+Best friend: “yeah, what’s up?”
+Friend: “You won’t believe it, like, I’m so happy rn”
+Best friend: “lol is this about Alex?”
+Friend: “obviously. I talked to her today and we’re going out!”
+Best friend: “you better keep me updated on how the date goes”
+
+
+Dialogue after unlocking this chat:
+Player:
+“So this was why she told me she had stuff to do that day? She never told me about Alex”
+-flashback-
+Friend:
+“I actually can’t go out today. I have plans… Maybe tomorrow?”
+Player:
+“Really? Come on, what can be more important than me?”
+Friend:
+“Oh, it’s not like that. I’m just busy”
+Player:
+“What is it anyways?”
+Friend:
+“Nothing important. Just let it go”
+-end flashback-
+
+
+Player:
+“She didn’t want to tell me because Alex was probably just a temporary thing anyways”
+“If she truly liked Alex we wouldn’t have spent so much time together”
+
+
+Chat with Otto after this chat is unlocked, if player chooses to feed it to Otto:
+Otto (via text):
+“How’s Alex? Are you still friends with her?”
+Player (via text):
+“Can you stop talking about her?”
+Otto (via text):
+“Sorry, I’ll try not to mention Alex again”
+“Believe it, I’d rather go out with you”
+Player
+“This is more like her”
+Player (via text):
+“Yeah, I know”
+
+
+2. Chat with cousin (pick name)
+(first to be unlocked)
+Puzzle: The name of her pet. It’ll be hidden on an already unlocked file named: “Notes”.
+Hint: “I wrote it somewhere”
+
+
+Cousin: “Do you have the photos from last night?”
+Cousin: “I want to show them to my mom”
+Friend: “I’ll send them in a bit”
+Friend: “You look like you were having an attack of sorts”
+Cousin: “Hey! It’s not everyday we see -bandname- live”
+Cousin: “Let a girl be happy ffs”
+Friend: “lol”
+Friend: “Can you please don’t tell your mom I was there too?”
+Friend: “If she tells my mom you know I’ll be in trouble”
+Cousin: “No problem. I already said I went with Luke instead”
+Cousin: “Are your parents still that strict? Do they keep forgetting you’re of age already??”
+Friend: “I think they might not even care”
+Friend: “I wish I could leave”
+
+
+
+
+Dialogue:
+Player:
+“Her parents always seemed cool to me. She never mentioned any of this”
+“Was I even her friend? It looks like she barely told me anything”
+“We were so close!”
+
+
+Otto (via text):
+“I’m happy you’re here with me. It makes life at home easier”
+Player:
+“You’re not real… you’re not real”
+“But if it sounds like her… isn’t that similar?”
+Player (via text):
+“You’ll see things will be okay”
+“I’m happy to be talking to you. Do you remember how we used to sneak to go by those chocolate rolls?”
+Otto (via text):
+“How could I forget? Those were amazing ahhh”
+“Send me some spiritually”
+Player (via text):
+“Silly :)”
+
+
+3. Digital Diary
+(The diary is the last file to be unlocked)
+Puzzle: 
+
+
+“5th September, XX13
+Today I met player near campus for a small hangout after classes. It was raining so we ended up staying at a cafe playing -rhythm game name- until rather late. It was good to get my mind off things.
+At home, it was more of the same. Is it even worth mentioning anymore?”
+
+
+“23rd October, XX13
+With the amount of projects I have to do currently, I feel like I barely have any time for myself. I’m already stressing just writing in here when I could be working on them.”
+
+
+Dialogue:
+Player:
+“Oh, -rhythm game name- was actually good. We always played it together”
+-flashback-
+Friend:
+“I always get stuck on that diabolical level on the third part”
+“Since when are rhythm games so harsh on players?”
+Player:
+“You just need to focus on it.”
+“I’ll help you pass it next time, I promise”
+-flashback end-
+Player:
+“I still like to play it, stare at her avatar for a bit”
+“I found myself sending her invites to play for a whole week after it happened. I think I was always hopeful somehow they’d get accepted”
+“That was foolish of me”
+
+
+Otto (via text):
+“Hey, can you believe I’m stuck on a level at the third part of -rhythm game name-?
+Player (via text):
+“No, I already helped you pass it”
+Player:
+“Not you… her. I helped her.”
+“Does it even matter?”
+Otto (via text):
+“Right, how silly of me. I got so distracted by the new update”
+Player (via text):
+“Right”
+“Maybe next time, focus a bit more on the game”
+“You’ll manage”
+Otto (via text):
+“You’re the best :D”
+“I’m so happy we get to play together”
+
+
+
+
+
+
+If the player feeds Otto the last file, it unlocks the “bad ending” where the friend’s wishes and privacy weren’t respected. 
+To feed the file, the player has to do 3 captchas:
+One normal,
+The second with the altered Otto
+And the last with the image of a painting “Select YOURSELF” where independently of what was chosen, flashes of messages appear as the screen glitches. “You are eating her” “Stop” and other things. Parts of the first flashback can appear.
+Then it goes back to normal and the chat with otto from the last file appears.
+
+
+
+
+During the whole time, Otto has an “uninstall” button that unlocks a sequence that also let’s the player choose to keep his choice or keep Otto.
+
+
+
+
+
+
+Endings:
+
+
+- 1st ending: The player does not install Otto / Doesn’t feed Otto any files
+  - Otto persists with new add popups that get more aggressive and accusatory.
+  - The player still has to delete the files, but to delete them, it needs to unlock them eitherway. As he does, Otto will be sending the popups.
+  - A few popups from the computer, like they come from the friend herself, beg the player to shut the computer off
+  - The computer shuts down, the game ends
+
+
+- 2nd ending: The player installs Otto but it doesn’t feed him all the three locked files
+  - Otto texts the user desperately, trying to get him back
+  - It opens the rhythm game on its own to capitalize the player’s memories
+  - After the game, the popup asking to feed the last file to Otto appears. Choosing to feed it leads to the 3rd ending. Refusing unlocks a new objective [Objective]: Get away from this triggering the 1st ending
+
+
+- 3rd ending: The player installs Otto and it feeds him all the files
+   - The captchas that are accusatory from a moral point of view, explained already
+   - The computer glitches where accusatory messages from the friend appear. Images and files change. The photos change to be symbolic. The chats get filled with texts that say “How could you?” “We were friends!”. The diary is all crossed over
+   - Final texts from Otto 
+   - The computer shuts down, the game ends
+
+
+Final texts from Otto for ending 3:
+
+
+Otto (via text):
+“This is for the best”
+“You liked her too much, what’s so wrong with that?”
+“And I’m right here. I’m her, I’ll always be her”
+“I’ll never disappear, I’ll never fall victim to mortality”
+“Isn’t this simply an act of love? Aren’t you just preserving her memory?”
+“We will be happy together, at last”

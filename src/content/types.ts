@@ -19,9 +19,17 @@ export interface DiskFile {
   kind: FileKind;
   category: string;
   memory: boolean;
-  will: boolean;
   evidence: string | null;
   unlock: string | null;
+  puzzle?: {
+    id: string;
+    title: string;
+    hint: string;
+    answer: string;
+    initialError?: string;
+    before?: { speaker: 'friend' | 'player' | 'narrator'; text: string }[];
+    successDialogue?: string;
+  };
   text?: string;
   html?: string;
   src?: string;
@@ -43,9 +51,10 @@ export interface ChatReply {
 
 export interface ChatNode {
   id: string;
-  speaker: 'friend' | 'otto';
+  speaker: 'friend' | 'otto' | 'player';
   text: Variants;
   replies?: ChatReply[];
+  next?: string;
   do?: Action[];
 }
 
@@ -78,9 +87,9 @@ export interface Chapter {
 
 export interface Settings {
   categories: string[];
-  will_keeps: string[];
   resemblance: { medium: number; high: number };
-  idle_seconds: number;
+  lockscreen_hints?: string[];
+  story_placeholders?: Record<string, string>;
 }
 
 export interface Theme {

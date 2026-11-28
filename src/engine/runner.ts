@@ -9,6 +9,8 @@ export interface TriggerHost {
 /** Runs the writers' triggers.yaml: "when X happens, if Y, do Z". */
 export class TriggerRunner {
   private fired = new Set<string>();
+  private events: GameEvent[] = [];
+  private running = false;
 
   constructor(
     private triggers: Trigger[],
@@ -16,13 +18,23 @@ export class TriggerRunner {
   ) {}
 
   handle(e: GameEvent): void {
-    for (const t of this.triggers) {
-      if (t.once && this.fired.has(t.id)) continue;
-      if (!matches(t.when, e)) continue;
-      if (t.if && !this.host.check(t.if)) continue;
-      if (t.once) this.fired.add(t.id);
-      void this.host.runActions(t.do, `trigger "${t.id}"`);
+    this.events.push(e);
+    if (!this.running) void this.pump();
+  }
+
+  private async pump(): Promise<void> {
+    this.running = true;
+    while (this.events.length) {
+      const e = this.events.shift()!;
+      for (const t of this.triggers) {
+        if (t.once && this.fired.has(t.id)) continue;
+        if (!matches(t.when, e)) continue;
+        if (t.if && !this.host.check(t.if)) continue;
+        if (t.once) this.fired.add(t.id);
+        await this.host.runActions(t.do, `trigger "${t.id}"`);
+      }
     }
+    this.running = false;
   }
 }
 

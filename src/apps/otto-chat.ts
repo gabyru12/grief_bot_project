@@ -19,8 +19,12 @@ export class OttoChat {
   private typingName = '';
   private log: HTMLElement | null = null;
   private replies: HTMLElement | null = null;
+  private meterText: HTMLElement | null = null;
+  private meterFill: HTMLElement | null = null;
 
-  constructor(private game: Game) {}
+  constructor(private game: Game) {
+    this.game.onChange(() => this.updateMeter());
+  }
 
   /** Opens the window. When opened by the player with an empty conversation, OTTO greets. */
   open(greetIfEmpty = true): void {
@@ -29,13 +33,31 @@ export class OttoChat {
       g.wm.restore(WINDOW_ID);
     } else {
       const root = el('div', 'otto-chat');
+      const meter = el('div', 'otto-meter');
+      this.meterText = el('span', 'otto-meter-text');
+      const track = el('div', 'otto-meter-track');
+      this.meterFill = el('div', 'otto-meter-fill');
+      track.append(this.meterFill);
+      meter.append(this.meterText, track);
       const header = el('div', 'otto-header');
       const names = el('div');
       names.append(el('div', 'otto-name', g.state.profile.friend.name), el('div', 'otto-sub', g.ui('otto_subtitle')));
+      const share = el('button', 'otto-action', g.ui('share_files'));
+      share.addEventListener('click', (event) => {
+        event.stopPropagation();
+        g.shareFiles();
+      });
       header.append(img(g.ottoLogo(), 'otto-avatar'), names);
       this.log = el('div', 'otto-log');
       this.replies = el('div', 'otto-replies');
-      root.append(header, this.log, this.replies);
+      const footer = el('div', 'otto-footer');
+      const uninstall = el('button', 'otto-action', g.ui('uninstall_otto'));
+      uninstall.addEventListener('click', (event) => {
+        event.stopPropagation();
+        void g.askDecision('UNINSTALL');
+      });
+      footer.append(share, uninstall);
+      root.append(meter, header, this.log, this.replies, footer);
       g.wm.open({
         id: WINDOW_ID,
         title: g.content.theme.otto_name,
@@ -54,6 +76,7 @@ export class OttoChat {
       });
       this.render();
     }
+    this.updateMeter();
     if (greetIfEmpty && g.state.chatLog.length === 0 && !this.typing && g.content.chat['greeting'] && !this.started.has('greeting')) {
       this.start('greeting');
     }
@@ -77,7 +100,8 @@ export class OttoChat {
     const generation = g.generation;
     this.current = null;
     this.typing = true;
-    this.typingName = node.speaker === 'otto' ? g.content.theme.otto_name : g.state.profile.friend.name;
+    this.typingName = node.speaker === 'otto' ? g.content.theme.otto_name
+      : node.speaker === 'player' ? g.state.profile.player.name : g.state.profile.friend.name;
     this.render();
 
     const text = g.fill(pickVariant(node.text, g.resemblance()));
@@ -89,6 +113,7 @@ export class OttoChat {
     this.current = node.replies?.length ? node : null;
     this.render();
     if (node.do?.length) await g.runActions(node.do, `chat message "${id}"`);
+    if (node.next) this.start(node.next);
   }
 
   private choose(reply: ChatReply): void {
@@ -127,5 +152,13 @@ export class OttoChat {
     } else {
       this.replies.replaceChildren(el('div', 'otto-waiting', g.ui('otto_waiting')));
     }
+  }
+
+  private updateMeter(): void {
+    if (!this.meterText || !this.meterFill) return;
+    const g = this.game;
+    const percent = g.knowsPercent();
+    this.meterText.textContent = g.ui('otto_meter', { name: g.state.profile.friend.name, percent });
+    this.meterFill.style.width = `${percent}%`;
   }
 }

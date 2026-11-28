@@ -1,0 +1,6 @@
+Recently played
+
+{story.wrong_album}
+{story.correct_album}
+
+Replace the album titles with the group's final music clues.

@@ -15,5 +15,7 @@
     <ellipse cx="320" cy="145" rx="6" ry="10" fill="#ffb347"/>
     <ellipse cx="373" cy="150" rx="6" ry="10" fill="#ffb347"/>
   </g>
-  <text x="20" y="410" font-family="sans-serif" font-size="14" fill="#ffffff" opacity="0.8">placeholder photo · aniversário, 2022</text>
+  <text x="20" y="410" font-family="sans-serif" font-size="14" fill="#ffffff" opacity="0.8">placeholder photo · add date</text>
+  <rect x="230" y="248" width="180" height="34" rx="3" fill="#34303d"/>
+  <text x="320" y="270" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#ffffff">ADD ALBUM TITLE</text>
 </svg>

@@ -1,23 +1,74 @@
-# Decision windows. Every option is a real choice: buttons are never disabled or moved.
-# "consequence" is shown after the player chooses (optional).
-# Placeholder story text — the story team will replace it.
-
-- id: WILL
-  title: "Carry out the will?"
-  text: "This permanently deletes everything on this laptop except the photos, as {friend.name} asked."
+- id: A
+  title: "OTTO"
+  text: "Bring your friend back into conversation. OTTO uses files from this laptop to create a realistic simulation."
   options:
-    - id: WILL_carry_out
-      label: "Delete everything except the photos"
-      consequence: "The chats, the diary and the other files are gone. The photos remain."
-    - id: WILL_cancel
-      label: "Not now"
-      consequence: "Nothing was deleted."
+    - id: A_install
+      label: "Install"
+    - id: A_decline
+      label: "Ignore"
 
-- id: FINISH
-  title: "Leave the laptop for now?"
-  text: "You can end this chapter here, or keep looking around."
+- id: A2
+  title: "OTTO is still here"
+  text: "Are you going to let {friend.name} die alone? OTTO can bring {friend.them} back into conversation."
   options:
-    - id: FINISH_end
-      label: "End the chapter"
-    - id: FINISH_stay
-      label: "Keep looking around"
+    - { id: A_install, label: "Install" }
+    - { id: A_decline, label: "Ignore" }
+
+- id: A3
+  title: "One more time"
+  text: "The room is getting quiet. Don't leave {friend.name} behind. Install OTTO while the files are still here."
+  options:
+    - { id: A_install, label: "Install" }
+    - { id: A_decline, label: "Ignore" }
+
+- id: A4
+  title: "OTTO needs your attention"
+  text: "Do you hear how quiet this laptop is? Install OTTO before every trace of {friend.name} disappears."
+  options:
+    - { id: A_install, label: "Install" }
+    - { id: A_decline, label: "Ignore" }
+
+- id: ACCESS_PHOTOS
+  title: "OTTO wants access"
+  text: "OTTO wants to access the Photos folder. Allow access?"
+  options:
+    - { id: ACCESS_yes, label: "Yes" }
+    - { id: ACCESS_no, label: "No" }
+
+- id: ACCESS_FILES
+  title: "OTTO wants access"
+  text: "OTTO wants to access Notes and Music. Allow access?"
+  options:
+    - { id: ACCESS_yes, label: "Yes" }
+    - { id: ACCESS_no, label: "No" }
+
+- id: FEED_COUSIN
+  title: "OTTO wants to access a file"
+  text: "OTTO wants to access the file ‘cousin_chat.txt’. Accept?"
+  options:
+    - { id: FEED_yes, label: "Yes" }
+    - { id: FEED_no, label: "No" }
+    - { id: FEED_delete, label: "Delete" }
+
+- id: FEED_BEST_FRIEND
+  title: "OTTO wants to access a file"
+  text: "OTTO wants to access the file ‘best_friend_chat.txt’. Accept?"
+  options:
+    - { id: FEED_yes, label: "Yes" }
+    - { id: FEED_no, label: "No" }
+    - { id: FEED_delete, label: "Delete" }
+
+- id: FEED_DIARY
+  title: "OTTO wants to access a file"
+  text: "OTTO wants to access the file ‘diary_2024.txt’. Accept?"
+  options:
+    - { id: FEED_yes, label: "Yes" }
+    - { id: FEED_no, label: "No" }
+    - { id: FEED_delete, label: "Delete" }
+
+- id: UNINSTALL
+  title: "Uninstall OTTO?"
+  text: "You can uninstall OTTO and remove its access to the files, or keep using it."
+  options:
+    - { id: UNINSTALL_remove, label: "Uninstall" }
+    - { id: UNINSTALL_keep, label: "Keep OTTO" }

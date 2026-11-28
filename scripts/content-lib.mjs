@@ -40,14 +40,13 @@ const DEFAULT_CATEGORY = {
   unsupported: 'documents',
 };
 
-const EVENTS = ['chapter_started', 'file_opened', 'window_closed', 'idle', 'chat_reply', 'decision_made', 'will_carried_out'];
+const EVENTS = ['chapter_started', 'file_opened', 'window_closed', 'chat_reply', 'decision_made', 'puzzle_solved'];
 const ACTIONS = [
   'set_flag', 'start_chapter', 'open_app', 'open_file', 'close_app', 'notify', 'show_message',
-  'start_chat', 'ask_decision', 'play_sound', 'wait', 'carry_out_will', 'end_chapter',
+  'show_dialogue', 'ask_puzzle', 'ask_captcha', 'set_objective', 'set_route', 'install_otto', 'uninstall_otto', 'grant_data', 'feed_file', 'ask_open_files', 'delete_data', 'delete_file', 'screen_glitch', 'start_chat', 'ask_decision', 'wait', 'end_chapter',
 ];
-const ACTIONS_WITHOUT_VALUE = ['carry_out_will', 'end_chapter'];
+const ACTIONS_WITHOUT_VALUE = ['install_otto', 'uninstall_otto', 'ask_open_files', 'end_chapter'];
 const APPS = ['explorer', 'otto'];
-const SOUNDS = ['chime', 'error', 'click'];
 const TOKEN_KEYS = ['name', 'they', 'them', 'their', 'theirs', 'themself', 'is', 'was', 'has'];
 
 /**
@@ -187,10 +186,16 @@ async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }
       kind,
       category,
       memory: Boolean(fileMeta.memory),
-      will: Boolean(fileMeta.will),
       evidence: fileMeta.evidence ? String(fileMeta.evidence) : null,
       unlock: fileMeta.unlock ? String(fileMeta.unlock) : null,
+      puzzle: fileMeta.puzzle ?? undefined,
     };
+
+    if (node.puzzle) {
+      if (!node.puzzle.id || !node.puzzle.title || !node.puzzle.hint || node.puzzle.answer === undefined) {
+        report('error', `${where}/_meta.yaml`, `The puzzle for "${display}" needs id, title, hint, and answer fields.`);
+      }
+    }
 
     if (kind === 'text') {
       node.text = stripBom(await fs.readFile(abs, 'utf8'));
@@ -262,6 +267,9 @@ function validateStory({ lang, disk, chapters, triggers, chat, decisions, report
       case 'open_file':
         if (!fileExists(value)) report('error', where, `"open_file" points to "${value}", which does not exist in content/${lang}/disk/. Check the spelling (accents and capital letters count).`);
         break;
+      case 'delete_file':
+        if (!fileExists(value)) report('error', where, `"delete_file" points to "${value}", which does not exist in content/${lang}/disk/.`);
+        break;
       case 'open_app':
         if (!APPS.includes(value)) report('error', where, `"open_app" must be one of: ${APPS.join(', ')}.`);
         break;
@@ -276,6 +284,32 @@ function validateStory({ lang, disk, chapters, triggers, chat, decisions, report
       case 'show_message':
         if (!value?.text) report('error', where, '"show_message" needs a "text".');
         break;
+      case 'show_dialogue':
+        if (!value?.text) report('error', where, '"show_dialogue" needs a "text".');
+        if (value?.speaker && !['friend', 'player', 'narrator'].includes(value.speaker)) {
+          report('error', where, '"show_dialogue" speaker must be friend, player or narrator.');
+        }
+        if (value?.speaker === 'friend' && !value.expression) report('error', where, 'Friend dialogue needs an "expression" such as neutral or frustrated.');
+        if (value?.flashback !== undefined && typeof value.flashback !== 'boolean') report('error', where, '"flashback" must be true or false.');
+        if (value?.expression && !/^[a-zA-Z0-9_-]+$/.test(value.expression)) report('error', where, 'Dialogue expressions use letters, numbers, underscores or hyphens.');
+        break;
+      case 'ask_puzzle':
+        for (const key of ['id', 'title', 'hint', 'answer']) {
+          if (!value?.[key]) report('error', where, `"ask_puzzle" needs a "${key}".`);
+        }
+        if (value?.image && !fileExists(value.image)) report('error', where, `"ask_puzzle" image "${value.image}" does not exist in the disk files.`);
+        if (value?.evidence && !fileExists(value.evidence)) report('error', where, `"ask_puzzle" evidence "${value.evidence}" does not exist in the disk files.`);
+        break;
+      case 'ask_captcha':
+        if (!value?.id || !value?.title || !value?.prompt) report('error', where, '"ask_captcha" needs an id, title and prompt.');
+        if (!['shapes', 'otto', 'painting'].includes(value?.kind)) report('error', where, '"ask_captcha" kind must be shapes, otto or painting.');
+        if (value?.kind !== 'painting' && (!Array.isArray(value?.correct) || value.correct.length === 0)) report('error', where, 'A tile captcha needs at least one correct tile index.');
+        if (value?.kind === 'painting' && !value?.image) report('error', where, 'A painting captcha needs an image path.');
+        for (const message of value?.messages ?? []) {
+          if (!message?.text || !message?.expression) report('error', where, 'Each captcha message from the friend needs text and an expression.');
+          if (message?.expression && !/^[a-zA-Z0-9_-]+$/.test(message.expression)) report('error', where, 'Dialogue expressions use letters, numbers, underscores or hyphens.');
+        }
+        break;
       case 'start_chat':
         if (!chat[value]) report('error', where, `"start_chat" points to "${value}", which does not exist in chat.yaml.`);
         break;
@@ -285,8 +319,8 @@ function validateStory({ lang, disk, chapters, triggers, chat, decisions, report
       case 'start_chapter':
         if (!chapterIds.has(value)) report('error', where, `"start_chapter" points to "${value}", which is not in chapters.yaml.`);
         break;
-      case 'play_sound':
-        if (!SOUNDS.includes(value)) report('warning', where, `"play_sound" knows these sounds: ${SOUNDS.join(', ')}.`);
+      case 'screen_glitch':
+        if (typeof value !== 'number' || value < 100 || value > 2000) report('warning', where, '"screen_glitch" duration is milliseconds from 100 to 2000.');
         break;
       default:
         break;
@@ -315,7 +349,7 @@ function validateStory({ lang, disk, chapters, triggers, chat, decisions, report
 
   for (const node of Object.values(chat)) {
     const where = `${story('chat.yaml')} → "${node.id}"`;
-    if (!['friend', 'otto'].includes(node.speaker)) report('error', where, '"speaker" must be "friend" (OTTO speaking as the friend) or "otto" (OTTO the product).');
+    if (!['friend', 'otto', 'player'].includes(node.speaker)) report('error', where, '"speaker" must be friend, otto or player.');
     if (!node.text) report('error', where, 'This message has no "text".');
     else if (typeof node.text === 'object' && !node.text.low && !node.text.medium && !node.text.high) {
       report('error', where, '"text" must be a sentence, or low / medium / high versions.');
@@ -325,6 +359,7 @@ function validateStory({ lang, disk, chapters, triggers, chat, decisions, report
       if (!r.text) report('error', where, `Reply "${r.id}" has no "text".`);
       if (r.next && !chat[r.next]) report('error', where, `Reply "${r.id}" goes to "${r.next}", which does not exist in chat.yaml.`);
     }
+    if (node.next && !chat[node.next]) report('error', where, `This message goes to "${node.next}", which does not exist in chat.yaml.`);
     (node.do ?? []).forEach((a) => checkAction(a, where));
   }
 
@@ -381,11 +416,9 @@ function checkTokens(text, where, report) {
 function checkSettings(s, report) {
   const where = 'content/settings.yaml';
   if (!Array.isArray(s.categories)) report('error', where, '"categories" must be a list, e.g. [photos, chats, diary].');
-  if (!Array.isArray(s.will_keeps)) report('error', where, '"will_keeps" must be a list, e.g. [photos].');
   if (typeof s.resemblance?.medium !== 'number' || typeof s.resemblance?.high !== 'number') {
     report('error', where, '"resemblance" needs "medium" and "high" numbers.');
   }
-  if (typeof s.idle_seconds !== 'number') report('error', where, '"idle_seconds" must be a number.');
 }
 
 function checkTheme(theme, report) {

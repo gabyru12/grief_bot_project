@@ -2,3 +2,9 @@ files:
   diary_2024.txt:
     category: diary
     memory: true          # opens with the faded "memory" style
+    unlock: best_friend_chat_opened
+    puzzle:
+      id: digital_diary
+      title: "Digital Diary"
+      hint: "[DIARY CODE HINT — TODO]"
+      answer: "1234"
