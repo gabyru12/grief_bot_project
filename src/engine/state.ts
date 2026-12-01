@@ -23,11 +23,13 @@ export interface GameState {
   objective: string | null;
   flags: string[];
   opened: string[];
+  /** Puzzles solved: "lockscreen" and the paths of unlocked files. */
   unlocked: string[];
   deleted: string[];
+  /** How many OTTO ads the player has ignored (theme A). */
   adsIgnored: number;
   ottoInstalled: boolean;
-  /** Decision id → the option chosen. */
+  /** Decision id → the option chosen. A is set by the ads (A_install / A_refuse). */
   decisions: Record<string, string>;
   /** OTTO's chat as shown, so a resumed run can redraw it. */
   chatLog: ChatLine[];
@@ -43,10 +45,12 @@ export interface GameState {
   firedTriggers: string[];
   /** True after the developers' "the game is over" message. */
   mainPartOver: boolean;
+  /** The dialogue.yaml entry played after Shut down at the end ("set_closing_scene"). */
+  closingScene: string | null;
 }
 
 /**
- * A save: the state at the last safe point (game start, a decision taken, a puzzle solved)
+ * A save: the state at the last safe point (game start, a decision taken, an ad ignored, a puzzle solved)
  * and the event that happened there. Resuming restores the state and plays that event again,
  * so whatever the story does after it (thoughts, the next objective…) happens again.
  */
@@ -84,6 +88,7 @@ export function freshState(profile: Profile, session: Session): GameState {
     chat: { started: [], queue: [], active: null },
     firedTriggers: [],
     mainPartOver: false,
+    closingScene: null,
   };
 }
 

@@ -1,7 +1,9 @@
 # The OTTO ads (theme A), shown one at a time: each "Ignore" brings the next one
-# 1 second later, up to four. Refusing all four is final.  (DESIGN §3.6)
+# 1 second later, up to four. Refusing the last one is final: OTTO can't be installed later.
+# "Install" and "Ignore" look the same and are never disabled.  (DESIGN §3.6)
 # They may grow pushier and play on grief, as real marketing does, but never accuse the player.
-# Placeholder text — the story team writes the real copy. Used from step 2.
+# The outcome is decision "A" in triggers: A_install or A_refuse (after the last ad).
+# Placeholder text — the story team writes the real copy.
 
 - id: A1
   title: "Miss them?"

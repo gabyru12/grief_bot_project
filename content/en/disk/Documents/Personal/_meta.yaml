@@ -1,4 +1,11 @@
 files:
-  diary_2024.txt:
+  diary.txt:
     category: diary
     memory: true          # opens with the faded "memory" style
+    hidden_until: ads_over
+    locked:
+      # PLACEHOLDER code and hint until the story team writes the diary puzzle (STORY_CONFLICTS #12):
+      # the day of the Sintra trip, from the chat in Documents/Chats/chat_export_2023.txt.
+      code: ["1908", "0819", "19082023", "190823"]
+      prompt: "The day that felt like a holiday (ddmm)"
+      hint: "A holiday… Sintra? We have a chat about that trip somewhere."

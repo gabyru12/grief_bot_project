@@ -1,4 +1,24 @@
+# The two locked chats stay hidden until the OTTO ads are over (the flag "ads_over",
+# set in story/triggers.yaml), so each one's decision knows whether OTTO is installed.
 files:
   chat_export_2023.txt:
     category: chats
-    evidence: memory_claim   # used in a later chapter (theme C: verifying OTTO's memory)
+    evidence: memory_claim   # for theme C (verifying OTTO's memory), still to be designed
+
+  chat_cousin.txt:
+    category: chats
+    memory: true
+    hidden_until: ads_over
+    locked:
+      code: "Biscoito"       # the pet's name, written in Notes/notes.txt (placeholder)
+      prompt: "Our pet's name"
+      hint: "{Friend.they} wrote everything down somewhere. {Friend.their} notes, maybe?"
+
+  chat_best_friend.txt:
+    category: chats
+    memory: true
+    hidden_until: ads_over
+    locked:
+      code: "The Quiet Tides"   # the band in the cousin chat (placeholder)
+      prompt: "The concert I went to"
+      hint: "A concert… Marta mentioned a band in that chat with {friend.them}."

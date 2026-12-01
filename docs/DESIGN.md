@@ -149,15 +149,18 @@ files:
   Digital_Will_Consent.pdf:
     will: true                 # this is the will (a plain document; opening it sets the "Read and close it" objective)
     locked:
-      code: "A random album"   # the answer (not case-sensitive)
+      code: "Paper Lanterns"   # the answer; or a list of answers: code: ["1406", "14062022"]
       prompt: "My favourite album!"
-      hint: "Wait… there's a photo of {friend.them} holding an album."   # a thought, shown after 2 wrong attempts
+      hint: "Wait… there's a photo of {friend.them} holding a record."   # a thought, shown after 2 wrong attempts
   chat_best_friend.txt:
-    locked: { code: "bandname", prompt: "The concert I went to", hint: "…" }
+    locked: { code: "The Quiet Tides", prompt: "The concert I went to", hint: "…" }
+    hidden_until: ads_over     # not shown until this flag is set (here: once theme A is over)
     memory: true               # opens with the faded "memory" style
 ```
 
-A `locked` file shows a code prompt instead of opening. Once unlocked, it opens and its decision box appears (§3.6). The lockscreen uses the same `code` / `hint` fields, plus its photo, in a `lockscreen:` entry of `story/objectives.yaml`, next to its *Unlock her laptop* objective. (`story/objectives.yaml` is a list of `{ id, text, idle_hint }`; the game itself needs `shut_down`, set by `end_main_part`.) The current code also reads `category` (theme B data type) and `evidence` (theme C); both may change once B's single group and theme C are built.
+A `locked` file shows a password box instead of opening. Capitals, accents, spaces and punctuation don't count when the code is compared ("paper lanterns!" opens "Paper Lanterns", "14/06" opens "1406"). Once unlocked, the file opens and stays unlocked; its thoughts and decision box come from triggers when it is closed (§3.3, §3.6). `hidden_until` (on a file, or `folder: { hidden_until: … }` for the folder itself) hides it until a flag is set; the locked chats and the diary use it so they appear only after the ads, when it is known whether OTTO is installed.
+
+The lock screen uses the same `code` / `prompt` / `hint` fields, plus a `photo` (an image in `customization/`, e.g. `lockscreen.jpg`, shown whole over a blurred copy of itself), in a `lockscreen:` block inside the `unlock_laptop` objective of `story/objectives.yaml`. Without it the laptop starts unlocked. (`story/objectives.yaml` is otherwise a list of `{ id, text, idle_hint }`; the game itself needs `shut_down`, set by `end_main_part`.) The current code also reads `category` (theme B data type) and `evidence` (theme C); both may change once theme C is built.
 
 ### 3.2 Text tokens (names, pronouns, gender variants)
 
@@ -193,17 +196,19 @@ The last form, `{friend: … | … | …}`, works for any sentence and is the ma
 
 There are no chapters: triggers depend on events, flags and decisions only.
 
-**Events:** `game_started` (a new run begins), `file_opened`, `window_closed`, `idle` (carries the current `objective`), `decision_made`, `puzzle_solved`, `otto_installed`, `ads_refused`, `chat_finished` (an OTTO conversation ended; `when: { event: chat_finished, chat: … }`).
+**Events:** `game_started` (a new run begins), `file_opened` (carries `file`, and `first: true` the first time that file is opened), `window_closed`, `idle` (carries the current `objective`), `decision_made` (`decision`, `option`), `puzzle_opened` (a password box opened) and `puzzle_solved` (both carry `puzzle: lockscreen`, or `file` for a locked file), `ad_ignored` (`ad: 1`–`3`), `otto_installed`, `chat_finished` (an OTTO conversation ended; `when: { event: chat_finished, chat: … }`).
 
-**Conditions (`if`):** `flag` / `not_flag`, `decision` (e.g. `{ decision: A, is: A_install }`), `otto_installed` (`true` / `false`), `objective`.
+**Decision A** is not in `decisions.yaml`: the ads decide it. Its options are `A_install` (any ad's *Install*) and `A_refuse` (the last ad ignored); both arrive as `decision_made`. The planned `ads_refused` event was dropped for `decision_made` → `A_refuse`.
 
-**Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app`, `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `end_main_part` (shows the developers' message and the *Shut down* objective).
+**Conditions (`if`):** `flag` / `not_flag`, `decision` (e.g. `{ decision: A, is: A_install }`), `otto_installed`, `objective`, `files_decided` (every decision with a `file:` has been taken), `chat_idle` (OTTO isn't playing or waiting to play a conversation), `main_part_over`. The last four are `true` / `false`.
+
+**Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app` (`explorer`, `otto`, `otto_ad`), `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `set_closing_scene` (the dialogue entry played after Shut down at the end), `end_main_part` (shows the developers' message and the *Shut down* objective).
 
 The checker (`scripts/content-lib.mjs`) only accepts the words listed there (`EVENTS`, `ACTIONS`, `CONDITIONS`, `APPS`).
 
-**Saving and triggers:** the game saves when a run starts and at each decision and puzzle solved. After a refresh it restores that save and plays its event again (`game_started`, `decision_made`, `puzzle_solved`), so the triggers that follow it run again. Actions written *after* an `ask_decision` in the same `do:` list are not replayed; put them in a `decision_made` trigger (the checker warns).
+**Saving and triggers:** the game saves when a run starts and at each decision, each ad ignored and each puzzle solved. After a refresh it restores that save and plays its event again (`game_started`, `decision_made`, `ad_ignored`, `puzzle_solved`), so the triggers that follow it run again (and the next ad, or the installer, comes back). Actions written *after* an `ask_decision` in the same `do:` list are not replayed; put them in a `decision_made` trigger (the checker warns).
 
-That small vocabulary covers the story. Anything bigger (lockscreen, ads, installer, reflection) is coded, but all its text still comes from the content files.
+That small vocabulary covers the story. Anything bigger (lockscreen, password boxes, ads, installer, reflection) is coded, but all its text still comes from the content files. The coded part: each *Ignore* brings the next ad 1 s after the dialogue box is free; *Install* opens the installer, which asks decision `B` once in the dialogue box; either answer installs OTTO (`otto_installed`), and triggers pick the opening conversation from `B`.
 
 ### 3.4 The dialogue box: `story/dialogue.yaml`
 
@@ -224,7 +229,7 @@ That small vocabulary covers the story. Anything bigger (lockscreen, ads, instal
   lines: [ "The game is now over. Please shut down the computer." ]
 ```
 
-The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`); a `closing_scene` entry, if present, plays after Shut down at the end (step 2 makes it depend on the route). Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, and the `silhouette` fallback).
+The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`). The closing scene played after Shut down at the end is the entry named by the last `set_closing_scene` action (each route sets its own), or `closing_scene` if none was set. Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, and the `silhouette` fallback).
 
 ### 3.5 OTTO conversations: `story/otto.yaml`
 
@@ -265,7 +270,7 @@ The player's lines are sent with one click (no typing). Where a big decision com
 ```
 
 ```yaml
-# ads.yaml: shown one by one, 1 s after the previous one is ignored; refusing all four is final
+# ads.yaml: shown one by one, 1 s after the previous one is ignored; refusing the last is final (A → A_refuse)
 - { id: A1, title: "Miss them?", text: "OTTO keeps the conversation going.", install: "Install", ignore: "Ignore" }
 - { id: A2, … }
 ```
@@ -323,7 +328,7 @@ state = {
   objective: "go_through_files",
   flags:    ["will_read"],
   opened:   ["Documents/Important Stuff/Digital_Will_Consent.pdf", …],
-  unlocked: ["Chats/chat_cousin.txt", …],
+  unlocked: ["lockscreen", "Documents/Chats/chat_cousin.txt", …],   // puzzles solved
   deleted:  ["Chats/chat_cousin.txt"],
   adsIgnored: 2,
   ottoInstalled: true,
@@ -334,7 +339,8 @@ state = {
     // C, D, E: to be designed
   },
   chatLog:  [ … ],                       // so a resumed run can redraw OTTO's chat
-  mainPartOver: false                    // true after the developers' "game over" message
+  mainPartOver: false,                   // true after the developers' "game over" message
+  closingScene: "closing_no_otto"        // set by "set_closing_scene"
 }
 ```
 
@@ -525,7 +531,8 @@ Limits to know before adding it:
 
 | Asset | Source | Licence |
 |---|---|---|
-| Icons, OTTO logo, wallpaper (placeholders) | drawn by Claude as SVG for this project | project-owned |
+| Icons, OTTO logo, wallpaper, placeholder photos on the disk (`Photos/*.svg`, including the album photo) | drawn by Claude as SVG for this project | project-owned |
+| Lock-screen photo `customization/lockscreen.jpg`, "she" portrait `customization/portraits/female_happy.png` | Inês's branch (`ines`, commit c69ee1e); original source not recorded | **to confirm**: the lock-screen photo looks like a real person's photo |
 | Sound effects | synthesised in code (Web Audio API) | project-owned |
 | Font | system fonts (nothing shipped) | n/a |
 | Photos, voice notes, video, story text | the team | team-owned; no real people |

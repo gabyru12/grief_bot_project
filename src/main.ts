@@ -70,8 +70,8 @@ function startGame(state: GameState, resume: GameEvent | null): void {
 /**
  * Shut down: the screen goes black. Before the end of the main part this means "leave now":
  * the developers say nothing was saved, the local save is wiped, nothing is sent, and the
- * next visit starts anew. After it, the closing scene plays (written in step 2), then the
- * reflection (step 4; a placeholder screen for now).
+ * next visit starts anew. After it, the route's closing scene plays (chosen in triggers.yaml
+ * with "set_closing_scene"), then the reflection (step 4; a placeholder screen for now).
  */
 async function shutDown(state: GameState): Promise<void> {
   const finished = state.mainPartOver;
@@ -83,7 +83,7 @@ async function shutDown(state: GameState): Promise<void> {
   stage.append(black);
 
   await sleep(1200);
-  const scene = content.dialogue[finished ? 'closing_scene' : 'ended_early'];
+  const scene = content.dialogue[finished ? (state.closingScene ?? 'closing_scene') : 'ended_early'];
   if (scene) {
     const box = new DialogueBox(black, dialogueHost(content, state.profile));
     await box.play(scene.lines, { flashback: scene.flashback });

@@ -8,7 +8,22 @@ export interface DiskFolder {
   name: string;
   path: string;
   children: string[];
-  unlock: string | null;
+  /** Hidden until this flag is set. */
+  hidden_until: string | null;
+}
+
+/** A password-protected file (or the lock screen): any of `codes` opens it. */
+export interface Lock {
+  codes: string[];
+  prompt: string;
+  /** A thought shown after 2 wrong attempts. */
+  hint: string | null;
+}
+
+/** The lock screen's puzzle (a "lockscreen:" block in objectives.yaml). */
+export interface Lockscreen extends Lock {
+  /** URL of the photo that fills the lock screen. */
+  photo: string;
 }
 
 export interface DiskFile {
@@ -20,7 +35,9 @@ export interface DiskFile {
   memory: boolean;
   will: boolean;
   evidence: string | null;
-  unlock: string | null;
+  /** Hidden until this flag is set. */
+  hidden_until: string | null;
+  locked: Lock | null;
   text?: string;
   html?: string;
   src?: string;
@@ -121,6 +138,7 @@ export interface Content {
   settings: Settings;
   theme: Theme;
   disk: Record<string, DiskNode>;
+  lockscreen: Lockscreen | null;
   triggers: Trigger[];
   dialogue: Record<string, Dialogue>;
   decisions: Record<string, Decision>;

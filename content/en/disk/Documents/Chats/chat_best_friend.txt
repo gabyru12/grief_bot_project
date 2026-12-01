@@ -1,0 +1,6 @@
+{friend.name}: Are you there?
+Bea: yeah, what's up?
+{friend.name}: You won't believe it, like, I'm so happy rn
+Bea: lol is this about Alex?
+{friend.name}: obviously. I talked to her today and we're going out!
+Bea: you better keep me updated on how the date goes

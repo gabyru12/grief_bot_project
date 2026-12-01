@@ -23,6 +23,17 @@ dialogue_continue: "Click to continue"
 from_developers: "From the developers"
 flashback: "Memory"
 
+locked_text: "This file is protected with a password."
+password: "Password"
+unlock: "Unlock"
+wrong_password: "That's not it. Try again."
+
+ad_label: "Sponsored"
+installer_title: "OTTO Setup"
+installer_installing: "Installing OTTO…"
+installer_waiting: "Waiting for your answer…"
+installer_done: "OTTO is ready."
+
 shut_down: "Shut down"
 shut_down_title: "Shut down"
 shut_down_text: "Shut down the computer?"
@@ -32,7 +43,7 @@ too_small: "Please make the browser window wider (at least 1024 pixels) to play.
 start_again: "Start again"
 
 end_title: "The end (placeholder)"
-end_text: "The closing scene and the reflection come here in steps 2 and 4. Nothing was sent anywhere, and your progress was deleted from this device."
+end_text: "The reflection comes here in step 4. Nothing was sent anywhere, and your progress was deleted from this device."
 
 setup_title: "Before you start"
 setup_note: "Prototype: all story text is a placeholder."

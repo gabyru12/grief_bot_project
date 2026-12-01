@@ -1,6 +1,6 @@
 # The Icarus Dilemma — TODO
 
-**Last updated:** 1 Dec 2026 (step 1 of [PLAN.md](PLAN.md) done: no chapters, dialogue box, objective note, Shut down, full save).
+**Last updated:** 1 Dec 2026 (step 2 of [PLAN.md](PLAN.md) done: lock screen, puzzles, the will, ads, installer, file decisions, the end of the main part and the closing scenes).
 
 Everything left to do for the project, in one list. Tick a box when the item is done. [STATUS.md](STATUS.md) describes what is built and where the code differs from the design; [DESIGN.md](DESIGN.md) describes the target game. The milestone labels (M0–M8) are the ones the other documents refer to.
 
@@ -44,8 +44,11 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 
 - [ ] Inês and Rui reword the lines listed in [STORY_CONFLICTS.md](STORY_CONFLICTS.md) and write the new text it lists (the refused-access OTTO opening, the *Delete / Don't delete* moments, the four ads, the developers' messages, the closing scenes).
 - [ ] Story text for themes C, D and E (none exists yet).
-- [ ] The diary puzzle's code and hint.
-- [ ] Friend portraits for flashbacks (she / he / they; the art team decides how many) and the lockscreen's birthday photo.
+- [ ] The diary puzzle's code and hint (today a placeholder: the Sintra trip date, `1908`).
+- [ ] Replace the placeholder puzzle answers and names chosen in step 2: the album *Paper Lanterns* (and the wrong guess *Blue Hours*), the pet *Biscoito*, the band *The Quiet Tides*, the cousin *Marta*, the best friend *Bea*, the rhythm game *Beat Garden*. Each answer lives in a `locked:` block (`_meta.yaml`, or the lock screen's in `story/objectives.yaml`) and in the file or photo that gives it away.
+- [ ] More of OTTO's minor comments for free exploration (today one: the playlist; the Sintra photo stays silent on purpose), as `file_opened` + `first: true` triggers.
+- [ ] Confirm the source and licence of Inês's images now in the game (`customization/lockscreen.jpg`, `customization/portraits/female_happy.png`). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
+- [ ] Friend portraits for flashbacks: "she" uses Inês's `female_happy.png`; "he" and "they" still need one (the art team decides how many).
 - [ ] Research rows for `reflection.csv` (André Góis, Rafael Balinha). The placeholder rows are **not** scientifically validated.
 - [ ] Wording of the 5 survey questions, one per theme, on a 5-point agree/disagree scale (Rui).
 - [ ] Media for the friend's disk: photos (including the friend holding the album), voice notes (MP3), video (MP4, H.264/AAC), at most about 10 MB each, no real people. Add each new asset to the table in DESIGN §8 with its source and licence.
@@ -66,10 +69,10 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [x] Desktop icons, taskbar, windows (open, close, minimise, focus).
 - [x] ~~Exit button on every screen~~ (replaced by Shut down, below).
 - [x] Sound effects synthesised with the Web Audio API.
-- [x] Replace Exit with **Shut down** in the taskbar, always available and never disabled (with an OS-style "Shut down the computer?" confirmation). Before the main part ends: black screen, a developers' message ("You ended the game early, so nothing was saved"), wipe the local save, send nothing; the next visit starts anew. After it ends: black screen → closing scene (`closing_scene` in dialogue.yaml, written in step 2) → a placeholder end screen until the reflection (step 4).
+- [x] Replace Exit with **Shut down** in the taskbar, always available and never disabled (with an OS-style "Shut down the computer?" confirmation). Before the main part ends: black screen, a developers' message ("You ended the game early, so nothing was saved"), wipe the local save, send nothing; the next visit starts anew. After it ends: black screen → the route's closing scene (chosen with `set_closing_scene` in triggers.yaml) → a placeholder end screen until the reflection (step 4). The lock screen has its own Shut down button.
 - [x] **Dialogue box** for the protagonist's thoughts, flashbacks (sepia tint, portrait chosen by pronoun, neutral silhouette as fallback), decision boxes and developers' messages ("From the developers", own colour).
 - [x] **Objective note** in the top-left corner.
-- [ ] **Lockscreen**: the birthday photo with the date; the code unlocks the laptop.
+- [x] **Lockscreen**: the birthday photo with the date (Inês's `customization/lockscreen.jpg`, PIN 1026); the code unlocks the laptop (`lockscreen:` block in the `unlock_laptop` objective). The PIN box is not a password field, so browsers don't offer to save it.
 
 ## M2 — Disk, explorer and viewers
 
@@ -77,8 +80,9 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [x] File explorer.
 - [x] Text, document (`.pdf.md`), image, audio and video viewers; unsupported files refuse to open.
 - [x] Accents in file and folder names.
-- [ ] **Locked files**: `locked: { code, prompt, hint }` in `_meta.yaml`; a code prompt instead of opening; one hint as a thought after 2 wrong attempts; the answer is never given. Checker validates it.
-- [ ] Move the will to `Documents/Important Stuff/`, locked by the album puzzle; lock the cousin chat (pet name, in Notes), the best-friend chat (band, in the cousin chat) and the diary.
+- [x] **Locked files**: `locked: { code, prompt, hint }` in `_meta.yaml` (`code` may be a list; capitals, accents, spaces and punctuation don't count); a password box instead of opening; one hint as a thought after 2 wrong attempts; the answer is never given. Checker validates it.
+- [x] Move the will to `Documents/Important Stuff/`, locked by the album puzzle; lock the cousin chat (pet name, in Notes), the best-friend chat (band, in the cousin chat) and the diary. New folders `Photos/`, `Notes/`, `Music/` (theme B's group); `Pictures/` and `Papéis/` are gone.
+- [x] `hidden_until: <flag>` (was `unlock`) hides a file or folder until a flag is set; the locked chats and the diary appear after the ads.
 - [x] `delete_file`: removes a file from the disk for good (`state.deleted`).
 - [ ] Add an MP3 and an MP4 to the sample disk and test the audio and video players with real files.
 
@@ -90,6 +94,7 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [x] Session code (12 characters, `crypto.getRandomValues`) and run counter.
 - [x] **Remove chapters**: `chapters.yaml`, `start_chapter`, `end_chapter`, the `chapter` condition, `chapter_started`, `start:` and `ChapterSummary`. Triggers depend on events, flags, decisions and the objective only. (This replaces the old items about `start:`, `close_all` between chapters, per-chapter `once` resets and the `idle_hint` chapter condition.)
 - [x] New trigger words (DESIGN §3.3): events `puzzle_solved`, `otto_installed`, `ads_refused`; actions `set_objective`, `show_dialogue`, `delete_file`, `end_main_part`; the `objective` condition. Add them to `EVENTS` / `ACTIONS` in `scripts/content-lib.mjs`. (Also added: the `game_started` and `chat_finished` events.)
+- [x] Step 2's trigger words: events `puzzle_opened`, `ad_ignored`; `first: true` on `file_opened`; conditions `files_decided`, `chat_idle`, `main_part_over`; action `set_closing_scene`; app `otto_ad`; decision `A` built in (`A_install` / `A_refuse`). `ads_refused` was dropped for `decision_made` → `A_refuse`.
 - [x] Idle hints follow the current objective (`idle_hint` in objectives.yaml, shown as a thought).
 - [x] **Persistence.** Save the full `GameState` after each puzzle solved and each decision taken, and restore it in `startGame` in `src/main.ts` (today `saveProgress` in `src/engine/state.ts` stores only `{ session, profile, chapter }`). Check: refresh mid-run and the state, open windows aside, comes back.
 - [x] Reshape `GameState` (DESIGN §4.1): drop `chapter`, `granted`, `deletedCategories`, `willCarriedOut`; add `objective`, `unlocked`, `deleted`, `adsIgnored`, `mainPartOver`, `survey`.
@@ -115,17 +120,17 @@ Story content lives in `content/<lang>/story/` (`dialogue.yaml`, `decisions.yaml
 - [x] Faded "memory" style for files marked `memory: true`.
 - [x] Content loader and checker for the new story files; drop `chat.yaml` and `chapters.yaml`.
 - [x] Remove the parents' note and its pop-up, and the "Carry out the will" button (`carry_out_will`, `will_carried_out`).
-- [ ] Opening: Inês's intro as thoughts over the lockscreen; objective *Unlock her laptop*.
-- [ ] Objectives: *Find her digital will* → *Read and close it* (on opening the will) → *Go through her files* (both routes) → *Shut down the computer*.
+- [x] Opening: Inês's intro as thoughts over the lockscreen; objective *Unlock her laptop*.
+- [x] Objectives: *Find her digital will* → *Read and close it* (on opening the will) → *Go through her files* (both routes, set when the will is closed) → *Shut down the computer*.
 - [x] Decision boxes in the dialogue box; the OTTO chat can open one, and the chat replies that follow depend on the choice.
-- [ ] **A:** after the will is closed, the ad with *Install* / *Ignore* (equal, never disabled). Each *Ignore* brings the next ad 1 s after the previous one is dismissed, up to four. Refusing all four is final.
-- [ ] **B:** installer asking once for Photos, Notes and Music as one group, *Allow* / *Don't allow*. *Don't allow* starts OTTO's plain-assistant opening; *Allow* starts the normal one.
-- [ ] **Unlocked files:** a decision box per file: *Share with OTTO / Keep private / Delete* with OTTO, *Delete file / Don't delete file* without. One OTTO conversation per shared file, whatever happened at install.
+- [x] **A:** after the will is closed, the ad with *Install* / *Ignore* (equal, never disabled). Each *Ignore* brings the next ad 1 s after the previous one is dismissed (and the thought it triggers is read), up to four. Refusing all four is final.
+- [x] **B:** installer asking once for Photos, Notes and Music as one group, *Allow* / *Don't allow*. *Don't allow* starts OTTO's plain-assistant opening; *Allow* starts the normal one.
+- [x] **Unlocked files:** a decision box per file, after its thoughts when the file is closed: *Share with OTTO / Keep private / Delete* with OTTO, *Delete file / Don't delete file* without. One OTTO conversation per shared file, whatever happened at install.
 - [ ] **C, D, E:** build once designed (see "Still to design").
-- [ ] **End of the main part:** refusal route, once every locked file has a decision; OTTO route, after E. Then one developers' message ("The game is now over, please shut down the computer"), objective *Shut down the computer*, free exploration with only minor OTTO comments on files not opened before.
-- [ ] Closing scenes (2–4 lines: thoughts, plus OTTO's last lines if installed), shown over the black screen after Shut down.
-- [ ] Add the ad and installer to `APPS` (`scripts/content-lib.mjs`) and `openApp` (`src/game.ts`).
-- [ ] Check: play the refusal route, the OTTO route with access given, and with access refused.
+- [ ] **End of the main part:** refusal route, once every locked file has a decision (done); OTTO route, after E (step 3; until then it ends once every file is decided and OTTO's chat is idle). Then one developers' message ("The game is now over, please shut down the computer"), objective *Shut down the computer*, free exploration with only minor OTTO comments on files not opened before (done).
+- [x] Closing scenes (2–4 lines: thoughts, plus OTTO's last lines if installed), shown over the black screen after Shut down: `closing_no_otto`, `closing_otto_unused` (OTTO installed, nothing shared) and `closing_otto_kept` (a file shared) play; `closing_otto_ended` is written for theme E.
+- [x] Add the ad to `APPS` (`scripts/content-lib.mjs`) and `openApp` (`src/game.ts`) as `otto_ad`. The installer is opened only by *Install*, so it isn't an `open_app` word.
+- [x] Check: play the refusal route, the OTTO route with access given, and with access refused.
 
 ## M6 — Reflection
 

@@ -1,0 +1,9 @@
+files:
+  Digital_Will_Consent.pdf:
+    will: true            # the digital will (a plain document)
+    category: none        # not the friend's personal data
+    locked:
+      # The answer: the album in the photo Photos/vinil_novo.svg. Placeholder until the story team picks one.
+      code: "Paper Lanterns"     # not case-sensitive; spaces and punctuation are ignored
+      prompt: "My favourite album!"
+      hint: "Wait… there's a photo of {friend.them} holding a record. Was that the one?"

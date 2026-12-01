@@ -28,6 +28,7 @@ icons:
 # Add she / he / they when the art team draws them; until then the silhouette is shown.
 portraits:
   silhouette: portraits/silhouette.svg
+  she: portraits/female_happy.png      # from Inês's branch
   # she: portraits/friend_she.png
   # he: portraits/friend_he.png
   # they: portraits/friend_they.png

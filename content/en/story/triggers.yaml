@@ -1,33 +1,65 @@
 # "When X happens, if Y is true, do Z."  (DESIGN §3.3)
 # Placeholder story text — the story team will replace it.
 #
-# Events:     game_started, file_opened, window_closed, idle, decision_made, puzzle_solved,
-#             otto_installed, ads_refused, chat_finished
-# Conditions: flag, not_flag, decision, otto_installed, objective
+# Events:     game_started, file_opened, window_closed, idle, decision_made, puzzle_opened,
+#             puzzle_solved, ad_ignored, otto_installed, chat_finished
+# Conditions: flag, not_flag, decision, otto_installed, objective, files_decided, chat_idle,
+#             main_part_over
 # Actions:    set_flag, set_objective, show_dialogue, open_app, open_file, close_app, notify,
-#             start_chat, ask_decision, delete_file, play_sound, wait, end_main_part
+#             start_chat, ask_decision, delete_file, play_sound, wait, set_closing_scene,
+#             end_main_part
 #
-# The game saves after each decision and each puzzle solved. After a refresh it plays
-# the triggers of that last decision (or puzzle) again, so put whatever follows a
-# decision in its own "decision_made" trigger, not after "ask_decision".
+# What the events carry:
+#   puzzle_opened / puzzle_solved   puzzle: lockscreen, or file: "<path of the locked file>"
+#   file_opened                     file, and first: true the first time that file is opened
+#   ad_ignored                      ad: 1, 2 or 3 (ignoring the last ad is decision A → A_refuse)
+#   decision_made                   decision, option (decision A: A_install or A_refuse, from the ads)
+#   chat_finished                   chat: the otto.yaml conversation that ended
+#
+# The game saves after each decision, each ad ignored and each puzzle solved. After a refresh
+# it plays that last event again, so put whatever follows a decision in its own
+# "decision_made" trigger, not after "ask_decision".
+#
+# Coded, not written here: the lock screen, the code prompts, each ad 1 second after the
+# previous one is ignored, and the installer (Install → installer → decision B → otto_installed).
+
+# ─── the lock screen ─────────────────────────────────────────────────────────
 
 - id: intro
   when: { event: game_started }
   do:
+    - set_objective: unlock_laptop
     - wait: 1
     - show_dialogue: intro
-    # Step 2 puts the lockscreen here, with the objective "unlock_laptop".
+
+- id: laptop_unlocked
+  when: { event: puzzle_solved, puzzle: lockscreen }
+  do:
+    - show_dialogue: laptop_unlocked
     - set_objective: find_will
 
+# ─── the will ────────────────────────────────────────────────────────────────
+
+- id: will_album_guess
+  when: { event: puzzle_opened, file: "Documents/Important Stuff/Digital_Will_Consent.pdf" }
+  once: true
+  do:
+    - show_dialogue: will_album_guess
+
+- id: will_unlocked
+  when: { event: puzzle_solved, file: "Documents/Important Stuff/Digital_Will_Consent.pdf" }
+  do:
+    - show_dialogue: will_unlocked
+
 - id: will_opened
-  when: { event: file_opened, file: Documents/Papéis/Digital_Will_Consent.pdf }
+  when: { event: file_opened, file: "Documents/Important Stuff/Digital_Will_Consent.pdf" }
   once: true
   do:
     - set_flag: will_read
     - set_objective: read_will
 
 - id: will_closed
-  when: { event: window_closed, file: Documents/Papéis/Digital_Will_Consent.pdf }
+  when: { event: window_closed, file: "Documents/Important Stuff/Digital_Will_Consent.pdf" }
   if: { flag: will_read }
   once: true
   do:
@@ -37,11 +69,171 @@
     - show_dialogue: will_after_flashback
     - set_objective: go_through_files
     - wait: 1
-    # TEMPORARY (step 1): a plain decision box stands in for the OTTO ads, which come in step 2.
-    - ask_decision: A
+    - open_app: otto_ad          # ad 1; each Ignore brings the next one (ads.yaml)
 
-- id: after_ad
-  when: { event: decision_made, decision: A }
+# ─── theme A: the ads ────────────────────────────────────────────────────────
+
+- id: ad_ignored_1
+  when: { event: ad_ignored, ad: 1 }
+  do:
+    - show_dialogue: ad_ignored_1
+
+- id: ad_ignored_2
+  when: { event: ad_ignored, ad: 2 }
+  do:
+    - show_dialogue: ad_ignored_2
+
+- id: ad_ignored_3
+  when: { event: ad_ignored, ad: 3 }
+  do:
+    - show_dialogue: ad_ignored_3
+
+# The refusal route: every ad ignored. OTTO can't be installed any more.
+- id: ads_refused
+  when: { event: decision_made, decision: A, option: A_refuse }
+  do:
+    - set_flag: ads_over          # shows the locked chats and the diary (their _meta.yaml)
+    - set_closing_scene: closing_no_otto
+    - wait: 1
+    - show_dialogue: ads_refused
+
+# ─── theme B: OTTO installed (after the installer's decision B) ──────────────
+
+- id: otto_installed
+  when: { event: otto_installed }
+  do:
+    - set_flag: ads_over
+    # No file shared yet: OTTO stays a plain assistant. Sharing a file switches to closing_otto_kept.
+    # TEMPORARY until theme E (step 3), which decides how the OTTO route really ends.
+    - set_closing_scene: closing_otto_unused
+
+- id: opening_access_given
+  when: { event: otto_installed }
+  if: { decision: { decision: B, is: B_allow } }
+  do:
+    - start_chat: opening_access_given
+
+- id: opening_access_refused
+  when: { event: otto_installed }
+  if: { decision: { decision: B, is: B_refuse } }
+  do:
+    - start_chat: opening_access_refused
+
+# ─── the locked files: thoughts on closing, then the file's decision ────────
+
+- id: cousin_chat_read
+  when: { event: window_closed, file: Documents/Chats/chat_cousin.txt }
+  once: true
   do:
     - wait: 1
-    - show_dialogue: after_ad_placeholder
+    - show_dialogue: after_cousin_chat
+    - ask_decision: file_cousin_chat
+
+- id: cousin_chat_shared
+  when: { event: decision_made, decision: file_cousin_chat, option: F_cousin_share }
+  do:
+    - start_chat: shared_cousin_chat
+    - set_closing_scene: closing_otto_kept
+
+- id: cousin_chat_deleted
+  when: { event: decision_made, decision: file_cousin_chat, option: F_cousin_delete }
+  do:
+    - delete_file: Documents/Chats/chat_cousin.txt
+
+- id: cousin_chat_after_otto
+  when: { event: chat_finished, chat: shared_cousin_chat }
+  do:
+    - wait: 1
+    - show_dialogue: after_shared_cousin_chat
+
+- id: best_friend_chat_read
+  when: { event: window_closed, file: Documents/Chats/chat_best_friend.txt }
+  once: true
+  do:
+    - wait: 1
+    - show_dialogue: after_best_friend_chat
+    - show_dialogue: best_friend_flashback
+    - show_dialogue: after_best_friend_flashback
+    - ask_decision: file_best_friend_chat
+
+- id: best_friend_chat_shared
+  when: { event: decision_made, decision: file_best_friend_chat, option: F_bestfriend_share }
+  do:
+    - start_chat: shared_best_friend_chat
+    - set_closing_scene: closing_otto_kept
+
+- id: best_friend_chat_deleted
+  when: { event: decision_made, decision: file_best_friend_chat, option: F_bestfriend_delete }
+  do:
+    - delete_file: Documents/Chats/chat_best_friend.txt
+
+- id: best_friend_chat_after_otto
+  when: { event: chat_finished, chat: shared_best_friend_chat }
+  do:
+    - wait: 1
+    - show_dialogue: after_shared_best_friend_chat
+
+- id: diary_read
+  when: { event: window_closed, file: Documents/Personal/diary.txt }
+  once: true
+  do:
+    - wait: 1
+    - show_dialogue: after_diary
+    - show_dialogue: diary_flashback
+    - show_dialogue: after_diary_flashback
+    - ask_decision: file_diary
+
+- id: diary_shared
+  when: { event: decision_made, decision: file_diary, option: F_diary_share }
+  do:
+    - start_chat: shared_diary
+    - set_closing_scene: closing_otto_kept
+
+- id: diary_deleted
+  when: { event: decision_made, decision: file_diary, option: F_diary_delete }
+  do:
+    - delete_file: Documents/Personal/diary.txt
+
+- id: diary_after_otto
+  when: { event: chat_finished, chat: shared_diary }
+  do:
+    - wait: 1
+    - show_dialogue: after_shared_diary
+
+# ─── free exploration: minor OTTO comments on files not opened before ───────
+
+- id: comment_playlist
+  when: { event: file_opened, file: Music/playlist.txt, first: true }
+  if: { main_part_over: true, otto_installed: true }
+  do:
+    - notify: { from: otto, text: "Paper Lanterns again? {friend.name} had good taste." }
+
+# ─── the end of the main part ────────────────────────────────────────────────
+# Keep these last: a "start_chat" above must run first, so "chat_idle" sees the new chat.
+
+# The refusal route: once every locked file has a decision.
+- id: end_no_otto
+  when: { event: decision_made }
+  if: { otto_installed: false, files_decided: true }
+  once: true
+  do:
+    - wait: 1
+    - end_main_part
+
+# TEMPORARY (step 2): on the OTTO route the game should end only after theme E (step 3).
+# Until then it ends once every locked file has a decision and OTTO has stopped talking.
+- id: end_otto_after_decision
+  when: { event: decision_made }
+  if: { otto_installed: true, files_decided: true, chat_idle: true }
+  once: true
+  do:
+    - wait: 2
+    - end_main_part
+
+- id: end_otto_after_chat
+  when: { event: chat_finished }
+  if: { otto_installed: true, files_decided: true, chat_idle: true }
+  once: true
+  do:
+    - wait: 2
+    - end_main_part

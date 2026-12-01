@@ -42,16 +42,19 @@ const DEFAULT_CATEGORY = {
 
 // The words triggers.yaml may use (DESIGN §3.3). The game understands exactly these.
 const EVENTS = [
-  'game_started', 'file_opened', 'window_closed', 'idle', 'decision_made', 'puzzle_solved',
-  'otto_installed', 'ads_refused', 'chat_finished',
+  'game_started', 'file_opened', 'window_closed', 'idle', 'decision_made', 'puzzle_opened',
+  'puzzle_solved', 'ad_ignored', 'otto_installed', 'chat_finished',
 ];
 const ACTIONS = [
   'set_flag', 'set_objective', 'show_dialogue', 'open_app', 'open_file', 'close_app', 'notify',
-  'start_chat', 'ask_decision', 'delete_file', 'play_sound', 'wait', 'end_main_part',
+  'start_chat', 'ask_decision', 'delete_file', 'play_sound', 'wait', 'set_closing_scene', 'end_main_part',
 ];
 const ACTIONS_WITHOUT_VALUE = ['end_main_part'];
-const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective'];
-const APPS = ['explorer', 'otto'];
+const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective', 'files_decided', 'chat_idle', 'main_part_over'];
+const BOOLEAN_CONDITIONS = ['otto_installed', 'files_decided', 'chat_idle', 'main_part_over'];
+const APPS = ['explorer', 'otto', 'otto_ad'];
+// Decisions the game takes itself, not in decisions.yaml: the ads decide A.
+const BUILT_IN_DECISIONS = { A: ['A_install', 'A_refuse'] };
 const SOUNDS = ['chime', 'error', 'click'];
 const TOKEN_KEYS = ['name', 'they', 'them', 'their', 'theirs', 'themself', 'is', 'was', 'has'];
 const DIALOGUE_SPEAKERS = ['player', 'friend', 'otto', 'developers'];
@@ -65,6 +68,9 @@ const REQUIRED_DIALOGUE = {
 };
 const REQUIRED_OBJECTIVES = {
   shut_down: 'the objective set by "end_main_part"',
+};
+const REQUIRED_DECISIONS = {
+  B: 'the folder access OTTO\'s installer asks for (theme B)',
 };
 
 /**
@@ -140,7 +146,7 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
     diskLang = 'en';
   }
   const disk = {
-    '': { type: 'folder', name: ui.this_laptop ?? 'This laptop', path: '', children: [], unlock: null },
+    '': { type: 'folder', name: ui.this_laptop ?? 'This laptop', path: '', children: [], hidden_until: null },
   };
   const diskRoot = path.join(CONTENT_DIR, diskLang, 'disk');
   if (existsSync(diskRoot)) {
@@ -155,12 +161,14 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
   const objectives = toMap(objectiveList, `content/${lang}/story/objectives.yaml`, report);
   toMap(ads, `content/${lang}/story/ads.yaml`, report); // only checks the ids: the ads keep their order
 
+  const lockscreen = readLockscreen(objectives, disk, `content/${lang}/story/objectives.yaml`, report);
+
   const story = { triggers, dialogue, decisions, ads, otto, objectives };
   validateStory({ lang, disk, ...story, report });
   normaliseDialogue(dialogue);
-  checkAllTokens({ lang, ui, disk, story, report });
+  checkAllTokens({ lang, ui, disk, story: { ...story, lockscreen }, report });
 
-  return { lang, ui, settings, theme, disk, ...story };
+  return { lang, ui, settings, theme, disk, lockscreen, ...story };
 }
 
 async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }) {
@@ -176,7 +184,10 @@ async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }
     meta = (await readYaml(path.join(absDir, '_meta.yaml'), report)) ?? {};
   }
   const folder = disk[relPath];
-  if (meta.folder?.unlock) folder.unlock = String(meta.folder.unlock);
+  if (meta.folder?.hidden_until) folder.hidden_until = String(meta.folder.hidden_until);
+  if (meta.folder?.unlock) {
+    report('warning', `${where}/_meta.yaml`, '"unlock" is now called "hidden_until" (the folder stays hidden until that flag is set).');
+  }
 
   const seen = new Set();
   for (const entry of entries) {
@@ -186,7 +197,7 @@ async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }
 
     if (entry.isDirectory()) {
       const childPath = join(relPath, name);
-      disk[childPath] = { type: 'folder', name, path: childPath, children: [], unlock: null };
+      disk[childPath] = { type: 'folder', name, path: childPath, children: [], hidden_until: null };
       folder.children.push(childPath);
       await walkDisk({ lang, absDir: abs, relPath: childPath, disk, settings, report, write });
       continue;
@@ -219,8 +230,15 @@ async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }
       memory: Boolean(fileMeta.memory),
       will: Boolean(fileMeta.will),
       evidence: fileMeta.evidence ? String(fileMeta.evidence) : null,
-      unlock: fileMeta.unlock ? String(fileMeta.unlock) : null,
+      hidden_until: fileMeta.hidden_until ? String(fileMeta.hidden_until) : null,
+      locked: fileMeta.locked === undefined ? null : readLock(fileMeta.locked, `${where}/_meta.yaml → "${display}" → locked`, report),
     };
+    if (fileMeta.unlock) {
+      report('warning', `${where}/_meta.yaml`, `"${display}": "unlock" is now called "hidden_until" (the file stays hidden until that flag is set).`);
+    }
+    if (node.locked && kind === 'unsupported') {
+      report('warning', `${where}/_meta.yaml`, `"${display}" is locked, but files of this type can't be opened, so unlocking it shows nothing.`);
+    }
 
     if (kind === 'text') {
       node.text = stripBom(await fs.readFile(abs, 'utf8'));
@@ -256,8 +274,11 @@ async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }
 function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, objectives, report }) {
   const fileExists = (p) => typeof p === 'string' && disk[p.normalize('NFC')] !== undefined;
   const story = (file) => `content/${lang}/story/${file}`;
+  const builtIn = Object.fromEntries(Object.entries(BUILT_IN_DECISIONS).map(([id, ids]) => [id, { id, options: ids.map((o) => ({ id: o })) }]));
+  const allDecisions = { ...decisions, ...builtIn };
   const optionsOf = (d) => [...(d?.options ?? []), ...(d?.if_otto ?? []), ...(d?.if_no_otto ?? [])];
-  const allOptionIds = new Set(Object.values(decisions).flatMap((d) => optionsOf(d).map((o) => o?.id)));
+  const allOptionIds = new Set(Object.values(allDecisions).flatMap((d) => optionsOf(d).map((o) => o?.id)));
+  const lockedFile = (p) => typeof p === 'string' && Boolean(disk[p.normalize('NFC')]?.locked);
 
   const checkAction = (action, where) => {
     if (typeof action === 'string') {
@@ -292,7 +313,8 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
         if (!objectives[value]) report('error', where, `"set_objective" points to "${value}", which is not in objectives.yaml.`);
         break;
       case 'show_dialogue':
-        if (!dialogue[value]) report('error', where, `"show_dialogue" points to "${value}", which is not in dialogue.yaml.`);
+      case 'set_closing_scene':
+        if (!dialogue[value]) report('error', where, `"${name}" points to "${value}", which is not in dialogue.yaml.`);
         break;
       case 'open_file':
       case 'delete_file':
@@ -332,12 +354,12 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
       if (!CONDITIONS.includes(key)) {
         report('error', where, `"if → ${key}" is not a known condition. Known conditions: ${CONDITIONS.join(', ')}.`);
       } else if (key === 'decision') {
-        if (!value?.decision || !decisions[value.decision]) report('error', where, `"if → decision" must name a decision in decisions.yaml, e.g. "{ decision: A, is: A_install }".`);
-        else if (!optionsOf(decisions[value.decision]).some((o) => o?.id === value.is)) report('error', where, `"if → decision → is" is "${value.is}", which is not an option of decision "${value.decision}".`);
+        if (!value?.decision || !allDecisions[value.decision]) report('error', where, `"if → decision" must name a decision in decisions.yaml (or A, the ads), e.g. "{ decision: A, is: A_install }".`);
+        else if (!optionsOf(allDecisions[value.decision]).some((o) => o?.id === value.is)) report('error', where, `"if → decision → is" is "${value.is}", which is not an option of decision "${value.decision}".`);
       } else if (key === 'objective' && !objectives[value]) {
         report('error', where, `"if → objective" is "${value}", which is not in objectives.yaml.`);
-      } else if (key === 'otto_installed' && typeof value !== 'boolean') {
-        report('error', where, '"if → otto_installed" must be true or false.');
+      } else if (BOOLEAN_CONDITIONS.includes(key) && typeof value !== 'boolean') {
+        report('error', where, `"if → ${key}" must be true or false.`);
       }
     }
   };
@@ -352,7 +374,11 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
     } else {
       if (!EVENTS.includes(when.event)) report('error', where, `"${when.event}" is not a known event. Known events: ${EVENTS.join(', ')}.`);
       if (when.file !== undefined && !fileExists(when.file)) report('error', where, `"when → file" is "${when.file}", which does not exist in content/${lang}/disk/. Check the spelling (accents and capital letters count).`);
-      if (when.decision !== undefined && !decisions[when.decision]) report('error', where, `"when → decision" is "${when.decision}", which is not in decisions.yaml.`);
+      if (when.decision !== undefined && !allDecisions[when.decision]) report('error', where, `"when → decision" is "${when.decision}", which is not in decisions.yaml (or A, the ads).`);
+      if (when.puzzle !== undefined && when.puzzle !== 'lockscreen' && !lockedFile(when.puzzle)) report('error', where, `"when → puzzle" must be "lockscreen" or the path of a locked file (one with "locked:" in its folder's _meta.yaml).`);
+      if (['puzzle_opened', 'puzzle_solved'].includes(when.event) && when.file !== undefined && fileExists(when.file) && !lockedFile(when.file)) report('error', where, `"${when.file}" is not locked (no "locked:" in its folder's _meta.yaml), so "${when.event}" never happens for it.`);
+      if (when.ad !== undefined && !(Number.isInteger(when.ad) && when.ad >= 1 && when.ad < Math.max(ads.length, 2))) report('error', where, `"when → ad" must be a number from 1 to ${Math.max(ads.length - 1, 1)}: ignoring the last ad is decision A → A_refuse, not "ad_ignored".`);
+      if (when.first !== undefined && typeof when.first !== 'boolean') report('error', where, '"when → first" must be true or false.');
       if (when.option !== undefined && !allOptionIds.has(when.option)) report('error', where, `"when → option" is "${when.option}", which is not an option in decisions.yaml.`);
       if (when.objective !== undefined && !objectives[when.objective]) report('error', where, `"when → objective" is "${when.objective}", which is not in objectives.yaml.`);
       if (when.chat !== undefined && !otto[when.chat]) report('error', where, `"when → chat" is "${when.chat}", which is not in otto.yaml.`);
@@ -390,8 +416,13 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
   // decisions.yaml
   for (const d of Object.values(decisions)) {
     const where = `${story('decisions.yaml')} → "${d.id}"`;
+    if (BUILT_IN_DECISIONS[d.id]) {
+      report('error', where, `"${d.id}" is decided by the game itself (the ads, with options ${BUILT_IN_DECISIONS[d.id].join(' and ')}). Remove it from decisions.yaml.`);
+      continue;
+    }
     if (!d.title) report('error', where, 'This decision has no "title".');
     if (d.file !== undefined && !fileExists(d.file)) report('error', where, `"file" is "${d.file}", which does not exist in content/${lang}/disk/.`);
+    else if (d.file !== undefined && !lockedFile(d.file)) report('warning', where, `"file" is "${d.file}", which is not locked. File decisions are meant for locked files.`);
     const lists = d.options ? { options: d.options } : { if_otto: d.if_otto, if_no_otto: d.if_no_otto };
     if (d.options && (d.if_otto || d.if_no_otto)) report('error', where, 'Use either "options", or "if_otto" and "if_no_otto", not both.');
     if (!d.options && !(d.if_otto && d.if_no_otto)) report('error', where, 'A decision needs "options", or both "if_otto" (OTTO installed) and "if_no_otto".');
@@ -407,7 +438,12 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
     }
   }
 
+  for (const [id, what] of Object.entries(REQUIRED_DECISIONS)) {
+    if (!decisions[id]) report('error', story('decisions.yaml'), `"${id}" is missing. The game needs it: ${what}.`);
+  }
+
   // ads.yaml
+  if (ads.length === 0) report('error', story('ads.yaml'), 'There are no ads. Theme A needs at least one (up to four).');
   if (ads.length > MAX_ADS) report('error', story('ads.yaml'), `There are ${ads.length} ads; the game shows at most ${MAX_ADS}.`);
   for (const ad of ads) {
     const where = `${story('ads.yaml')} → "${ad?.id ?? '(no id)'}"`;
@@ -473,6 +509,7 @@ function checkAllTokens({ lang, ui, disk, story, report }) {
   for (const [name, value] of Object.entries(story)) visit(value, `content/${lang}/story/${name}.yaml`);
   for (const node of Object.values(disk)) {
     if (node.type === 'file' && (node.text || node.html)) visit(node.text ?? node.html, `content/${lang}/disk/${node.path}`);
+    if (node.type === 'file' && node.locked) visit(node.locked, `content/${lang}/disk/${node.path} (locked)`);
   }
 }
 
@@ -518,6 +555,48 @@ function checkTheme(theme, report) {
   for (const key of Object.keys(theme.portraits ?? {})) {
     if (!['she', 'he', 'they', 'silhouette'].includes(key)) report('warning', where, `"portraits → ${key}" is not used. Use she, he, they or silhouette.`);
   }
+}
+
+/** A "locked:" block: { code (one or a list), prompt, hint }. */
+function readLock(raw, where, report) {
+  if (!raw || typeof raw !== 'object') {
+    report('error', where, '"locked" must look like "locked: { code: \"…\", prompt: \"…\", hint: \"…\" }".');
+    return null;
+  }
+  const codes = (Array.isArray(raw.code) ? raw.code : [raw.code]).filter((c) => c !== undefined && c !== null).map(String);
+  if (codes.length === 0) report('error', where, 'It has no "code" (the answer). Use one, or a list: code: ["1406", "14/06"].');
+  for (const code of codes) {
+    if (!normaliseCode(code)) report('error', where, `The code "${code}" has no letters or numbers. Spaces, accents, punctuation and capitals are ignored when the player types it.`);
+  }
+  if (!raw.prompt) report('error', where, 'It has no "prompt" (what the password box says, e.g. "My favourite album!").');
+  if (!raw.hint) report('warning', where, 'It has no "hint" (the thought shown after 2 wrong attempts).');
+  return { codes, prompt: String(raw.prompt ?? ''), hint: raw.hint ? String(raw.hint) : null };
+}
+
+/** The same rule as the game (normaliseCode in src/engine/text.ts): case, accents, spaces and punctuation don't count. */
+function normaliseCode(s) {
+  return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/** The lock screen: a "lockscreen:" block in one objective (the "unlock_laptop" one); its photo is in customization/. */
+function readLockscreen(objectives, disk, where, report) {
+  const holders = Object.values(objectives).filter((o) => o.lockscreen !== undefined);
+  if (holders.length === 0) {
+    report('warning', where, 'No objective has a "lockscreen:" block, so the laptop starts unlocked.');
+    return null;
+  }
+  if (holders.length > 1) report('error', where, `Only one objective may have a "lockscreen:" block (found in: ${holders.map((o) => o.id).join(', ')}).`);
+  const holder = holders[0];
+  const raw = holder.lockscreen;
+  for (const o of holders) delete o.lockscreen;
+  const here = `${where} → "${holder.id}" → lockscreen`;
+  const lock = readLock(raw, here, report);
+  if (!lock) return null;
+  const file = typeof raw.photo === 'string' ? raw.photo : '';
+  if (!/\.(jpe?g|png|webp|svg)$/i.test(file) || !existsSync(path.join(CUSTOM_DIR, file))) {
+    report('error', here, `"photo" must be an image in the customization/ folder, e.g. "lockscreen.jpg" (found: "${file}").`);
+  }
+  return { photo: `generated/customization/${file.split('/').map(encodeURIComponent).join('/')}`, ...lock };
 }
 
 // ─── helpers ────────────────────────────────────────────────────────────────

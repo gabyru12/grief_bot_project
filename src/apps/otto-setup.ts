@@ -1,0 +1,175 @@
+import { el, img, sleep } from '../dom';
+import type { GameEvent } from '../engine/bus';
+import { playSound } from '../os/sound';
+import { STAGE_W } from '../os/stage';
+import type { Game } from '../game';
+
+const AD_ID = 'otto_ad';
+const INSTALLER_ID = 'otto_installer';
+const AD_W = 440;
+const INSTALLER_W = 420;
+const INSTALL_MS = 2400;
+const DONE_MS = 1200;
+
+/**
+ * Themes A and B, coded (all text comes from ads.yaml, decisions.yaml and ui.yaml):
+ *
+ * - The ads: one at a time. "Install" and "Ignore" look the same and are never disabled.
+ *   Each Ignore is saved ("ad_ignored") and brings the next ad 1 s later, once the dialogue
+ *   box is free. Ignoring the last ad is decision A → A_refuse, which is final.
+ * - Install is decision A → A_install. It opens the installer, which asks decision B once
+ *   (Photos, Notes and Music as one group) in the dialogue box. Either answer installs OTTO
+ *   ("otto_installed"); triggers.yaml picks the opening conversation from B.
+ *
+ * After a refresh, the saved event plays again, so the next ad or the installer comes back.
+ */
+export class OttoSetup {
+  constructor(private game: Game) {}
+
+  /** `open_app: otto_ad`: shows the current ad, unless theme A is already decided. */
+  showAds(): void {
+    const g = this.game;
+    if (g.state.decisions.A || g.content.ads.length === 0) return;
+    if (g.wm.has(AD_ID)) g.wm.restore(AD_ID);
+    else this.showAd(Math.min(g.state.adsIgnored, g.content.ads.length - 1));
+  }
+
+  /** The coded part of the story, run before the writers' triggers for the same event. */
+  handle(e: GameEvent): void {
+    if (e.event === 'ad_ignored') void this.nextAd();
+    else if (e.event === 'decision_made' && e.decision === 'A' && e.option === 'A_install') this.openInstaller();
+    else if (e.event === 'decision_made' && e.decision === 'B') void this.finishInstall();
+  }
+
+  // ─── the ads (theme A) ────────────────────────────────────────────────────
+
+  private showAd(index: number): void {
+    const g = this.game;
+    const ad = g.content.ads[index];
+    if (!ad || g.state.decisions.A) return;
+
+    const root = el('div', 'otto-ad');
+    const brand = el('div', 'otto-ad-brand');
+    brand.append(img(g.ottoLogo(), 'otto-ad-logo'), el('span', 'otto-ad-name', g.content.theme.otto_name), el('span', 'otto-ad-tag', g.ui('ad_label')));
+    root.append(brand);
+    if (ad.title) root.append(el('h2', 'otto-ad-title', g.fill(ad.title)));
+    root.append(el('p', 'otto-ad-text', g.fill(ad.text)));
+    const buttons = el('div', 'otto-ad-buttons');
+    const install = el('button', 'otto-ad-btn', g.fill(ad.install));
+    const ignore = el('button', 'otto-ad-btn', g.fill(ad.ignore));
+    install.addEventListener('click', () => this.install());
+    ignore.addEventListener('click', () => this.ignore(index));
+    buttons.append(install, ignore);
+    root.append(buttons);
+
+    g.wm.open({
+      id: AD_ID,
+      title: g.content.theme.otto_name,
+      icon: g.ottoLogo(),
+      width: AD_W,
+      x: Math.round((STAGE_W - AD_W) / 2),
+      y: 150,
+      content: root,
+      className: 'win-otto-ad',
+      closable: false,
+      minimisable: false,
+    });
+    playSound('chime');
+  }
+
+  private install(): void {
+    const g = this.game;
+    if (g.state.decisions.A) return;
+    g.wm.close(AD_ID, true);
+    g.state.decisions.A = 'A_install';
+    g.checkpoint({ event: 'decision_made', decision: 'A', option: 'A_install' });
+  }
+
+  private ignore(index: number): void {
+    const g = this.game;
+    if (g.state.decisions.A) return;
+    g.wm.close(AD_ID, true);
+    g.state.adsIgnored = index + 1;
+    if (g.state.adsIgnored >= g.content.ads.length) {
+      g.state.decisions.A = 'A_refuse';
+      g.checkpoint({ event: 'decision_made', decision: 'A', option: 'A_refuse' });
+    } else {
+      g.checkpoint({ event: 'ad_ignored', ad: g.state.adsIgnored });
+    }
+  }
+
+  /** The next ad, 1 s after the last one was dismissed and once the player's thoughts are read. */
+  private async nextAd(): Promise<void> {
+    const g = this.game;
+    const generation = g.generation;
+    await sleep(0); // let the triggers for "ad_ignored" queue their thoughts first
+    do {
+      await g.dialogue.whenIdle();
+      await sleep(1000);
+    } while (g.dialogue.busy);
+    if (generation !== g.generation || g.state.decisions.A || g.wm.has(AD_ID)) return;
+    this.showAd(g.state.adsIgnored);
+  }
+
+  // ─── the installer (theme B) ──────────────────────────────────────────────
+
+  private status: HTMLElement | null = null;
+  private bar: HTMLElement | null = null;
+
+  private openInstaller(): void {
+    const g = this.game;
+    if (g.state.ottoInstalled || g.wm.has(INSTALLER_ID)) return;
+    const root = el('div', 'otto-setup');
+    root.append(img(g.ottoLogo(), 'otto-setup-logo'), el('div', 'otto-setup-name', g.content.theme.otto_name));
+    this.status = el('div', 'otto-setup-status', g.ui('installer_installing'));
+    const track = el('div', 'otto-setup-track');
+    this.bar = el('div', 'otto-setup-bar');
+    track.append(this.bar);
+    root.append(this.status, track);
+    g.wm.open({
+      id: INSTALLER_ID,
+      title: g.ui('installer_title'),
+      icon: g.ottoLogo(),
+      width: INSTALLER_W,
+      x: Math.round((STAGE_W - INSTALLER_W) / 2),
+      y: 130,
+      content: root,
+      className: 'win-otto-setup',
+      closable: false,
+      minimisable: false,
+      onClose: () => {
+        this.status = null;
+        this.bar = null;
+      },
+    });
+
+    const generation = g.generation;
+    const bar = this.bar;
+    requestAnimationFrame(() => {
+      bar.style.transition = `width ${INSTALL_MS}ms ease-in-out`;
+      bar.style.width = '100%';
+    });
+    void sleep(INSTALL_MS + 200).then(() => {
+      if (generation !== g.generation || g.state.decisions.B) return;
+      if (this.status) this.status.textContent = g.ui('installer_waiting');
+      void g.askDecision('B');
+    });
+  }
+
+  /** After decision B (either answer): OTTO is installed. */
+  private async finishInstall(): Promise<void> {
+    const g = this.game;
+    if (g.state.ottoInstalled) return;
+    const generation = g.generation;
+    if (g.wm.has(INSTALLER_ID)) {
+      if (this.status) this.status.textContent = g.ui('installer_done');
+      playSound('chime');
+      await sleep(DONE_MS);
+      g.wm.close(INSTALLER_ID, true);
+    } else {
+      await sleep(0); // after the writers' triggers for decision B, as when the installer is open
+    }
+    if (generation !== g.generation || g.state.ottoInstalled) return;
+    g.markOttoInstalled();
+  }
+}

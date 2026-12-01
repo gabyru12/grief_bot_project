@@ -39,3 +39,12 @@ export function uiText(ui: Record<string, string>, key: string, vars?: Record<st
   const raw = ui[key] ?? key;
   return raw.replace(/\{(\w+)\}/g, (m, name: string) => (vars && name in vars ? String(vars[name]) : m));
 }
+
+/**
+ * How a typed password is compared with a lock's codes: capitals, accents, spaces and
+ * punctuation don't count ("paper lanterns!" opens "Paper Lanterns", "14/06" opens "1406").
+ * scripts/content-lib.mjs uses the same rule to check the codes.
+ */
+export function normaliseCode(s: string): string {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}

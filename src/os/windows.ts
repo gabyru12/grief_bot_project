@@ -18,6 +18,8 @@ export interface WindowOptions {
   /** Blocks the rest of the desktop until closed (decisions, messages). */
   modal?: boolean;
   closable?: boolean;
+  /** False hides the minimise button (OTTO's ads and installer). */
+  minimisable?: boolean;
   className?: string;
   meta?: WindowMeta;
   onClose?: () => void;
@@ -95,7 +97,7 @@ export class WindowManager {
     const titleEl = el('span', 'win-title', opts.title);
     bar.append(titleEl);
     const buttons = el('div', 'win-buttons');
-    if (!opts.modal) {
+    if (!opts.modal && opts.minimisable !== false) {
       const min = el('button', 'win-btn', '_');
       min.title = this.labels.minimise;
       min.setAttribute('aria-label', this.labels.minimise);

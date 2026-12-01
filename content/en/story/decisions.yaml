@@ -1,31 +1,49 @@
 # Decision boxes, shown in the dialogue box.  (DESIGN §3.6)
 # Every option is a real choice: buttons are never disabled or moved.
 # "consequence" is shown after the player chooses (optional).
-# A file's decision uses "if_otto" (OTTO installed) and "if_no_otto" instead of "options".
+# A file's decision has "file:" and uses "if_otto" (OTTO installed) and "if_no_otto" instead of "options".
+# The main part of the game can end once every decision with a "file:" has been taken
+# (the "files_decided" condition in triggers.yaml).
+# "A" is not here: the ads (ads.yaml) decide it, with the options A_install and A_refuse.
 # Placeholder story text — the story team will replace it.
 
-# TEMPORARY (step 1): stands in for the OTTO ad. Step 2 replaces it with the four ads (ads.yaml).
-- id: A
-  title: "OTTO: talk to {friend.name} again."
-  text: "(Placeholder for the OTTO ad until step 2.)"
-  options:
-    - { id: A_install, label: "Install", consequence: "(Placeholder: the installer comes in step 2.)" }
-    - { id: A_ignore,  label: "Ignore",  consequence: "(Placeholder: the next ads come in step 2.)" }
-
+# Theme B: asked once by OTTO's installer. The game needs it.
 - id: B
   title: "OTTO would like access to {friend.name}'s Photos, Notes and Music."
+  text: "OTTO uses them to learn how {friend.name} talked and what {friend.they} cared about."
   options:
-    - { id: B_allow,  label: "Allow",       consequence: "OTTO reads the three folders." }
+    - { id: B_allow,  label: "Allow",       consequence: "OTTO can now read the Photos, Notes and Music folders." }
     - { id: B_refuse, label: "Don't allow", consequence: "OTTO starts without them." }
 
-# Step 2 adds one decision per locked file, for example:
-# - id: file_cousin_chat
-#   file: "Documents/Chats/chat_cousin.txt"
-#   title: "What do you do with this chat?"
-#   if_otto:
-#     - { id: F_cousin_share,   label: "Share with OTTO" }
-#     - { id: F_cousin_private, label: "Keep private" }
-#     - { id: F_cousin_delete,  label: "Delete" }
-#   if_no_otto:
-#     - { id: F_cousin_delete,  label: "Delete file" }
-#     - { id: F_cousin_keep,    label: "Don't delete file" }
+- id: file_cousin_chat
+  file: "Documents/Chats/chat_cousin.txt"
+  title: "What do you do with {friend.name}'s chat with Marta?"
+  if_otto:
+    - { id: F_cousin_share,   label: "Share with OTTO", consequence: "OTTO can now use this chat." }
+    - { id: F_cousin_private, label: "Keep private",    consequence: "The chat stays on the laptop. OTTO can't use it." }
+    - { id: F_cousin_delete,  label: "Delete",          consequence: "The chat is gone from the laptop." }
+  if_no_otto:
+    - { id: F_cousin_delete,  label: "Delete file",       consequence: "The chat is gone from the laptop." }
+    - { id: F_cousin_keep,    label: "Don't delete file", consequence: "The chat stays on the laptop." }
+
+- id: file_best_friend_chat
+  file: "Documents/Chats/chat_best_friend.txt"
+  title: "What do you do with {friend.name}'s chat with Bea?"
+  if_otto:
+    - { id: F_bestfriend_share,   label: "Share with OTTO", consequence: "OTTO can now use this chat." }
+    - { id: F_bestfriend_private, label: "Keep private",    consequence: "The chat stays on the laptop. OTTO can't use it." }
+    - { id: F_bestfriend_delete,  label: "Delete",          consequence: "The chat is gone from the laptop." }
+  if_no_otto:
+    - { id: F_bestfriend_delete,  label: "Delete file",       consequence: "The chat is gone from the laptop." }
+    - { id: F_bestfriend_keep,    label: "Don't delete file", consequence: "The chat stays on the laptop." }
+
+- id: file_diary
+  file: "Documents/Personal/diary.txt"
+  title: "What do you do with {friend.name}'s diary?"
+  if_otto:
+    - { id: F_diary_share,   label: "Share with OTTO", consequence: "OTTO can now use the diary." }
+    - { id: F_diary_private, label: "Keep private",    consequence: "The diary stays on the laptop. OTTO can't use it." }
+    - { id: F_diary_delete,  label: "Delete",          consequence: "The diary is gone from the laptop." }
+  if_no_otto:
+    - { id: F_diary_delete,  label: "Delete file",       consequence: "The diary is gone from the laptop." }
+    - { id: F_diary_keep,    label: "Don't delete file", consequence: "The diary stays on the laptop." }

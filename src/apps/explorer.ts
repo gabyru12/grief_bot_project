@@ -83,7 +83,7 @@ export class Explorer {
     const visible = folder.children.map((p) => g.content.disk[p]).filter((n) => n && g.isVisible(n));
     if (visible.length === 0) grid.append(el('div', 'explorer-empty', g.ui('empty_folder')));
     for (const child of visible) {
-      const item = el('button', 'file-item');
+      const item = el('button', `file-item${g.isLocked(child) ? ' locked' : ''}`);
       item.title = child.name;
       item.append(img(g.iconFor(child)), el('span', undefined, child.name));
       const open = () => (child.type === 'folder' ? this.go(child.path) : g.openFile(child.path));

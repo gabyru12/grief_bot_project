@@ -1,9 +1,9 @@
-import type { Action, Content, DecisionOption, DiskNode } from './content/types';
+import type { Action, Content, DecisionOption, DiskFile, DiskNode, Lock } from './content/types';
 import { customAsset } from './content/load';
 import { el, sleep } from './dom';
 import { Bus, type GameEvent } from './engine/bus';
 import { TriggerRunner } from './engine/runner';
-import { fill, uiText } from './engine/text';
+import { fill, normaliseCode, uiText } from './engine/text';
 import { saveGame, type GameState } from './engine/state';
 import { WindowManager } from './os/windows';
 import { renderDesktop } from './os/desktop';
@@ -11,10 +11,13 @@ import { renderTaskbar } from './os/taskbar';
 import { showToast } from './os/notifications';
 import { playSound } from './os/sound';
 import { DialogueBox, dialogueHost } from './os/dialogue';
+import { LockScreen } from './os/lockscreen';
 import { STAGE_H, STAGE_W, TASKBAR_H } from './os/stage';
 import { Explorer } from './apps/explorer';
 import { openFileWindow } from './apps/viewers';
 import { OttoChat } from './apps/otto-chat';
+import { OttoSetup } from './apps/otto-setup';
+import { openCodePrompt } from './apps/code-prompt';
 
 interface NotifyOptions {
   from?: 'otto' | 'friend' | 'system';
@@ -30,15 +33,17 @@ export interface GameHooks {
 }
 
 /**
- * The run on the friend's laptop: desktop, windows, the dialogue box, the objective note,
- * OTTO, and the trigger runner that plays the writers' story files. There are no chapters:
- * the run is continuous and is saved after each decision taken and each puzzle solved.
+ * The run on the friend's laptop: the lock screen, desktop, windows, the dialogue box, the
+ * objective note, OTTO's ads, installer and chat, and the trigger runner that plays the
+ * writers' story files. There are no chapters: the run is continuous and is saved after each
+ * decision taken, each ad ignored and each puzzle solved.
  */
 export class Game {
   readonly bus = new Bus();
   readonly wm: WindowManager;
   readonly chat: OttoChat;
   readonly explorer: Explorer;
+  readonly setup: OttoSetup;
   readonly dialogue: DialogueBox;
   /** Bumped when the game is left; running action lists stop. */
   generation = 0;
@@ -55,6 +60,9 @@ export class Game {
   private destroyed = false;
   private confirmingShutDown = false;
   private pendingDecisions = new Map<string, Promise<string>>();
+  private lockScreen: LockScreen | null = null;
+  /** Wrong attempts per puzzle in this page load (not saved, not sent). */
+  private wrongAttempts = new Map<string, number>();
   private readonly onActivity = () => {
     this.lastActivity = Date.now();
     this.idleFired = false;
@@ -80,7 +88,10 @@ export class Game {
 
     this.chat = new OttoChat(this);
     this.explorer = new Explorer(this);
+    this.setup = new OttoSetup(this);
     this.runner = new TriggerRunner(content.triggers, this, state.firedTriggers);
+    // The coded story (ads, installer) runs before the writers' triggers for the same event.
+    this.bus.on((e) => this.setup.handle(e));
     this.bus.on((e) => this.runner.handle(e));
 
     this.onChange(() => {
@@ -90,6 +101,7 @@ export class Game {
     renderDesktop(this, this.desktopEl);
     renderTaskbar(this, this.taskbarEl);
     this.renderObjective(false);
+    this.showLockScreen();
 
     this.stage.addEventListener('pointerdown', this.onActivity);
     window.addEventListener('keydown', this.onActivity);
@@ -168,11 +180,55 @@ export class Game {
     this.changed();
   }
 
-  /** A file or folder is visible unless it is hidden behind a flag or was deleted. */
+  /** A file or folder is visible unless it is hidden until a flag is set, or was deleted. */
   isVisible(node: DiskNode): boolean {
-    if (node.unlock && !this.state.flags.includes(node.unlock)) return false;
+    if (node.hidden_until && !this.state.flags.includes(node.hidden_until)) return false;
     if (this.state.deleted.includes(node.path)) return false;
     return true;
+  }
+
+  /** True for a password-protected file that hasn't been unlocked yet. */
+  isLocked(node: DiskNode): node is DiskFile & { locked: Lock } {
+    return node.type === 'file' && node.locked !== null && !this.state.unlocked.includes(node.path);
+  }
+
+  // ─── puzzles: the lock screen and locked files ────────────────────────────
+
+  /**
+   * Checks a typed password. Capitals, accents, spaces and punctuation don't count. After the
+   * 2nd wrong attempt, the puzzle's hint appears once as a thought; the answer is never given.
+   */
+  tryCode(puzzle: string, lock: Lock, typed: string): boolean {
+    const answer = normaliseCode(typed);
+    if (answer && lock.codes.some((code) => normaliseCode(code) === answer)) return true;
+    playSound('error');
+    const wrong = (this.wrongAttempts.get(puzzle) ?? 0) + 1;
+    this.wrongAttempts.set(puzzle, wrong);
+    if (wrong === 2 && lock.hint) {
+      this.pulseObjective();
+      void this.dialogue.play([{ speaker: 'player', text: lock.hint }]);
+    }
+    return false;
+  }
+
+  /** A puzzle solved ("lockscreen" or a file's path): saved, then "puzzle_solved" plays. */
+  solvePuzzle(puzzle: string): void {
+    if (!this.state.unlocked.includes(puzzle)) this.state.unlocked.push(puzzle);
+    this.changed();
+    this.checkpoint(puzzle === 'lockscreen' ? { event: 'puzzle_solved', puzzle } : { event: 'puzzle_solved', puzzle, file: puzzle });
+  }
+
+  private showLockScreen(): void {
+    const lock = this.content.lockscreen;
+    if (!lock || this.state.unlocked.includes('lockscreen')) return;
+    this.lockScreen = new LockScreen(this, lock, () => {
+      this.lockScreen?.remove();
+      this.lockScreen = null;
+      this.stage.classList.remove('locked');
+      this.solvePuzzle('lockscreen');
+    });
+    this.stage.classList.add('locked');
+    this.stage.append(this.lockScreen.root);
   }
 
   /** Evaluates a trigger's "if:" block. */
@@ -197,12 +253,28 @@ export class Game {
         case 'objective':
           if (this.state.objective !== value) return false;
           break;
+        case 'files_decided':
+          if (this.filesDecided() !== Boolean(value)) return false;
+          break;
+        case 'chat_idle': {
+          const chat = this.state.chat;
+          if ((!chat.active && chat.queue.length === 0) !== Boolean(value)) return false;
+          break;
+        }
+        case 'main_part_over':
+          if (this.state.mainPartOver !== Boolean(value)) return false;
+          break;
         default:
           console.warn(`Unknown condition "${key}" in triggers.yaml`);
           return false;
       }
     }
     return true;
+  }
+
+  /** True once every decision about a file (decisions.yaml entries with "file:") has been taken. */
+  filesDecided(): boolean {
+    return Object.values(this.content.decisions).every((d) => !d.file || this.state.decisions[d.id] !== undefined);
   }
 
   // ─── objective note ───────────────────────────────────────────────────────
@@ -228,7 +300,7 @@ export class Game {
     }
   }
 
-  private pulseObjective(): void {
+  pulseObjective(): void {
     this.objectiveEl.classList.remove('pulse');
     void this.objectiveEl.offsetWidth; // restart the animation
     this.objectiveEl.classList.add('pulse');
@@ -239,6 +311,7 @@ export class Game {
   openApp(name: string, arg?: string): void {
     if (name === 'explorer') this.explorer.open(arg ?? '');
     else if (name === 'otto' && this.state.ottoInstalled) this.chat.open();
+    else if (name === 'otto_ad') this.setup.showAds();
   }
 
   openFile(path: string): void {
@@ -252,14 +325,21 @@ export class Game {
       return;
     }
     if (!this.isVisible(node)) return;
+    if (this.isLocked(node)) {
+      const fresh = !this.wm.has(`lock:${node.path}`);
+      openCodePrompt(this, node, node.locked);
+      if (fresh) this.emit({ event: 'puzzle_opened', puzzle: node.path, file: node.path });
+      return;
+    }
     if (node.kind === 'unsupported') {
       playSound('error');
       void this.message(this.ui('cannot_open_title'), this.ui('cannot_open', { file: node.name }));
       return;
     }
     openFileWindow(this, node);
-    if (!this.state.opened.includes(node.path)) this.state.opened.push(node.path);
-    this.emit({ event: 'file_opened', file: node.path, kind: node.kind });
+    const first = !this.state.opened.includes(node.path);
+    if (first) this.state.opened.push(node.path);
+    this.emit({ event: 'file_opened', file: node.path, kind: node.kind, first });
   }
 
   /** Removes a file from the laptop for good. */
@@ -271,7 +351,16 @@ export class Game {
     }
     if (!this.state.deleted.includes(node.path)) this.state.deleted.push(node.path);
     this.wm.close(`file:${node.path}`, true);
+    this.wm.close(`lock:${node.path}`, true);
     this.changed();
+  }
+
+  /** Called by the installer once decision B is taken: OTTO's icons appear, then "otto_installed". */
+  markOttoInstalled(): void {
+    if (this.state.ottoInstalled) return;
+    this.state.ottoInstalled = true;
+    this.changed();
+    this.emit({ event: 'otto_installed' });
   }
 
   notify(opts: NotifyOptions): void {
@@ -452,6 +541,9 @@ export class Game {
           case 'play_sound':
             playSound(String(value));
             break;
+          case 'set_closing_scene':
+            this.state.closingScene = String(value);
+            break;
           case 'end_main_part':
             await this.endMainPart();
             break;
@@ -491,6 +583,8 @@ export class Game {
     this.stage.removeEventListener('pointerdown', this.onActivity);
     window.removeEventListener('keydown', this.onActivity);
     this.dialogue.close();
+    this.lockScreen?.remove();
+    this.stage.classList.remove('locked');
     this.wm.closeAll();
     this.listeners.clear();
   }

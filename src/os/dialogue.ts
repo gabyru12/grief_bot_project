@@ -72,6 +72,11 @@ export class DialogueBox {
     return this.pending > 0;
   }
 
+  /** Resolves once nothing is shown or waiting (at once if the box is free). */
+  async whenIdle(): Promise<void> {
+    while (this.pending > 0 && !this.closed) await this.queue;
+  }
+
   /** Shows lines one by one; resolves when the player has clicked through the last one. */
   play(lines: DialogueLine[], options: { flashback?: boolean } = {}): Promise<void> {
     return this.enqueue(async () => {
@@ -203,8 +208,9 @@ export class DialogueBox {
   private readonly onKey = (e: KeyboardEvent) => {
     if (!this.advance || !this.layer.classList.contains('active')) return;
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    // Buttons in the dialogue box and in message boxes (e.g. Shut down's) handle their own keys.
-    if ((e.target as HTMLElement | null)?.closest?.('.dlg-layer button, .modal-overlay')) return;
+    // Buttons in the dialogue box and in message boxes (e.g. Shut down's) handle their own keys,
+    // and text boxes (passwords) keep their spaces and Enter.
+    if ((e.target as HTMLElement | null)?.closest?.('.dlg-layer button, .modal-overlay, input, textarea')) return;
     e.preventDefault();
     e.stopPropagation();
     this.advance();

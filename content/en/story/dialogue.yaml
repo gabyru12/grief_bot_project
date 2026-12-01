@@ -1,6 +1,7 @@
 # Everything shown in the dialogue box: the protagonist's thoughts, flashbacks,
 # the developers' messages and the closing scenes.  (DESIGN §3.4)
-# Placeholder story text from Inês's script — the story team will replace it.
+# Placeholder story text from Inês's script, softened where STORY_CONFLICTS.md asks —
+# the story team will replace it.
 #
 #   speaker:   player      the protagonist (thoughts; spoken aloud inside a flashback)
 #              friend      the friend, only in flashbacks (shows their portrait)
@@ -9,7 +10,10 @@
 #   A line can be just "text": it then uses the speaker set for the whole entry (player if none).
 #   flashback: true        sepia tint and the friend's portrait (chosen by pronoun)
 #
-# The game itself needs "ended_early" and "game_over".
+# The game itself needs "ended_early" and "game_over". The closing scene played after
+# Shut down is chosen in triggers.yaml with "set_closing_scene".
+
+# ─── the lock screen ─────────────────────────────────────────────────────────
 
 - id: intro
   lines:
@@ -17,6 +21,20 @@
     - "{Friend.their} parents gave me {friend.their} old laptop yesterday."
     - "{Friend.they} {friend.was} supposed to have written a digital will: what should happen to {friend.their} files. They never found it."
     - "I knew {friend.name} better than anyone. It shouldn't take long."
+
+- id: laptop_unlocked
+  lines:
+    - "I got in!"
+
+# ─── the will ────────────────────────────────────────────────────────────────
+
+- id: will_album_guess
+  lines:
+    - "{Friend.their} favourite album? That's easy: “Blue Hours”! We listened to it all the time. It really was a good one."
+
+- id: will_unlocked
+  lines:
+    - "Oh… it was this one?"
 
 - id: will_thoughts
   lines:
@@ -35,9 +53,86 @@
   lines:
     - "Silly."
 
-- id: after_ad_placeholder
+# ─── the ads (theme A) ───────────────────────────────────────────────────────
+
+- id: ad_ignored_1
   lines:
-    - "(Placeholder until step 2: the OTTO ads and installer are not built yet.)"
+    - "This feels wrong."
+
+- id: ad_ignored_2
+  lines:
+    - "{Friend.they} {friend.is} gone. I don't want some program playing pretend."
+
+- id: ad_ignored_3
+  lines:
+    - "Why won't this thing leave me alone?"
+
+- id: ads_refused
+  lines:
+    - "It's gone. Finally."
+    - "Now, what else is on this laptop?"
+
+# ─── the locked files ────────────────────────────────────────────────────────
+
+- id: after_cousin_chat
+  lines:
+    - "{Friend.their} parents always seemed cool to me. {Friend.they} never mentioned any of this."
+    - "Was I even {friend.their} friend? It looks like {friend.they} barely told me anything."
+    - "We were so close!"
+
+- id: after_best_friend_chat
+  lines:
+    - "So this was why {friend.they} told me {friend.they} had stuff to do that day? {Friend.they} never told me about Alex."
+
+- id: best_friend_flashback
+  flashback: true
+  lines:
+    - { speaker: friend, text: "I actually can't go out today. I have plans… Maybe tomorrow?" }
+    - { speaker: player, text: "Really? Come on, what can be more important than me?" }
+    - { speaker: friend, text: "Oh, it's not like that. I'm just busy." }
+    - { speaker: player, text: "What is it, anyway?" }
+    - { speaker: friend, text: "Nothing important. Just let it go." }
+
+- id: after_best_friend_flashback
+  lines:
+    - "{Friend.they} didn't want to tell me because Alex was probably just a temporary thing anyway."
+    - "If {friend.they} really liked Alex, we wouldn't have spent so much time together."
+
+- id: after_diary
+  lines:
+    - "Oh, Beat Garden… We always played it together."
+
+- id: diary_flashback
+  flashback: true
+  lines:
+    - { speaker: friend, text: "I always get stuck on that diabolical level in the third part." }
+    - { speaker: friend, text: "Since when are rhythm games so harsh on players?" }
+    - { speaker: player, text: "You just need to focus on it." }
+    - { speaker: player, text: "I'll help you pass it next time, I promise." }
+
+- id: after_diary_flashback
+  lines:
+    - "I still play it sometimes, and look at {friend.their} avatar for a bit."
+    - "For a whole week after it happened, I kept sending {friend.them} invites to play. Part of me hoped they'd be accepted."
+    - "That was foolish of me."
+
+# ─── after OTTO's conversation about a shared file ───────────────────────────
+
+- id: after_shared_cousin_chat
+  lines:
+    - "It's not real… it's not {friend.them}."
+    - "But if it sounds like {friend.them}… isn't that close enough?"
+
+- id: after_shared_best_friend_chat
+  lines:
+    - "That's more like {friend.them}."
+
+- id: after_shared_diary
+  lines:
+    - "Not you… {friend.them}. I helped {friend.them}."
+    - "Does it even matter?"
+
+# ─── the end ─────────────────────────────────────────────────────────────────
 
 - id: game_over
   speaker: developers
@@ -50,3 +145,31 @@
   lines:
     - "You ended the game early, so nothing was saved."
     - "Thank you for trying it. You can start again whenever you like."
+
+# Closing scenes: 2–4 lines over the black screen after Shut down, with no verdict.
+# Placeholders from the planning chat; the story team rewrites them.
+
+- id: closing_no_otto
+  lines:
+    - "The ads finally stopped."
+    - "I left the photos where they were, and closed the laptop."
+    - "{Friend.their} parents can have it back now."
+
+# OTTO installed, but no file was ever shared with it: it stays a plain assistant.
+- id: closing_otto_unused
+  lines:
+    - { speaker: otto,   text: "Is there anything else I can help you with today?" }
+    - { speaker: player, text: "No. I never needed a program to remember {friend.name}." }
+    - { speaker: player, text: "What {friend.they} wrote was for the people {friend.they} chose. Not for that." }
+
+# OTTO installed, and at least one file shared with it.
+- id: closing_otto_kept
+  lines:
+    - { speaker: otto,   text: "See you tomorrow? I'll be right here." }
+    - { speaker: player, text: "It's late. I'll answer in the morning." }
+
+# Not used yet: for theme E (step 3), when the player ends OTTO.
+- id: closing_otto_ended
+  lines:
+    - { speaker: otto,   text: "Your data will be removed within 30 days. We're sorry to see you go." }
+    - { speaker: player, text: "It didn't even say goodbye like {friend.them}." }

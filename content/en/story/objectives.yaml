@@ -1,24 +1,30 @@
 # The objective note in the top-left corner: neutral tasks only.  (DESIGN §0)
 #   text:       what the note says
 #   idle_hint:  a thought shown when the player has done nothing for a while (settings.yaml → idle_seconds)
-# The game itself needs "shut_down".
+# The game itself needs "shut_down" (set by "end_main_part").
+# "unlock_laptop" also holds the lock screen's puzzle ("lockscreen:"). Without it, the laptop starts unlocked.
 # Placeholder text — the story team will replace it.
 
 - id: unlock_laptop
   text: "Unlock {friend.their} laptop"
   idle_hint: "The photo on the lock screen… maybe the answer is in it."
+  lockscreen:
+    photo: "lockscreen.jpg"   # an image in customization/; the camera's date stamp on it is the PIN
+    prompt: "PIN"
+    code: ["1026", "2610", "102625", "261025", "10262025", "26102025"]   # 10/26/'25; any one works
+    hint: "{Friend.their} birthday photo… the camera printed the date in the corner. Month and day, maybe?"
 
 - id: find_will
   text: "Find {friend.their} digital will"
-  idle_hint: "A will would be with {friend.their} important documents, I guess."
+  idle_hint: "A will would be with {friend.their} important stuff, I guess."
 
 - id: read_will
   text: "Read and close it"
-  idle_hint: "I should read it to the end."
+  idle_hint: "I should read it to the end, then close it."
 
 - id: go_through_files
   text: "Go through {friend.their} files"
-  idle_hint: "There must be more on this laptop I haven't seen yet."
+  idle_hint: "There must be more on this laptop I haven't seen yet. {Friend.their} chats, {friend.their} diary…"
 
 - id: shut_down
   text: "Shut down the computer"
