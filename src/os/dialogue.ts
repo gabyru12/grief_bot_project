@@ -53,6 +53,8 @@ export class DialogueBox {
   /** What a click or Enter / Space does right now (finish typing, or go on). */
   private advance: (() => void) | null = null;
   private stopTyping: (() => void) | null = null;
+  /** The background picture of the entry playing now, kept behind each line. */
+  private scene: HTMLElement | null = null;
 
   constructor(
     parent: HTMLElement,
@@ -77,19 +79,38 @@ export class DialogueBox {
     while (this.pending > 0 && !this.closed) await this.queue;
   }
 
-  /** Shows lines one by one; resolves when the player has clicked through the last one. */
-  play(lines: DialogueLine[], options: { flashback?: boolean } = {}): Promise<void> {
+  /**
+   * Shows lines one by one; resolves when the player has clicked through the last one.
+   * `image` is a background picture shown behind the box until the last line.
+   */
+  play(lines: DialogueLine[], options: { flashback?: boolean; image?: string | null } = {}): Promise<void> {
     return this.enqueue(async () => {
       this.tintTarget?.classList.toggle('in-flashback', Boolean(options.flashback));
+      this.scene = options.image ? this.sceneFor(options.image, Boolean(options.flashback)) : null;
       try {
         for (const line of lines) {
           if (this.closed) return;
           await this.showLine(line, Boolean(options.flashback));
         }
       } finally {
+        this.scene = null;
         this.tintTarget?.classList.remove('in-flashback');
       }
     });
+  }
+
+  private sceneFor(src: string, flashback: boolean): HTMLElement {
+    const scene = el('div', `dlg-scene${flashback ? ' dlg-scene-flashback' : ''}`);
+    const picture = img(src, 'dlg-scene-img', '');
+    // A picture that can't load leaves just the usual tint.
+    picture.addEventListener('error', () => (scene.hidden = true));
+    scene.append(img(src, 'dlg-scene-bg', ''), picture);
+    return scene;
+  }
+
+  /** Puts a box in the layer, keeping the background picture (if any) behind it. */
+  private show(box: HTMLElement): void {
+    this.layer.replaceChildren(...(this.scene ? [this.scene] : []), box);
   }
 
   /**
@@ -123,7 +144,7 @@ export class DialogueBox {
           }
           main.append(row);
           box.append(main);
-          this.layer.replaceChildren(box);
+          this.show(box);
         }),
     );
   }
@@ -177,7 +198,7 @@ export class DialogueBox {
       hint.hidden = true;
       main.append(label, text, hint);
       box.append(main);
-      this.layer.replaceChildren(box);
+      this.show(box);
 
       const full = h.fill(line.text);
       let shown = 0;

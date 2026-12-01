@@ -7,7 +7,11 @@
 #             main_part_over
 # Actions:    set_flag, set_objective, show_dialogue, open_app, open_file, close_app, notify,
 #             start_chat, ask_decision, delete_file, play_sound, wait, set_closing_scene,
-#             end_main_part
+#             end_main_part, guess_code
+#
+# guess_code: the protagonist types a guess into a locked file's open password box and
+# submits it (a wrong guess counts as a wrong attempt). It waits for the dialogue box first.
+#   - guess_code: { file: "Documents/Important Stuff/Digital_Will_Consent.pdf", code: "Blue Hours" }
 #
 # What the events carry:
 #   puzzle_opened / puzzle_solved   puzzle: lockscreen, or file: "<path of the locked file>"
@@ -45,6 +49,8 @@
   once: true
   do:
     - show_dialogue: will_album_guess
+    - guess_code: { file: "Documents/Important Stuff/Digital_Will_Consent.pdf", code: "Blue Hours" }
+    - show_dialogue: will_guess_wrong
 
 - id: will_unlocked
   when: { event: puzzle_solved, file: "Documents/Important Stuff/Digital_Will_Consent.pdf" }
@@ -166,12 +172,6 @@
   when: { event: decision_made, decision: file_best_friend_chat, option: F_bestfriend_delete }
   do:
     - delete_file: Documents/Chats/chat_best_friend.txt
-
-- id: best_friend_chat_after_otto
-  when: { event: chat_finished, chat: shared_best_friend_chat }
-  do:
-    - wait: 1
-    - show_dialogue: after_shared_best_friend_chat
 
 - id: diary_read
   when: { event: window_closed, file: Documents/Personal/diary.txt }

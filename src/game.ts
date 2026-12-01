@@ -17,7 +17,7 @@ import { Explorer } from './apps/explorer';
 import { openFileWindow } from './apps/viewers';
 import { OttoChat } from './apps/otto-chat';
 import { OttoSetup } from './apps/otto-setup';
-import { openCodePrompt } from './apps/code-prompt';
+import { guessCode, openCodePrompt } from './apps/code-prompt';
 
 interface NotifyOptions {
   from?: 'otto' | 'friend' | 'system';
@@ -424,7 +424,7 @@ export class Game {
       console.warn(`Dialogue "${id}" does not exist`);
       return Promise.resolve();
     }
-    return this.dialogue.play(d.lines, { flashback: d.flashback });
+    return this.dialogue.play(d.lines, { flashback: d.flashback, image: d.image });
   }
 
   /** The options a decision shows now (a file decision depends on whether OTTO is installed). */
@@ -547,6 +547,12 @@ export class Game {
           case 'end_main_part':
             await this.endMainPart();
             break;
+          case 'guess_code': {
+            const guess = value as { file: string; code: string };
+            await this.dialogue.whenIdle();
+            await guessCode(guess.file, String(guess.code));
+            break;
+          }
           default:
             console.warn(`Unknown action "${name}" in ${where}`);
         }

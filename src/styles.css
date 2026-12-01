@@ -28,6 +28,22 @@ button { font: inherit; color: inherit; }
 
 /* ── stage: a fixed 1280×720 "monitor", scaled to fit ─────────────────────── */
 .viewport { position: absolute; inset: 0; overflow: hidden; background: #000; }
+/* above the stage, same size and scale: holds the click-sound button across screen changes */
+.stage-overlay {
+  position: absolute; width: 1280px; height: 720px; transform-origin: 0 0;
+  pointer-events: none;
+}
+.mute-btn {
+  position: absolute; right: 10px; top: 10px;
+  width: 34px; height: 34px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: auto; cursor: pointer;
+  color: #fff; background: rgba(20, 18, 28, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%;
+}
+.mute-btn:hover { background: rgba(20, 18, 28, 0.8); }
+.mute-btn.muted { color: #ffb4b4; }
+.mute-btn:focus-visible { outline: 2px solid #9fc3e6; outline-offset: 2px; }
 .stage {
   position: absolute;
   width: 1280px;
@@ -375,6 +391,18 @@ button { font: inherit; color: inherit; }
   backdrop-filter: sepia(0.8) brightness(0.85);
 }
 .stage.in-flashback::before { opacity: 1; }
+/* a background picture behind the dialogue box ("image:" in dialogue.yaml): the whole
+   picture over a blurred copy of itself, sepia in flashbacks */
+.dlg-scene { position: absolute; inset: 0; overflow: hidden; background: #111; pointer-events: none; animation: scene-in 0.6s ease-out; }
+.dlg-scene[hidden] { display: none; }
+.dlg-scene-bg {
+  position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px);
+  object-fit: cover; filter: blur(22px) brightness(0.45);
+}
+.dlg-scene-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.dlg-scene-flashback img { filter: sepia(0.55); }
+.dlg-scene-flashback .dlg-scene-bg { filter: sepia(0.55) blur(22px) brightness(0.45); }
+@keyframes scene-in { from { opacity: 0; } }
 /* OTTO's last lines in a closing scene */
 .dlg-otto .dlg-label { color: #b9b1ff; }
 /* the developers: outside the story, in their own colour */
@@ -413,7 +441,8 @@ button { font: inherit; color: inherit; }
   font-weight: 600; cursor: pointer;
 }
 
-/* ── lock screen (the friend's birthday photo; the PIN is its date) ───────── */
+/* ── lock screen: the friend's birthday photo as the wallpaper (the PIN is its date),
+      the PIN box in the middle, as in Inês's prototype ──────────────────────── */
 .lockscreen {
   position: absolute; inset: 0; z-index: 420;
   overflow: hidden; background: #111;
@@ -425,50 +454,39 @@ button { font: inherit; color: inherit; }
   position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px);
   object-fit: cover; filter: blur(22px) brightness(0.45);
 }
-.lock-photo {
-  position: absolute; left: 110px; top: 80px;
-  max-width: 700px; max-height: 470px;
-  border: 6px solid #f4f1ea; border-radius: 3px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
-  transform: rotate(-1.5deg);
-}
-.lock-clock {
-  position: absolute; right: 48px; top: 34px; text-align: right;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-}
-.lock-time { font-size: 64px; font-weight: 300; line-height: 1; }
-.lock-date { margin-top: 6px; font-size: 18px; }
+/* the whole photo; "photo_position" in objectives.yaml moves it sideways */
+.lock-wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .lock-panel {
-  position: absolute; right: 70px; top: 250px; width: 280px;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-  padding: 26px 24px 18px;
-  background: rgba(20, 18, 28, 0.62); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(6px);
+  position: absolute; left: 50%; top: 50%; width: 300px; box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 20px 22px 18px;
+  color: #111; background: var(--window-face);
+  border: 2px solid; border-color: #fff #6e6a60 #6e6a60 #fff;
+  box-shadow: 2px 3px 14px rgba(0, 0, 0, 0.55);
+  font: 13px/1.4 var(--ui-font);
 }
 .lock-avatar {
-  width: 72px; height: 72px; border-radius: 50%;
+  width: 84px; height: 84px; margin: 4px auto 2px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: #8a765a; border: 3px solid rgba(255, 255, 255, 0.85);
-  font-size: 32px; font-weight: 600;
+  background: #8a765a; color: #fff; border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  font: 600 36px var(--plain-font);
 }
-.lock-name { font-size: 20px; font-weight: 600; }
-.lock-row { display: flex; width: 100%; }
+.lock-name { font-size: 17px; font-weight: 700; text-align: center; }
+.lock-prompt { margin-bottom: 4px; text-align: center; }
 .lock-input {
-  flex: 1; min-width: 0; padding: 9px 12px;
-  font: 15px var(--plain-font); color: #111;
-  background: rgba(255, 255, 255, 0.92); border: 0; border-radius: 6px 0 0 6px;
+  width: 100%; box-sizing: border-box; padding: 7px;
+  font: 15px var(--ui-font); text-align: center; letter-spacing: 0.3em;
+  -webkit-text-security: disc;
 }
-.lock-input::placeholder { color: #777; }
-.lock-input:not(:placeholder-shown) { -webkit-text-security: disc; letter-spacing: 0.15em; }
-.lock-submit {
-  width: 42px; border: 0; border-radius: 0 6px 6px 0;
-  background: rgba(255, 255, 255, 0.28); color: #fff; font-size: 18px; cursor: pointer;
-}
-.lock-submit:hover { background: rgba(255, 255, 255, 0.4); }
-.lock-error { min-height: 18px; font-size: 13px; color: #ffd0d0; }
+.lock-error { min-height: 18px; color: #8a2525; }
+.lock-submit { width: 100%; padding: 8px; }
 .lock-panel.shake { animation: lock-shake 0.35s; }
-@keyframes lock-shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@keyframes lock-shake {
+  25% { transform: translate(calc(-50% - 8px), -50%); }
+  75% { transform: translate(calc(-50% + 8px), -50%); }
+}
 .lock-power {
   position: absolute; right: 12px; bottom: 6px; height: 28px;
   display: flex; align-items: center; gap: 6px; padding: 0 12px;

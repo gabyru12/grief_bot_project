@@ -9,6 +9,8 @@
 #              developers  "From the developers", in its own colour
 #   A line can be just "text": it then uses the speaker set for the whole entry (player if none).
 #   flashback: true        sepia tint and the friend's portrait (chosen by pronoun)
+#   image: will.jpg        a background picture behind the dialogue box while the entry plays:
+#                          put the file in customization/flashbacks/ and write its name here
 #
 # The game itself needs "ended_early" and "game_over". The closing scene played after
 # Shut down is chosen in triggers.yaml with "set_closing_scene".
@@ -31,6 +33,11 @@
 - id: will_album_guess
   lines:
     - "{Friend.their} favourite album? That's easy: “Blue Hours”! We listened to it all the time. It really was a good one."
+
+# After the protagonist's guess ("guess_code" in triggers.yaml) turns out wrong.
+- id: will_guess_wrong
+  lines:
+    - "Wrong? That can't be right… We had it on repeat for months."
 
 - id: will_unlocked
   lines:
@@ -71,6 +78,13 @@
   lines:
     - "It's gone. Finally."
     - "Now, what else is on this laptop?"
+
+# ─── OTTO's opening (theme B) ────────────────────────────────────────────────
+
+# Played in the middle of OTTO's opening (otto.yaml → opening_access_given).
+- id: during_opening_access_given
+  lines:
+    - "It doesn't sound like {friend.them} at all. It feels like I'm talking to any customer service ever."
 
 # ─── the locked files ────────────────────────────────────────────────────────
 
@@ -123,9 +137,10 @@
     - "It's not real… it's not {friend.them}."
     - "But if it sounds like {friend.them}… isn't that close enough?"
 
-- id: after_shared_best_friend_chat
+# Played in the middle of OTTO's conversation (otto.yaml → shared_best_friend_chat).
+- id: during_shared_best_friend_chat
   lines:
-    - "That's more like {friend.them}."
+    - "This is more like {friend.them}."
 
 - id: after_shared_diary
   lines:

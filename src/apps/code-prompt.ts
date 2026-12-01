@@ -1,9 +1,21 @@
-import { el, img } from '../dom';
+import { el, img, sleep } from '../dom';
 import type { DiskFile, Lock } from '../content/types';
 import { STAGE_W } from '../os/stage';
 import type { Game } from '../game';
 
 const WIDTH = 400;
+const GUESS_KEY_MS = 90;
+
+/** Open password boxes, by file path: types the protagonist's own guess into one ("guess_code"). */
+const guessers = new Map<string, (code: string) => Promise<void>>();
+
+/**
+ * Types `code` into the open password box of `path` and submits it, as the protagonist's own
+ * guess. A wrong guess counts as a wrong attempt. Does nothing if that box isn't open.
+ */
+export function guessCode(path: string, code: string): Promise<void> {
+  return guessers.get(path.normalize('NFC'))?.(code) ?? Promise.resolve();
+}
 
 /**
  * The password box a locked file opens instead of itself. The right code unlocks the file
@@ -49,6 +61,21 @@ export function openCodePrompt(game: Game, file: DiskFile, lock: Lock): void {
     input.select();
   });
 
+  guessers.set(file.path, async (code) => {
+    input.readOnly = true;
+    input.value = '';
+    input.focus();
+    for (const ch of code) {
+      await sleep(GUESS_KEY_MS);
+      if (!root.isConnected) return;
+      input.value += ch;
+    }
+    await sleep(500);
+    input.readOnly = false;
+    if (root.isConnected) root.requestSubmit();
+    await sleep(600);
+  });
+
   game.wm.open({
     id,
     title: file.name,
@@ -57,6 +84,7 @@ export function openCodePrompt(game: Game, file: DiskFile, lock: Lock): void {
     x: Math.round((STAGE_W - WIDTH) / 2),
     y: 190,
     content: root,
+    onClose: () => guessers.delete(file.path),
   });
   input.focus();
 }

@@ -10,6 +10,7 @@
   idle_hint: "The photo on the lock screen… maybe the answer is in it."
   lockscreen:
     photo: "lockscreen.jpg"   # an image in customization/; the camera's date stamp on it is the PIN
+    photo_position: "94% 50%" # where the whole photo sits: moved right so the PIN box (in the middle) hides the face
     prompt: "PIN"
     code: ["1026", "2610", "102625", "261025", "10262025", "26102025"]   # 10/26/'25; any one works
     hint: "{Friend.their} birthday photo… the camera printed the date in the corner. Month and day, maybe?"

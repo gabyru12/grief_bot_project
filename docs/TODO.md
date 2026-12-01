@@ -1,6 +1,6 @@
 # The Icarus Dilemma — TODO
 
-**Last updated:** 1 Dec 2026 (step 2 of [PLAN.md](PLAN.md) done: lock screen, puzzles, the will, ads, installer, file decisions, the end of the main part and the closing scenes).
+**Last updated:** 1 Dec 2026 (step 2 of [PLAN.md](PLAN.md) done: lock screen, puzzles, the will, ads, installer, file decisions, the end of the main part and the closing scenes; then the team's feedback on step 2).
 
 Everything left to do for the project, in one list. Tick a box when the item is done. [STATUS.md](STATUS.md) describes what is built and where the code differs from the design; [DESIGN.md](DESIGN.md) describes the target game. The milestone labels (M0–M8) are the ones the other documents refer to.
 
@@ -49,6 +49,8 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [ ] More of OTTO's minor comments for free exploration (today one: the playlist; the Sintra photo stays silent on purpose), as `file_opened` + `first: true` triggers.
 - [ ] Confirm the source and licence of Inês's images now in the game (`customization/lockscreen.jpg`, `customization/portraits/female_happy.png`). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
 - [ ] Friend portraits for flashbacks: "she" uses Inês's `female_happy.png`; "he" and "they" still need one (the art team decides how many).
+- [ ] Flashback background pictures (the team will send them): put each in `customization/flashbacks/` and add `image: <file name>` to its entry in `story/dialogue.yaml`. Add each to the table in DESIGN §8 with its source and licence.
+- [ ] The confused thought after the will's wrong guess (`will_guess_wrong` in `story/dialogue.yaml`) is placeholder text: Inês's script has no line for it.
 - [ ] Research rows for `reflection.csv` (André Góis, Rafael Balinha). The placeholder rows are **not** scientifically validated.
 - [ ] Wording of the 5 survey questions, one per theme, on a 5-point agree/disagree scale (Rui).
 - [ ] Media for the friend's disk: photos (including the friend holding the album), voice notes (MP3), video (MP4, H.264/AAC), at most about 10 MB each, no real people. Add each new asset to the table in DESIGN §8 with its source and licence.
@@ -69,10 +71,15 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [x] Desktop icons, taskbar, windows (open, close, minimise, focus).
 - [x] ~~Exit button on every screen~~ (replaced by Shut down, below).
 - [x] Sound effects synthesised with the Web Audio API.
+- [x] A click sound on every click on something clickable (team feedback, 1 Dec).
+- [x] A mute button for the click sound in the top-right corner of the screen (only the click; the chime and the error sound still play). Kept in this browser.
+- [ ] Decide, after playing, whether the click sound needs a lower volume.
 - [x] Replace Exit with **Shut down** in the taskbar, always available and never disabled (with an OS-style "Shut down the computer?" confirmation). Before the main part ends: black screen, a developers' message ("You ended the game early, so nothing was saved"), wipe the local save, send nothing; the next visit starts anew. After it ends: black screen → the route's closing scene (chosen with `set_closing_scene` in triggers.yaml) → a placeholder end screen until the reflection (step 4). The lock screen has its own Shut down button.
 - [x] **Dialogue box** for the protagonist's thoughts, flashbacks (sepia tint, portrait chosen by pronoun, neutral silhouette as fallback), decision boxes and developers' messages ("From the developers", own colour).
 - [x] **Objective note** in the top-left corner.
 - [x] **Lockscreen**: the birthday photo with the date (Inês's `customization/lockscreen.jpg`, PIN 1026); the code unlocks the laptop (`lockscreen:` block in the `unlock_laptop` objective). The PIN box is not a password field, so browsers don't offer to save it.
+- [x] Lock screen laid out as in Inês's prototype (team feedback, 1 Dec): the photo is the wallpaper and the PIN box is in the middle, hiding the face (`photo_position`).
+- [x] Flashback background pictures: `image:` in a dialogue.yaml entry names a picture in `customization/flashbacks/`; checker validates it.
 
 ## M2 — Disk, explorer and viewers
 
@@ -94,6 +101,7 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [x] Session code (12 characters, `crypto.getRandomValues`) and run counter.
 - [x] **Remove chapters**: `chapters.yaml`, `start_chapter`, `end_chapter`, the `chapter` condition, `chapter_started`, `start:` and `ChapterSummary`. Triggers depend on events, flags, decisions and the objective only. (This replaces the old items about `start:`, `close_all` between chapters, per-chapter `once` resets and the `idle_hint` chapter condition.)
 - [x] New trigger words (DESIGN §3.3): events `puzzle_solved`, `otto_installed`, `ads_refused`; actions `set_objective`, `show_dialogue`, `delete_file`, `end_main_part`; the `objective` condition. Add them to `EVENTS` / `ACTIONS` in `scripts/content-lib.mjs`. (Also added: the `game_started` and `chat_finished` events.)
+- [x] Team feedback on step 2 (1 Dec): action `guess_code` (the protagonist types the will's wrong guess, then a confused thought); OTTO conversations can play a dialogue entry mid-chat (`{ show_dialogue: … }`); the best-friend OTTO chat gets its missing line and the thought in the script's place.
 - [x] Step 2's trigger words: events `puzzle_opened`, `ad_ignored`; `first: true` on `file_opened`; conditions `files_decided`, `chat_idle`, `main_part_over`; action `set_closing_scene`; app `otto_ad`; decision `A` built in (`A_install` / `A_refuse`). `ads_refused` was dropped for `decision_made` → `A_refuse`.
 - [x] Idle hints follow the current objective (`idle_hint` in objectives.yaml, shown as a thought).
 - [x] **Persistence.** Save the full `GameState` after each puzzle solved and each decision taken, and restore it in `startGame` in `src/main.ts` (today `saveProgress` in `src/engine/state.ts` stores only `{ session, profile, chapter }`). Check: refresh mid-run and the state, open windows aside, comes back.

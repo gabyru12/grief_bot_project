@@ -12,12 +12,17 @@ export function getScale(): number {
   return scale;
 }
 
-/** A fixed 1280×720 "monitor" that scales to fit the browser window, with black bars. */
-export function createStage(root: HTMLElement): { stage: HTMLElement; tooSmall: HTMLElement } {
+/**
+ * A fixed 1280×720 "monitor" that scales to fit the browser window, with black bars.
+ * `overlay` sits on top of it with the same size and scale, and keeps its contents (the
+ * click-sound button) when a screen change empties the stage.
+ */
+export function createStage(root: HTMLElement): { stage: HTMLElement; overlay: HTMLElement; tooSmall: HTMLElement } {
   const viewport = el('div', 'viewport');
   const stage = el('div', 'stage');
+  const overlay = el('div', 'stage-overlay');
   const tooSmall = el('div', 'too-small');
-  viewport.append(stage);
+  viewport.append(stage, overlay);
   root.append(viewport, tooSmall);
 
   const fit = () => {
@@ -25,9 +30,12 @@ export function createStage(root: HTMLElement): { stage: HTMLElement; tooSmall: 
     stage.style.transform = `scale(${scale})`;
     stage.style.left = `${(window.innerWidth - STAGE_W * scale) / 2}px`;
     stage.style.top = `${(window.innerHeight - STAGE_H * scale) / 2}px`;
+    overlay.style.transform = stage.style.transform;
+    overlay.style.left = stage.style.left;
+    overlay.style.top = stage.style.top;
     tooSmall.hidden = window.innerWidth >= MIN_WIDTH;
   };
   window.addEventListener('resize', fit);
   fit();
-  return { stage, tooSmall };
+  return { stage, overlay, tooSmall };
 }

@@ -3,6 +3,37 @@
 // context is created on the first click.
 
 let ctx: AudioContext | null = null;
+let noise: AudioBuffer | null = null;
+
+// Only the click sound can be muted (the chime and the error sound always play). The choice
+// is a setting of this browser, kept apart from the game's save, so it survives a new run.
+const MUTE_KEY = 'icarus-click-muted';
+let clicksMuted = readMuted();
+
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function areClicksMuted(): boolean {
+  return clicksMuted;
+}
+
+export function setClicksMuted(muted: boolean): void {
+  clicksMuted = muted;
+  try {
+    if (muted) localStorage.setItem(MUTE_KEY, '1');
+    else localStorage.removeItem(MUTE_KEY);
+  } catch {
+    // private mode: the choice lasts until the page is closed
+  }
+}
+
+/** What makes a click sound: buttons, file and folder icons, notifications, the dialogue box. */
+const CLICKABLE = 'button, select, label, input[type="checkbox"], input[type="radio"], .toast, .dlg-layer.active';
 
 export function unlockAudio(): void {
   try {
@@ -28,6 +59,40 @@ function tone(freq: number, start: number, duration: number, volume: number, typ
   osc.stop(t + duration + 0.05);
 }
 
+/** A short burst of filtered noise: sounds like a mouse click rather than a beep. */
+function tap(): void {
+  if (!ctx) return;
+  if (!noise) {
+    noise = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.03), ctx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = noise;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 3200;
+  filter.Q.value = 0.9;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.35;
+  source.connect(filter).connect(gain).connect(ctx.destination);
+  source.start();
+}
+
+/** Plays "tap" on every click on something clickable, unless the player muted it. */
+export function enableClickSounds(): void {
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0 || clicksMuted) return;
+      const target = e.target as Element | null;
+      const hit = target?.closest?.(CLICKABLE);
+      if (hit && !(hit as HTMLButtonElement).disabled) playSound('tap');
+    },
+    true,
+  );
+}
+
 export function playSound(name: string): void {
   if (!ctx) return;
   switch (name) {
@@ -40,6 +105,9 @@ export function playSound(name: string): void {
       break;
     case 'click':
       tone(1200, 0, 0.05, 0.04, 'triangle');
+      break;
+    case 'tap':
+      tap();
       break;
     default:
       break;

@@ -24,6 +24,8 @@ export interface Lock {
 export interface Lockscreen extends Lock {
   /** URL of the photo that fills the lock screen. */
   photo: string;
+  /** Where the whole photo sits on the screen (CSS object-position), e.g. "center" or "94% 50%". */
+  photo_position: string;
 }
 
 export interface DiskFile {
@@ -67,6 +69,8 @@ export interface DialogueLine {
 export interface Dialogue {
   id: string;
   flashback: boolean;
+  /** URL of a background picture shown behind the dialogue box (from customization/flashbacks/). */
+  image: string | null;
   /** Always { speaker, text }: the content build fills in the default speaker. */
   lines: DialogueLine[];
 }
@@ -104,7 +108,9 @@ export type ChatSpeaker = 'otto' | 'friend' | 'player';
 
 export type ChatLineDef =
   | { speaker: ChatSpeaker; text: string }
-  | { ask_decision: string; next?: Record<string, string> };
+  | { ask_decision: string; next?: Record<string, string> }
+  /** A dialogue.yaml entry (e.g. a thought) played in the dialogue box mid-chat. */
+  | { show_dialogue: string };
 
 export interface Conversation {
   id: string;

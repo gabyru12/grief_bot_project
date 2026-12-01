@@ -10,7 +10,7 @@
 // Problems are reported in plain English. Errors stop "npm run build"; warnings don't.
 
 import fs from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load as parseYaml } from 'js-yaml';
@@ -18,6 +18,9 @@ import { load as parseYaml } from 'js-yaml';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
 const CUSTOM_DIR = path.join(ROOT, 'customization');
+// Flashback background images: a dialogue.yaml entry names one with "image: <file name>".
+const FLASHBACK_DIR = 'flashbacks';
+const IMAGE_FILE = /\.(jpe?g|png|webp|svg)$/i;
 const OUT_DIR = path.join(ROOT, 'public', 'generated');
 
 const KIND_BY_EXTENSION = {
@@ -48,6 +51,7 @@ const EVENTS = [
 const ACTIONS = [
   'set_flag', 'set_objective', 'show_dialogue', 'open_app', 'open_file', 'close_app', 'notify',
   'start_chat', 'ask_decision', 'delete_file', 'play_sound', 'wait', 'set_closing_scene', 'end_main_part',
+  'guess_code',
 ];
 const ACTIONS_WITHOUT_VALUE = ['end_main_part'];
 const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective', 'files_decided', 'chat_idle', 'main_part_over'];
@@ -55,7 +59,7 @@ const BOOLEAN_CONDITIONS = ['otto_installed', 'files_decided', 'chat_idle', 'mai
 const APPS = ['explorer', 'otto', 'otto_ad'];
 // Decisions the game takes itself, not in decisions.yaml: the ads decide A.
 const BUILT_IN_DECISIONS = { A: ['A_install', 'A_refuse'] };
-const SOUNDS = ['chime', 'error', 'click'];
+const SOUNDS = ['chime', 'error', 'click', 'tap'];
 const TOKEN_KEYS = ['name', 'they', 'them', 'their', 'theirs', 'themself', 'is', 'was', 'has'];
 const DIALOGUE_SPEAKERS = ['player', 'friend', 'otto', 'developers'];
 const CHAT_SPEAKERS = ['otto', 'friend', 'player'];
@@ -337,6 +341,15 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
       case 'ask_decision':
         if (!decisions[value]) report('error', where, `"ask_decision" points to "${value}", which is not in decisions.yaml.`);
         break;
+      case 'guess_code':
+        if (!value || typeof value !== 'object' || !value.file || value.code === undefined) {
+          report('error', where, '"guess_code" needs a file and a code, e.g. "- guess_code: { file: \"Documents/Important Stuff/Digital_Will_Consent.pdf\", code: \"Blue Hours\" }".');
+        } else if (!lockedFile(value.file)) {
+          report('error', where, `"guess_code" → "file" is "${value.file}", which is not a locked file (one with "locked:" in its folder's _meta.yaml).`);
+        } else if (!normaliseCode(String(value.code))) {
+          report('error', where, '"guess_code" → "code" needs letters or numbers.');
+        }
+        break;
       case 'play_sound':
         if (!SOUNDS.includes(value)) report('warning', where, `"play_sound" knows these sounds: ${SOUNDS.join(', ')}.`);
         break;
@@ -399,6 +412,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
   for (const d of Object.values(dialogue)) {
     const where = `${story('dialogue.yaml')} → "${d.id}"`;
     if (d.speaker !== undefined && !DIALOGUE_SPEAKERS.includes(d.speaker)) report('error', where, `"speaker" must be one of: ${DIALOGUE_SPEAKERS.join(', ')}.`);
+    if (d.image !== undefined) checkFlashbackImage(d.image, where, report);
     if (!Array.isArray(d.lines) || d.lines.length === 0) {
       report('error', where, 'This needs a "lines:" list with at least one line.');
       continue;
@@ -473,6 +487,10 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
         }
         continue;
       }
+      if (line && typeof line === 'object' && 'show_dialogue' in line) {
+        if (!dialogue[line.show_dialogue]) report('error', where, `"show_dialogue" points to "${line.show_dialogue}", which is not in dialogue.yaml.`);
+        continue;
+      }
       if (!line?.text) report('error', where, 'A line has no "text". Lines look like "- { speaker: otto, text: "…" }".');
       if (!CHAT_SPEAKERS.includes(line?.speaker)) report('error', where, `"speaker" must be one of: ${CHAT_SPEAKERS.join(', ')} (friend = OTTO speaking as the friend).`);
     }
@@ -495,6 +513,7 @@ function normaliseDialogue(dialogue) {
       typeof line === 'string' ? { speaker: fallback, text: line } : { speaker: line?.speaker ?? fallback, text: String(line?.text ?? '') },
     );
     d.flashback = Boolean(d.flashback);
+    d.image = typeof d.image === 'string' && d.image.trim() ? customUrl(`${FLASHBACK_DIR}/${d.image.trim()}`) : null;
     delete d.speaker;
   }
 }
@@ -531,6 +550,21 @@ function checkTokens(text, where, report) {
     } else {
       report('error', where, `"${m[0]}" is not understood. Use {${m[1]}.name}, {${m[1]}.they}, … or {${m[1]}: she version | he version | they version}.`);
     }
+  }
+}
+
+/** "image:" in dialogue.yaml: the name of an image in customization/flashbacks/. */
+function checkFlashbackImage(image, where, report) {
+  const dir = path.join(CUSTOM_DIR, FLASHBACK_DIR);
+  const available = existsSync(dir) ? readdirSync(dir).filter((f) => IMAGE_FILE.test(f)) : [];
+  const list = available.length ? `Images there now: ${available.join(', ')}.` : 'There are no images there yet.';
+  const name = typeof image === 'string' ? image.trim() : '';
+  if (!name || name.includes('/') || name.includes('\\')) {
+    report('error', where, `"image" must be just the name of an image in customization/${FLASHBACK_DIR}/, e.g. "image: will_flashback.jpg". ${list}`);
+  } else if (!IMAGE_FILE.test(name)) {
+    report('error', where, `"image" is "${name}", which is not a .jpg, .png, .webp or .svg image.`);
+  } else if (!available.includes(name)) {
+    report('error', where, `"image" is "${name}", but there is no such file in customization/${FLASHBACK_DIR}/ (capital letters count). ${list}`);
   }
 }
 
@@ -593,10 +627,14 @@ function readLockscreen(objectives, disk, where, report) {
   const lock = readLock(raw, here, report);
   if (!lock) return null;
   const file = typeof raw.photo === 'string' ? raw.photo : '';
-  if (!/\.(jpe?g|png|webp|svg)$/i.test(file) || !existsSync(path.join(CUSTOM_DIR, file))) {
+  if (!IMAGE_FILE.test(file) || !existsSync(path.join(CUSTOM_DIR, file))) {
     report('error', here, `"photo" must be an image in the customization/ folder, e.g. "lockscreen.jpg" (found: "${file}").`);
   }
-  return { photo: `generated/customization/${file.split('/').map(encodeURIComponent).join('/')}`, ...lock };
+  const position = raw.photo_position === undefined ? 'center' : String(raw.photo_position).trim();
+  if (!/^[\w\s.%-]+$/.test(position)) {
+    report('error', here, `"photo_position" must look like "center", "right" or "94% 50%" (found: "${position}").`);
+  }
+  return { photo: customUrl(file), photo_position: position, ...lock };
 }
 
 // ─── helpers ────────────────────────────────────────────────────────────────
@@ -639,6 +677,11 @@ function toMap(list, where, report) {
     map[item.id] = item;
   }
   return map;
+}
+
+/** The URL the game loads a customization/ file from. */
+function customUrl(file) {
+  return `generated/customization/${file.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 function join(dir, name) {

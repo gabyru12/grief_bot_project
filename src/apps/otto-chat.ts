@@ -115,6 +115,13 @@ export class OttoChat {
           continue;
         }
 
+        if ('show_dialogue' in line) {
+          await g.showDialogue(line.show_dialogue);
+          if (generation !== g.generation) return;
+          active.line += 1;
+          continue;
+        }
+
         const text = g.fill(line.text);
         if (line.speaker === 'player') await this.waitForSend(text);
         else await this.type(line.speaker, text);

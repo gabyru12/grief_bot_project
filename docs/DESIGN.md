@@ -53,7 +53,7 @@ The rule is as few dependencies as possible, and **zero third-party code in the 
 
 - **No UI framework.** The interface is plain DOM code, organised in small modules.
 - **Fonts:** the system font stack by default, so there are no font files. A self-hosted font under the SIL Open Font License can be dropped into the customization folder later.
-- **Sound effects** (click, notification chime, boot sound) are synthesised in code with the browser's Web Audio API. There are no sound files and no licence questions.
+- **Sound effects** (click, notification chime, boot sound) are synthesised in code with the browser's Web Audio API. There are no sound files and no licence questions. Every click on something clickable (a button, a file or folder icon, a notification, the dialogue box) makes a short click sound; a round speaker button in the top-right corner of the screen turns the click sound off and on; it mutes only the click (the notification chime and the error sound still play), shows a cross while muted, and the choice is kept in this browser (`icarus-click-muted` in localStorage, apart from the game's save, so it survives a refresh and a new run). The button sits on a layer above the stage (`.stage-overlay`), so it stays on every screen.
 - **Build scripts** are plain `.mjs` files run directly by Node, so nothing else needs installing. The machine has Node 25.6.1, npm 11.10.0 and Git 2.47.1.
 - **Versions in use:** Vite 8, TypeScript 7, js-yaml 5 (it has no default export: `import { load } from 'js-yaml'`). csv-parse is added when the reflection is built (M6).
 
@@ -160,7 +160,7 @@ files:
 
 A `locked` file shows a password box instead of opening. Capitals, accents, spaces and punctuation don't count when the code is compared ("paper lanterns!" opens "Paper Lanterns", "14/06" opens "1406"). Once unlocked, the file opens and stays unlocked; its thoughts and decision box come from triggers when it is closed (§3.3, §3.6). `hidden_until` (on a file, or `folder: { hidden_until: … }` for the folder itself) hides it until a flag is set; the locked chats and the diary use it so they appear only after the ads, when it is known whether OTTO is installed.
 
-The lock screen uses the same `code` / `prompt` / `hint` fields, plus a `photo` (an image in `customization/`, e.g. `lockscreen.jpg`, shown whole over a blurred copy of itself), in a `lockscreen:` block inside the `unlock_laptop` objective of `story/objectives.yaml`. Without it the laptop starts unlocked. (`story/objectives.yaml` is otherwise a list of `{ id, text, idle_hint }`; the game itself needs `shut_down`, set by `end_main_part`.) The current code also reads `category` (theme B data type) and `evidence` (theme C); both may change once theme C is built.
+The lock screen uses the same `code` / `prompt` / `hint` fields, plus a `photo` (an image in `customization/`, e.g. `lockscreen.jpg`: the lock screen's wallpaper, shown whole over a blurred copy of itself, with the PIN box in the middle of the screen as in Inês's prototype) and an optional `photo_position` (where the whole photo sits, e.g. `"94% 50%"`, so the PIN box hides the friend's face; default `center`), in a `lockscreen:` block inside the `unlock_laptop` objective of `story/objectives.yaml`. Without it the laptop starts unlocked. (`story/objectives.yaml` is otherwise a list of `{ id, text, idle_hint }`; the game itself needs `shut_down`, set by `end_main_part`.) The current code also reads `category` (theme B data type) and `evidence` (theme C); both may change once theme C is built.
 
 ### 3.2 Text tokens (names, pronouns, gender variants)
 
@@ -202,7 +202,7 @@ There are no chapters: triggers depend on events, flags and decisions only.
 
 **Conditions (`if`):** `flag` / `not_flag`, `decision` (e.g. `{ decision: A, is: A_install }`), `otto_installed`, `objective`, `files_decided` (every decision with a `file:` has been taken), `chat_idle` (OTTO isn't playing or waiting to play a conversation), `main_part_over`. The last four are `true` / `false`.
 
-**Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app` (`explorer`, `otto`, `otto_ad`), `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `set_closing_scene` (the dialogue entry played after Shut down at the end), `end_main_part` (shows the developers' message and the *Shut down* objective).
+**Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app` (`explorer`, `otto`, `otto_ad`), `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `set_closing_scene` (the dialogue entry played after Shut down at the end), `end_main_part` (shows the developers' message and the *Shut down* objective), `guess_code` (`{ file, code }`: once the dialogue box is free, the protagonist types `code` into that locked file's open password box and submits it; a wrong guess counts as a wrong attempt; used for the will's wrong album guess).
 
 The checker (`scripts/content-lib.mjs`) only accepts the words listed there (`EVENTS`, `ACTIONS`, `CONDITIONS`, `APPS`).
 
@@ -220,6 +220,7 @@ That small vocabulary covers the story. Anything bigger (lockscreen, password bo
 
 - id: will_flashback
   flashback: true                        # sepia tint and the friend's portrait (chosen by pronoun)
+  image: will_flashback.jpg              # optional: a picture in customization/flashbacks/, behind the box
   lines:
     - { speaker: friend, text: "Hey! Did you just snap a photo of me thinking I wouldn't notice?" }
     - { speaker: player, text: "It was just a candid photo. You looked at peace." }
@@ -229,7 +230,7 @@ That small vocabulary covers the story. Anything bigger (lockscreen, password bo
   lines: [ "The game is now over. Please shut down the computer." ]
 ```
 
-The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`). The closing scene played after Shut down at the end is the entry named by the last `set_closing_scene` action (each route sets its own), or `closing_scene` if none was set. Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, and the `silhouette` fallback).
+The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`). The closing scene played after Shut down at the end is the entry named by the last `set_closing_scene` action (each route sets its own), or `closing_scene` if none was set. Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, and the `silhouette` fallback). **Background pictures:** an entry with `image: <file name>` shows that picture from `customization/flashbacks/` behind the dialogue box while the entry plays (whole, over a blurred copy of itself, sepia in flashbacks). Writers drop the file in that folder and write only its name; `npm run check` reports a name with no matching file and lists the files there.
 
 ### 3.5 OTTO conversations: `story/otto.yaml`
 
@@ -237,6 +238,7 @@ The same box shows thoughts, flashbacks, developers' messages, closing scenes an
 - id: opening_access_given
   lines:
     - { speaker: otto,   text: "Great! Processing data…" }
+    - { show_dialogue: during_opening_access_given }   # a thought in the dialogue box, mid-chat
 - id: opening_access_refused             # a plain AI assistant
   lines:
     - { speaker: otto,   text: "Hi! I'm OTTO. I recreate conversations from a person's files. To begin, I need access to some of them." }
@@ -246,7 +248,7 @@ The same box shows thoughts, flashbacks, developers' messages, closing scenes an
     - { speaker: player, text: "Can you stop talking about her?" }               # the player's texts play as written
 ```
 
-The player's lines are sent with one click (no typing). Where a big decision comes up in the chat, a line `{ ask_decision: C, next: { C_accept: c_accepted, … } }` opens a decision box in the dialogue box; the chat then goes on with the conversation named for the chosen option, or with the next line if `next` doesn't name one. The three resemblance versions per line (`low` / `medium` / `high`) that the current code supports are on hold (GRILL_ME Q82).
+The player's lines are sent with one click (no typing). Where a big decision comes up in the chat, a line `{ ask_decision: C, next: { C_accept: c_accepted, … } }` opens a decision box in the dialogue box; the chat then goes on with the conversation named for the chosen option, or with the next line if `next` doesn't name one. A line `{ show_dialogue: <dialogue.yaml id> }` plays that entry (e.g. a thought) in the dialogue box mid-chat; the chat goes on once the player has clicked through it. The three resemblance versions per line (`low` / `medium` / `high`) that the current code supports are on hold (GRILL_ME Q82).
 
 ### 3.6 Decisions and ads: `story/decisions.yaml`, `story/ads.yaml`
 

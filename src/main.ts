@@ -6,7 +6,7 @@ import type { GameEvent } from './engine/bus';
 import { uiText } from './engine/text';
 import { freshState, loadGame, newSessionCode, wipeProgress, type GameState } from './engine/state';
 import { createStage } from './os/stage';
-import { unlockAudio } from './os/sound';
+import { areClicksMuted, enableClickSounds, setClicksMuted, unlockAudio } from './os/sound';
 import { DialogueBox, dialogueHost } from './os/dialogue';
 import { Game } from './game';
 import { showSetup } from './screens/setup';
@@ -35,12 +35,40 @@ async function main(): Promise<void> {
   stage = refs.stage;
   refs.tooSmall.textContent = ui('too_small');
 
-  window.addEventListener('pointerdown', unlockAudio);
+  window.addEventListener('pointerdown', unlockAudio, true);
+  enableClickSounds();
+  refs.overlay.append(clickSoundButton());
 
   // A refresh brings the run back from its last save point.
   const saved = loadGame();
   if (saved) startGame(saved.state, saved.resume);
   else showSetupScreen();
+}
+
+/** The button in the top-right corner that turns the click sound off and on (only that sound). */
+function clickSoundButton(): HTMLElement {
+  const button = el('button', 'mute-btn');
+  button.type = 'button';
+  const render = () => {
+    const muted = areClicksMuted();
+    const label = ui(muted ? 'click_sound_unmute' : 'click_sound_mute');
+    button.classList.toggle('muted', muted);
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-pressed', String(muted));
+    // A speaker, with sound waves when the click sound is on and a cross when it is off.
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>' +
+      (muted ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>') +
+      '</svg>';
+  };
+  button.addEventListener('click', () => {
+    setClicksMuted(!areClicksMuted());
+    render();
+  });
+  render();
+  return button;
 }
 
 function applyTheme(): void {

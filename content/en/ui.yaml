@@ -39,6 +39,8 @@ shut_down_title: "Shut down"
 shut_down_text: "Shut down the computer?"
 
 booting: "Starting…"
+click_sound_mute: "Turn off the click sound"
+click_sound_unmute: "Turn on the click sound"
 too_small: "Please make the browser window wider (at least 1024 pixels) to play."
 start_again: "Start again"
 
