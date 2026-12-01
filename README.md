@@ -4,7 +4,7 @@ A short browser game about griefbots, made for the course *Artificial Intelligen
 
 **Current state:** a playable prototype of one chapter, in which the player searches the friend's laptop for the digital will while OTTO is already installed. All story text is placeholder. The design has since moved to Inês's story (lockscreen, puzzles, no chapters); the code has not caught up yet. What is built is in [docs/STATUS.md](docs/STATUS.md); everything left to do is in [docs/TODO.md](docs/TODO.md).
 
-**Docs:** [DESIGN.md](docs/DESIGN.md) (the target game), [STATUS.md](docs/STATUS.md) (what is built), [TODO.md](docs/TODO.md) (what is left, by milestone, with deadlines), [GRILL_ME_SESSION.md](docs/GRILL_ME_SESSION.md) (every planning decision, question by question), [STORY_CONFLICTS.md](docs/STORY_CONFLICTS.md) (for the story team: where the script breaks a guide rule).
+**Docs:** [DESIGN.md](docs/DESIGN.md) (the target game), [STATUS.md](docs/STATUS.md) (what is built), [TODO.md](docs/TODO.md) (what is left, by milestone, with deadlines), [PLAN.md](docs/PLAN.md) (the 5-step implementation plan and its progress), [GRILL_ME_SESSION.md](docs/GRILL_ME_SESSION.md) (every planning decision, question by question), [STORY_CONFLICTS.md](docs/STORY_CONFLICTS.md) (for the story team: where the script breaks a guide rule).
 
 ## Run it
 

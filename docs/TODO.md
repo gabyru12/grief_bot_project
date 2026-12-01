@@ -21,7 +21,7 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 
 - [x] Hosting: **Cloudflare** (chosen by the team).
 - [x] Story source: Inês's script on the `ines` branch; `main` stays the code base, and none of her code is used (GRILL_ME Q68–Q71).
-- [ ] Database provider: was due ≈ 21 Nov and is still open. Supabase in the EU region is recommended (DESIGN §6.2). The game needs the adapter either way.
+- [ ] Database provider: **probably Cloudflare** (likely D1 behind Pages Functions), since hosting is on Cloudflare (team preference, 1 Dec). Confirm in step 5 of [PLAN.md](PLAN.md); DESIGN §6 still describes Supabase and is rewritten then.
 - [ ] Ask the lecturer whether the public survey needs ethics approval.
 - [ ] Team review of the draft content-warning and consent texts (they are not legal advice).
 

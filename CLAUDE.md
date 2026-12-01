@@ -5,6 +5,7 @@ A short, static, browser-only narrative game about griefbots (OTTO), built as th
 | File | What it is for |
 |---|---|
 | [README.md](README.md) | How to install, run, check and build the game, and where the editable content lives. |
+| [docs/PLAN.md](docs/PLAN.md) | **Read first when implementing.** The 5-step implementation plan (1 Dec 2026), how to work through it, and the progress log. Continue with the first step that isn't done. |
 | [docs/STATUS.md](docs/STATUS.md) | **Start here.** What the prototype does today and where the code differs from the design. |
 | [docs/TODO.md](docs/TODO.md) | Everything left to do, as a checklist by milestone (M0–M8), with deadlines, open decisions and known gaps. Tick items as they are done and keep it in step with STATUS.md. |
 | [docs/DESIGN.md](docs/DESIGN.md) | The target design: story and themes A–E, tech stack, folder layout, content file formats, game state, reflection rules, feedback database. |

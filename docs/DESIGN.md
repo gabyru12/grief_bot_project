@@ -386,6 +386,8 @@ Draft texts for screens 2 and 3 will be written for the team to review. They are
 
 ## 6. Feedback database
 
+**Update (1 Dec 2026):** the team will probably use a **Cloudflare** database instead (likely D1 behind Pages Functions), since hosting is on Cloudflare. This section still describes Supabase and is rewritten in step 5 of [PLAN.md](PLAN.md).
+
 ### 6.1 Adapter: the provider decision can wait
 
 The game talks to one small interface, `send(record)` / `withdraw(code)`. Two implementations are planned:

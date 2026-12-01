@@ -1,0 +1,85 @@
+# Implementation plan (1 Dec 2026)
+
+The plan for building the design settled in the second planning session ([GRILL_ME_SESSION.md](GRILL_ME_SESSION.md) Q68–Q111), as described in [DESIGN.md](DESIGN.md) and listed in [TODO.md](TODO.md). Goal: all the **code** done on 1 Dec 2026, in five small steps.
+
+## How to work through it
+
+- **Starting fresh (new chat):** read this file first, then [CLAUDE.md](../CLAUDE.md) and the files it points to: [README.md](../README.md), [STATUS.md](STATUS.md), [TODO.md](TODO.md), [DESIGN.md](DESIGN.md), [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md) (read the second session and both summaries), [STORY_CONFLICTS.md](STORY_CONFLICTS.md) and the guide PDF. Then continue with the first step whose status is not *done*.
+- **Branches:** do step 1's work on a new branch named after it, `step-1-foundation`, created from `main` (the user's instruction, 1 Dec). For later steps, ask the user which branch to use.
+- **One step at a time.** After each step, stop so the user can play and check it ("User checks"). Don't start the next step until the user says so.
+- **After each step:** fill in its entry in the progress log below (what was built, what differs from the plan, what is left), tick the matching items in [TODO.md](TODO.md), and update [STATUS.md](STATUS.md) §3–4. Commit only when the user asks.
+- **Guide compliance is checked manually by the team later.** No compliance table, checker rules or route walkthroughs for the guide are part of these steps. Still follow the guide while building (the rules in DESIGN §0 and STORY_CONFLICTS.md).
+- **Inês's material:** her script is `Ideas - AI&Sct.txt` and her prototype is on the remote branch only: `git show "origin/ines:Ideas - AI&Sct.txt"` (there is no local `ines` branch). Her code is a reference only; never copy it in (GRILL_ME Q71). Her prototype has ideas worth reading before building a feature: `src/screens/lockscreen.ts`, the dialogue box, `askPuzzle` and the objective note in `src/game.ts`, the puzzle `_meta.yaml` files.
+- **Placeholder text:** until the story team delivers, write placeholders from her script, already softened where [STORY_CONFLICTS.md](STORY_CONFLICTS.md) flags a problem (no accusing ads, no glitches, no "I'm her" speech). All story text goes in `content/en/story/` or `_meta.yaml`, never in `src/`.
+- **Reminders for the user:** at the start of step 3, list the open design items for C, D and E; at the start of step 5, list what is still undecided about the saved data (TODO.md "Still to design").
+
+---
+
+## Step 1: Foundation (engine and shell, no chapters)
+
+- Remove chapters (`chapters.yaml`, `start_chapter`, `end_chapter`, the `chapter` condition, `chapter_started`, `start:`), the parents' note and its pop-up, "Carry out the will" (`carry_out_will`, `will_carried_out`, `willCarriedOut`), the Exit button and the chapter summary screen.
+- Full game state saved after each puzzle solved and each decision taken; restored on refresh (DESIGN §4.1–4.2).
+- **Dialogue box:** thoughts, flashbacks (sepia tint, portrait chosen by pronoun, neutral silhouette fallback), decision boxes, developers' messages ("From the developers", own colour).
+- **Objective note** in the top-left corner; idle hints follow the objective.
+- **Shut down** in the taskbar, always available, never disabled. Before the main part ends: black screen, developers' message ("You ended the game early, so nothing was saved"), local save wiped, nothing sent; the next visit starts anew.
+- Load and check the new story files (`dialogue.yaml`, `decisions.yaml`, `ads.yaml`, `otto.yaml`, `objectives.yaml`, `triggers.yaml`); the new trigger words (DESIGN §3.3).
+
+**User checks:** the game boots into the dialogue box and objective note; a refresh brings the run back; Shut down leaves cleanly from anywhere.
+
+## Step 2: The main story (lockscreen, puzzles, themes A and B, ending)
+
+- Lockscreen (birthday photo with the date) with Inês's intro as thoughts; objective *Unlock her laptop*.
+- Locked files: code prompt, one hint as a thought after 2 wrong attempts, answer never given. The will (album, in `Documents/Important Stuff/`), the cousin chat (pet name, in Notes), the best-friend chat (band, in the cousin chat), the diary (placeholder code until the story team writes one).
+- Objectives: *Find her digital will* → *Read and close it* (on opening the will) → *Go through her files* (both routes) → *Shut down the computer*.
+- The will's flashback. Closing the will opens ad 1; each *Ignore* brings the next ad 1 s after the previous one is dismissed, up to four; *Install* and *Ignore* equal; refusing all four is final.
+- Installer: one refusable group (Photos, Notes, Music), asked once. Two OTTO openings: access given / refused (plain AI assistant).
+- Each unlocked file: decision box *Share with OTTO / Keep private / Delete* (OTTO installed) or *Delete file / Don't delete file* (not installed); one OTTO conversation per shared file, whatever happened at install.
+- End of the main part on the refusal route (every locked file decided): one developers' message → free exploration (only minor OTTO comments on files not opened before) → Shut down → black screen → closing scene → a placeholder end screen until step 4.
+- Closing-scene placeholder ideas (from the chat, to be rewritten by the story team):
+  - refused OTTO: "The ads finally stopped." / "I left the photos where they were, and closed the laptop." / "Her parents can have it back now."
+  - installed, then terminated: OTTO "Your data will be removed within 30 days. We're sorry to see you go." / thought "It didn't even say goodbye like her."
+  - kept OTTO: OTTO "See you tomorrow? I'll be right here." / thought "It's late. I'll answer in the morning."
+
+**User checks:** the refusal route, the route with access given, and the route with access refused.
+
+## Step 3: Themes C, D and E (designed with the user)
+
+- Nothing is decided yet (GRILL_ME Q83–Q85). Design each theme with the user in the chat first, then build it. Make no assumptions before that.
+- On the OTTO route, the main part ends only after E (Q97).
+- Inês's rhythm game (D) and Uninstall button (E) come in only if the design includes them.
+
+**User checks:** each theme's choices, and that every choice has a visible effect.
+
+## Step 4: The screens around the game and the reflection
+
+- Before the laptop: language, content warning, research consent (18+, *Agree* / *Don't agree*), the 5 survey questions, names and pronouns. Replays skip consent and the survey. Remove the "prototype" note.
+- Reflection screen, outside the laptop, after the closing scene; propose a look and let the user approve it. Content per DESIGN §4.3: `reflection.csv` (install csv-parse) and its loader and checker, row picking, decisions taken, values affected, one benefit and one risk, the three perspectives, "Before you played / In the game", the open question with the answer box. Placeholder rows marked as not validated.
+
+**User checks:** both routes end on a reflection that matches the choices, and the same route gives the same reflection.
+
+## Step 5: Database and saving the data
+
+- First decide with the user what is saved and sent (GRILL_ME Q92).
+- **Database: probably Cloudflare** (the user's preference, 1 Dec), since hosting is on Cloudflare. Likely Cloudflare D1 behind Pages Functions (for example `POST /api/submit` insert-only and `POST /api/withdraw`), so the browser only calls its own site and the CSP can stay `connect-src 'self'`. Confirm the choice with the user and check Cloudflare's current docs before building. DESIGN §6 (written for Supabase) is rewritten in this step.
+- Build: the summary screen ("this is exactly what will be sent"), then the session code with a copy button; the local adapter with the researcher export (`?export`); the database adapter and schema; the "Withdraw my answers" link; the consent text updated to match the fields; `docs/DEPLOY.md`.
+- The user creates the Cloudflare database (their account); then test insert-only, refused reads and withdrawal.
+
+**User checks:** exactly one network request at the end, and the row appears in the database.
+
+---
+
+## Not code, so not finished in these steps
+
+Story text and the STORY_CONFLICTS rewrites (Inês, Rui); the diary code; `reflection.csv` rows and survey wording (research team); portraits and media; the Portuguese translation; creating the database and deploying (the user's Cloudflare account); the ethics question to the lecturer; playtests and timing; the guide compliance review; the blog article.
+
+---
+
+## Progress log
+
+| Step | Status | Notes |
+|---|---|---|
+| 1. Foundation | not started | |
+| 2. Main story | not started | |
+| 3. Themes C, D, E | not started | |
+| 4. Screens and reflection | not started | |
+| 5. Database and data | not started | |
