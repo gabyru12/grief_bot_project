@@ -1,4 +1,4 @@
-import type { Level, Profile, Pronouns, Variants } from '../content/types';
+import type { Profile, Pronouns } from '../content/types';
 
 const PRONOUN_WORDS: Record<Pronouns, Record<string, string>> = {
   she: { they: 'she', them: 'her', their: 'her', theirs: 'hers', themself: 'herself', is: 'is', was: 'was', has: 'has' },
@@ -32,12 +32,6 @@ export function fill(text: string, profile: Profile, options: { html?: boolean }
     if (who[0] !== who[0].toLowerCase()) word = word[0].toUpperCase() + word.slice(1);
     return word;
   });
-}
-
-/** Picks the version of a line that matches OTTO's resemblance level. */
-export function pickVariant(text: Variants, level: Level): string {
-  if (typeof text === 'string') return text;
-  return text[level] ?? text.medium ?? text.low ?? text.high ?? '';
 }
 
 /** Interface string with {placeholders} filled from `vars` (story tokens are left for `fill`). */

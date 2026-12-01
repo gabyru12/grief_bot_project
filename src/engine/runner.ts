@@ -8,19 +8,19 @@ export interface TriggerHost {
 
 /** Runs the writers' triggers.yaml: "when X happens, if Y, do Z". */
 export class TriggerRunner {
-  private fired = new Set<string>();
-
   constructor(
     private triggers: Trigger[],
     private host: TriggerHost,
+    /** Ids of `once` triggers already fired; part of the saved game state. */
+    private fired: string[],
   ) {}
 
   handle(e: GameEvent): void {
     for (const t of this.triggers) {
-      if (t.once && this.fired.has(t.id)) continue;
+      if (t.once && this.fired.includes(t.id)) continue;
       if (!matches(t.when, e)) continue;
       if (t.if && !this.host.check(t.if)) continue;
-      if (t.once) this.fired.add(t.id);
+      if (t.once) this.fired.push(t.id);
       void this.host.runActions(t.do, `trigger "${t.id}"`);
     }
   }

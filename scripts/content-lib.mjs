@@ -40,15 +40,32 @@ const DEFAULT_CATEGORY = {
   unsupported: 'documents',
 };
 
-const EVENTS = ['chapter_started', 'file_opened', 'window_closed', 'idle', 'chat_reply', 'decision_made', 'will_carried_out'];
-const ACTIONS = [
-  'set_flag', 'start_chapter', 'open_app', 'open_file', 'close_app', 'notify', 'show_message',
-  'start_chat', 'ask_decision', 'play_sound', 'wait', 'carry_out_will', 'end_chapter',
+// The words triggers.yaml may use (DESIGN §3.3). The game understands exactly these.
+const EVENTS = [
+  'game_started', 'file_opened', 'window_closed', 'idle', 'decision_made', 'puzzle_solved',
+  'otto_installed', 'ads_refused', 'chat_finished',
 ];
-const ACTIONS_WITHOUT_VALUE = ['carry_out_will', 'end_chapter'];
+const ACTIONS = [
+  'set_flag', 'set_objective', 'show_dialogue', 'open_app', 'open_file', 'close_app', 'notify',
+  'start_chat', 'ask_decision', 'delete_file', 'play_sound', 'wait', 'end_main_part',
+];
+const ACTIONS_WITHOUT_VALUE = ['end_main_part'];
+const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective'];
 const APPS = ['explorer', 'otto'];
 const SOUNDS = ['chime', 'error', 'click'];
 const TOKEN_KEYS = ['name', 'they', 'them', 'their', 'theirs', 'themself', 'is', 'was', 'has'];
+const DIALOGUE_SPEAKERS = ['player', 'friend', 'otto', 'developers'];
+const CHAT_SPEAKERS = ['otto', 'friend', 'player'];
+const MAX_ADS = 4;
+
+// Ids the game itself uses, so they must exist in the story files.
+const REQUIRED_DIALOGUE = {
+  ended_early: 'the developers\' message shown when the player shuts down before the end',
+  game_over: 'the developers\' message shown by "end_main_part"',
+};
+const REQUIRED_OBJECTIVES = {
+  shut_down: 'the objective set by "end_main_part"',
+};
 
 /**
  * @param {{ write?: boolean, quiet?: boolean }} [options]
@@ -103,10 +120,18 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
   };
 
   const ui = (await readLang('ui.yaml')) ?? {};
-  const chapters = asList(await readLang('story/chapters.yaml'), `content/${lang}/story/chapters.yaml`, report);
-  const triggers = asList(await readLang('story/triggers.yaml'), `content/${lang}/story/triggers.yaml`, report);
-  const chatList = asList(await readLang('story/chat.yaml'), `content/${lang}/story/chat.yaml`, report);
-  const decisionList = asList(await readLang('story/decisions.yaml'), `content/${lang}/story/decisions.yaml`, report);
+  const storyList = async (file) => asList(await readLang(`story/${file}`), `content/${lang}/story/${file}`, report);
+  const triggers = await storyList('triggers.yaml');
+  const dialogueList = await storyList('dialogue.yaml');
+  const decisionList = await storyList('decisions.yaml');
+  const ads = await storyList('ads.yaml');
+  const ottoList = await storyList('otto.yaml');
+  const objectiveList = await storyList('objectives.yaml');
+  for (const old of ['chapters.yaml', 'chat.yaml']) {
+    if (existsSync(path.join(CONTENT_DIR, lang, 'story', old))) {
+      report('warning', `content/${lang}/story/${old}`, 'This file is no longer used and can be deleted (there are no chapters; OTTO\'s chats are in otto.yaml).');
+    }
+  }
 
   // The laptop's disk
   let diskLang = lang;
@@ -124,13 +149,18 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
     report('error', `content/${diskLang}/disk/`, 'The laptop\'s disk folder does not exist.');
   }
 
-  const chat = toMap(chatList, `content/${lang}/story/chat.yaml`, report);
+  const dialogue = toMap(dialogueList, `content/${lang}/story/dialogue.yaml`, report);
   const decisions = toMap(decisionList, `content/${lang}/story/decisions.yaml`, report);
+  const otto = toMap(ottoList, `content/${lang}/story/otto.yaml`, report);
+  const objectives = toMap(objectiveList, `content/${lang}/story/objectives.yaml`, report);
+  toMap(ads, `content/${lang}/story/ads.yaml`, report); // only checks the ids: the ads keep their order
 
-  validateStory({ lang, disk, chapters, triggers, chat, decisions, report });
-  checkAllTokens({ lang, ui, disk, triggers, chat, decisions, report });
+  const story = { triggers, dialogue, decisions, ads, otto, objectives };
+  validateStory({ lang, disk, ...story, report });
+  normaliseDialogue(dialogue);
+  checkAllTokens({ lang, ui, disk, story, report });
 
-  return { lang, ui, settings, theme, disk, chapters, triggers, chat, decisions };
+  return { lang, ui, settings, theme, disk, ...story };
 }
 
 async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }) {
@@ -223,15 +253,11 @@ async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }
 
 // ─── checks ─────────────────────────────────────────────────────────────────
 
-function validateStory({ lang, disk, chapters, triggers, chat, decisions, report }) {
-  const chapterIds = new Set(chapters.map((c) => c?.id));
+function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, objectives, report }) {
   const fileExists = (p) => typeof p === 'string' && disk[p.normalize('NFC')] !== undefined;
   const story = (file) => `content/${lang}/story/${file}`;
-
-  for (const ch of chapters) {
-    if (!ch?.id) report('error', story('chapters.yaml'), 'A chapter has no "id".');
-    if (!ch?.title) report('warning', story('chapters.yaml'), `Chapter "${ch?.id}" has no "title".`);
-  }
+  const optionsOf = (d) => [...(d?.options ?? []), ...(d?.if_otto ?? []), ...(d?.if_no_otto ?? [])];
+  const allOptionIds = new Set(Object.values(decisions).flatMap((d) => optionsOf(d).map((o) => o?.id)));
 
   const checkAction = (action, where) => {
     if (typeof action === 'string') {
@@ -259,8 +285,18 @@ function validateStory({ lang, disk, chapters, triggers, chat, decisions, report
       case 'wait':
         if (typeof value !== 'number' || value < 0) report('error', where, '"wait" needs a number of seconds, e.g. "- wait: 2".');
         break;
+      case 'set_flag':
+        if (!value) report('error', where, '"set_flag" needs a flag name, e.g. "- set_flag: will_read".');
+        break;
+      case 'set_objective':
+        if (!objectives[value]) report('error', where, `"set_objective" points to "${value}", which is not in objectives.yaml.`);
+        break;
+      case 'show_dialogue':
+        if (!dialogue[value]) report('error', where, `"show_dialogue" points to "${value}", which is not in dialogue.yaml.`);
+        break;
       case 'open_file':
-        if (!fileExists(value)) report('error', where, `"open_file" points to "${value}", which does not exist in content/${lang}/disk/. Check the spelling (accents and capital letters count).`);
+      case 'delete_file':
+        if (!fileExists(value)) report('error', where, `"${name}" points to "${value}", which does not exist in content/${lang}/disk/. Check the spelling (accents and capital letters count).`);
         break;
       case 'open_app':
         if (!APPS.includes(value)) report('error', where, `"open_app" must be one of: ${APPS.join(', ')}.`);
@@ -271,19 +307,13 @@ function validateStory({ lang, disk, chapters, triggers, chat, decisions, report
       case 'notify':
         if (!value?.text) report('error', where, '"notify" needs a "text".');
         if (value?.from && !['otto', 'friend', 'system'].includes(value.from)) report('error', where, '"notify" → "from" must be otto, friend or system.');
-        if (value?.chat && !chat[value.chat]) report('error', where, `"notify" opens the chat message "${value.chat}", which does not exist in chat.yaml.`);
-        break;
-      case 'show_message':
-        if (!value?.text) report('error', where, '"show_message" needs a "text".');
+        if (value?.chat && !otto[value.chat]) report('error', where, `"notify" opens the OTTO conversation "${value.chat}", which is not in otto.yaml.`);
         break;
       case 'start_chat':
-        if (!chat[value]) report('error', where, `"start_chat" points to "${value}", which does not exist in chat.yaml.`);
+        if (!otto[value]) report('error', where, `"start_chat" points to "${value}", which is not in otto.yaml.`);
         break;
       case 'ask_decision':
-        if (!decisions[value]) report('error', where, `"ask_decision" points to "${value}", which does not exist in decisions.yaml.`);
-        break;
-      case 'start_chapter':
-        if (!chapterIds.has(value)) report('error', where, `"start_chapter" points to "${value}", which is not in chapters.yaml.`);
+        if (!decisions[value]) report('error', where, `"ask_decision" points to "${value}", which is not in decisions.yaml.`);
         break;
       case 'play_sound':
         if (!SOUNDS.includes(value)) report('warning', where, `"play_sound" knows these sounds: ${SOUNDS.join(', ')}.`);
@@ -293,8 +323,26 @@ function validateStory({ lang, disk, chapters, triggers, chat, decisions, report
     }
   };
 
-  const allOptionIds = new Set(Object.values(decisions).flatMap((d) => (d.options ?? []).map((o) => o.id)));
+  const checkCondition = (condition, where) => {
+    if (!condition || typeof condition !== 'object') {
+      report('error', where, '"if" must look like "if: { flag: will_read }".');
+      return;
+    }
+    for (const [key, value] of Object.entries(condition)) {
+      if (!CONDITIONS.includes(key)) {
+        report('error', where, `"if → ${key}" is not a known condition. Known conditions: ${CONDITIONS.join(', ')}.`);
+      } else if (key === 'decision') {
+        if (!value?.decision || !decisions[value.decision]) report('error', where, `"if → decision" must name a decision in decisions.yaml, e.g. "{ decision: A, is: A_install }".`);
+        else if (!optionsOf(decisions[value.decision]).some((o) => o?.id === value.is)) report('error', where, `"if → decision → is" is "${value.is}", which is not an option of decision "${value.decision}".`);
+      } else if (key === 'objective' && !objectives[value]) {
+        report('error', where, `"if → objective" is "${value}", which is not in objectives.yaml.`);
+      } else if (key === 'otto_installed' && typeof value !== 'boolean') {
+        report('error', where, '"if → otto_installed" must be true or false.');
+      }
+    }
+  };
 
+  // triggers.yaml
   for (const t of triggers) {
     const where = `${story('triggers.yaml')} → trigger "${t?.id ?? '(no id)'}"`;
     if (!t?.id) report('error', where, 'This trigger has no "id".');
@@ -304,54 +352,125 @@ function validateStory({ lang, disk, chapters, triggers, chat, decisions, report
     } else {
       if (!EVENTS.includes(when.event)) report('error', where, `"${when.event}" is not a known event. Known events: ${EVENTS.join(', ')}.`);
       if (when.file !== undefined && !fileExists(when.file)) report('error', where, `"when → file" is "${when.file}", which does not exist in content/${lang}/disk/. Check the spelling (accents and capital letters count).`);
-      if (when.chapter !== undefined && !chapterIds.has(when.chapter)) report('error', where, `"when → chapter" is "${when.chapter}", which is not in chapters.yaml.`);
       if (when.decision !== undefined && !decisions[when.decision]) report('error', where, `"when → decision" is "${when.decision}", which is not in decisions.yaml.`);
       if (when.option !== undefined && !allOptionIds.has(when.option)) report('error', where, `"when → option" is "${when.option}", which is not an option in decisions.yaml.`);
+      if (when.objective !== undefined && !objectives[when.objective]) report('error', where, `"when → objective" is "${when.objective}", which is not in objectives.yaml.`);
+      if (when.chat !== undefined && !otto[when.chat]) report('error', where, `"when → chat" is "${when.chat}", which is not in otto.yaml.`);
     }
-    if (t?.if?.decision?.decision && !decisions[t.if.decision.decision]) report('error', where, `"if → decision" mentions "${t.if.decision.decision}", which is not in decisions.yaml.`);
-    if (!Array.isArray(t?.do) || t.do.length === 0) report('error', where, 'This trigger needs a "do:" list with at least one action.');
-    else t.do.forEach((a) => checkAction(a, where));
+    if (t?.if !== undefined) checkCondition(t.if, where);
+    if (!Array.isArray(t?.do) || t.do.length === 0) {
+      report('error', where, 'This trigger needs a "do:" list with at least one action.');
+    } else {
+      t.do.forEach((a) => checkAction(a, where));
+      const ask = t.do.findIndex((a) => a && typeof a === 'object' && 'ask_decision' in a);
+      if (ask >= 0 && ask < t.do.length - 1) {
+        report('warning', where, `Actions after "ask_decision" are lost if the player refreshes the page right after deciding. Put them in their own trigger: "when: { event: decision_made, decision: ${t.do[ask].ask_decision} }".`);
+      }
+    }
   }
 
-  for (const node of Object.values(chat)) {
-    const where = `${story('chat.yaml')} → "${node.id}"`;
-    if (!['friend', 'otto'].includes(node.speaker)) report('error', where, '"speaker" must be "friend" (OTTO speaking as the friend) or "otto" (OTTO the product).');
-    if (!node.text) report('error', where, 'This message has no "text".');
-    else if (typeof node.text === 'object' && !node.text.low && !node.text.medium && !node.text.high) {
-      report('error', where, '"text" must be a sentence, or low / medium / high versions.');
+  // dialogue.yaml
+  for (const d of Object.values(dialogue)) {
+    const where = `${story('dialogue.yaml')} → "${d.id}"`;
+    if (d.speaker !== undefined && !DIALOGUE_SPEAKERS.includes(d.speaker)) report('error', where, `"speaker" must be one of: ${DIALOGUE_SPEAKERS.join(', ')}.`);
+    if (!Array.isArray(d.lines) || d.lines.length === 0) {
+      report('error', where, 'This needs a "lines:" list with at least one line.');
+      continue;
     }
-    for (const r of node.replies ?? []) {
-      if (!r.id) report('error', where, 'A reply has no "id".');
-      if (!r.text) report('error', where, `Reply "${r.id}" has no "text".`);
-      if (r.next && !chat[r.next]) report('error', where, `Reply "${r.id}" goes to "${r.next}", which does not exist in chat.yaml.`);
+    for (const line of d.lines) {
+      if (typeof line === 'string') continue;
+      if (!line?.text) report('error', where, 'A line has no "text". Lines look like "- { speaker: player, text: "…" }" or just "- "…"".');
+      if (line?.speaker !== undefined && !DIALOGUE_SPEAKERS.includes(line.speaker)) report('error', where, `"${line.speaker}" is not a speaker. Speakers: ${DIALOGUE_SPEAKERS.join(', ')}.`);
     }
-    (node.do ?? []).forEach((a) => checkAction(a, where));
+  }
+  for (const [id, what] of Object.entries(REQUIRED_DIALOGUE)) {
+    if (!dialogue[id]) report('error', story('dialogue.yaml'), `"${id}" is missing. The game needs it: ${what}.`);
   }
 
+  // decisions.yaml
   for (const d of Object.values(decisions)) {
     const where = `${story('decisions.yaml')} → "${d.id}"`;
     if (!d.title) report('error', where, 'This decision has no "title".');
-    const options = d.options ?? [];
-    if (options.length < 2 || options.length > 4) report('error', where, 'A decision needs between 2 and 4 options.');
-    const ids = new Set();
-    for (const o of options) {
-      if (!o.id || !o.label) report('error', where, 'Every option needs an "id" and a "label".');
-      if (ids.has(o.id)) report('error', where, `The option id "${o.id}" is used twice.`);
-      ids.add(o.id);
+    if (d.file !== undefined && !fileExists(d.file)) report('error', where, `"file" is "${d.file}", which does not exist in content/${lang}/disk/.`);
+    const lists = d.options ? { options: d.options } : { if_otto: d.if_otto, if_no_otto: d.if_no_otto };
+    if (d.options && (d.if_otto || d.if_no_otto)) report('error', where, 'Use either "options", or "if_otto" and "if_no_otto", not both.');
+    if (!d.options && !(d.if_otto && d.if_no_otto)) report('error', where, 'A decision needs "options", or both "if_otto" (OTTO installed) and "if_no_otto".');
+    for (const [key, options] of Object.entries(lists)) {
+      if (!Array.isArray(options)) continue;
+      if (options.length < 2 || options.length > 4) report('error', where, `"${key}" needs between 2 and 4 options.`);
+      const ids = new Set();
+      for (const o of options) {
+        if (!o?.id || !o?.label) report('error', where, `Every option in "${key}" needs an "id" and a "label".`);
+        if (ids.has(o?.id)) report('error', where, `The option id "${o.id}" is used twice in "${key}".`);
+        ids.add(o?.id);
+      }
     }
+  }
+
+  // ads.yaml
+  if (ads.length > MAX_ADS) report('error', story('ads.yaml'), `There are ${ads.length} ads; the game shows at most ${MAX_ADS}.`);
+  for (const ad of ads) {
+    const where = `${story('ads.yaml')} → "${ad?.id ?? '(no id)'}"`;
+    for (const key of ['text', 'install', 'ignore']) {
+      if (!ad?.[key]) report('error', where, `This ad has no "${key}".`);
+    }
+  }
+
+  // otto.yaml
+  for (const c of Object.values(otto)) {
+    const where = `${story('otto.yaml')} → "${c.id}"`;
+    if (!Array.isArray(c.lines) || c.lines.length === 0) {
+      report('error', where, 'This conversation needs a "lines:" list with at least one line.');
+      continue;
+    }
+    for (const line of c.lines) {
+      if (line && typeof line === 'object' && 'ask_decision' in line) {
+        const decision = decisions[line.ask_decision];
+        if (!decision) {
+          report('error', where, `"ask_decision" points to "${line.ask_decision}", which is not in decisions.yaml.`);
+          continue;
+        }
+        const ids = new Set(optionsOf(decision).map((o) => o?.id));
+        for (const [option, next] of Object.entries(line.next ?? {})) {
+          if (!ids.has(option)) report('error', where, `"next" mentions "${option}", which is not an option of decision "${line.ask_decision}".`);
+          if (!otto[next]) report('error', where, `"next" → "${option}" goes to "${next}", which is not in otto.yaml.`);
+        }
+        continue;
+      }
+      if (!line?.text) report('error', where, 'A line has no "text". Lines look like "- { speaker: otto, text: "…" }".');
+      if (!CHAT_SPEAKERS.includes(line?.speaker)) report('error', where, `"speaker" must be one of: ${CHAT_SPEAKERS.join(', ')} (friend = OTTO speaking as the friend).`);
+    }
+  }
+
+  // objectives.yaml
+  for (const o of Object.values(objectives)) {
+    if (!o.text) report('error', `${story('objectives.yaml')} → "${o.id}"`, 'This objective has no "text".');
+  }
+  for (const [id, what] of Object.entries(REQUIRED_OBJECTIVES)) {
+    if (!objectives[id]) report('error', story('objectives.yaml'), `"${id}" is missing. The game needs it: ${what}.`);
   }
 }
 
-function checkAllTokens({ lang, ui, disk, triggers, chat, decisions, report }) {
+/** Turns every dialogue line into { speaker, text }, so the game doesn't have to guess. */
+function normaliseDialogue(dialogue) {
+  for (const d of Object.values(dialogue)) {
+    const fallback = d.speaker ?? 'player';
+    d.lines = (Array.isArray(d.lines) ? d.lines : []).map((line) =>
+      typeof line === 'string' ? { speaker: fallback, text: line } : { speaker: line?.speaker ?? fallback, text: String(line?.text ?? '') },
+    );
+    d.flashback = Boolean(d.flashback);
+    delete d.speaker;
+  }
+}
+
+function checkAllTokens({ lang, ui, disk, story, report }) {
   const visit = (value, where) => {
     if (typeof value === 'string') checkTokens(value, where, report);
     else if (Array.isArray(value)) value.forEach((v) => visit(v, where));
     else if (value && typeof value === 'object') Object.values(value).forEach((v) => visit(v, where));
   };
   visit(ui, `content/${lang}/ui.yaml`);
-  visit(triggers, `content/${lang}/story/triggers.yaml`);
-  visit(chat, `content/${lang}/story/chat.yaml`);
-  visit(decisions, `content/${lang}/story/decisions.yaml`);
+  for (const [name, value] of Object.entries(story)) visit(value, `content/${lang}/story/${name}.yaml`);
   for (const node of Object.values(disk)) {
     if (node.type === 'file' && (node.text || node.html)) visit(node.text ?? node.html, `content/${lang}/disk/${node.path}`);
   }
@@ -381,22 +500,23 @@ function checkTokens(text, where, report) {
 function checkSettings(s, report) {
   const where = 'content/settings.yaml';
   if (!Array.isArray(s.categories)) report('error', where, '"categories" must be a list, e.g. [photos, chats, diary].');
-  if (!Array.isArray(s.will_keeps)) report('error', where, '"will_keeps" must be a list, e.g. [photos].');
-  if (typeof s.resemblance?.medium !== 'number' || typeof s.resemblance?.high !== 'number') {
-    report('error', where, '"resemblance" needs "medium" and "high" numbers.');
-  }
   if (typeof s.idle_seconds !== 'number') report('error', where, '"idle_seconds" must be a number.');
 }
 
 function checkTheme(theme, report) {
   const where = 'customization/theme.yaml';
-  const files = { otto_logo: theme.otto_logo, ...Object.fromEntries(Object.entries(theme.icons ?? {}).map(([k, v]) => [`icons → ${k}`, v])) };
+  const entries = (group) => Object.entries(theme[group] ?? {}).map(([k, v]) => [`${group} → ${k}`, v]);
+  const files = { otto_logo: theme.otto_logo, ...Object.fromEntries([...entries('icons'), ...entries('portraits')]) };
   for (const [key, file] of Object.entries(files)) {
     if (!file) report('error', where, `"${key}" is empty.`);
     else if (!existsSync(path.join(CUSTOM_DIR, file))) report('error', where, `"${key}" points to "${file}", but that file does not exist in customization/.`);
   }
-  for (const needed of ['folder', 'text', 'document', 'image', 'audio', 'video', 'unsupported', 'computer']) {
+  for (const needed of ['folder', 'text', 'document', 'image', 'audio', 'video', 'unsupported', 'computer', 'power']) {
     if (!theme.icons?.[needed]) report('error', where, `"icons" needs an entry for "${needed}".`);
+  }
+  if (!theme.portraits?.silhouette) report('error', where, '"portraits" needs a "silhouette" (shown in flashbacks when there is no portrait for the friend\'s pronouns).');
+  for (const key of Object.keys(theme.portraits ?? {})) {
+    if (!['she', 'he', 'they', 'silhouette'].includes(key)) report('warning', where, `"portraits → ${key}" is not used. Use she, he, they or silhouette.`);
   }
 }
 

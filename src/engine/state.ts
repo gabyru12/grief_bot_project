@@ -1,4 +1,5 @@
 import type { Profile } from '../content/types';
+import type { GameEvent } from './bus';
 
 export interface ChatLine {
   speaker: 'friend' | 'otto' | 'player';
@@ -11,22 +12,52 @@ export interface Session {
   lang: string;
 }
 
+/** Everything about a run. The whole object is saved, so a refresh brings the run back. */
 export interface GameState {
   session: Session;
   /** Names and pronouns: stay in this browser, never sent. */
   profile: Profile;
-  chapter: string;
+  /** The 5 survey answers (filled in step 4). */
+  survey: Record<string, number>;
+  /** Current objective id (objectives.yaml), or null before the first one. */
+  objective: string | null;
   flags: string[];
   opened: string[];
+  unlocked: string[];
+  deleted: string[];
+  adsIgnored: number;
   ottoInstalled: boolean;
-  granted: string[];
-  deletedCategories: string[];
-  willCarriedOut: null | 'before_install' | 'after_install';
-  decisions: Record<string, { first: string; final: string }>;
+  /** Decision id → the option chosen. */
+  decisions: Record<string, string>;
+  /** OTTO's chat as shown, so a resumed run can redraw it. */
   chatLog: ChatLine[];
+  chat: {
+    /** Conversations already started (each plays once). */
+    started: string[];
+    /** Conversations waiting to play, in order. */
+    queue: string[];
+    /** The conversation playing now and its next line. */
+    active: { id: string; line: number } | null;
+  };
+  /** Ids of `once` triggers that have already fired. */
+  firedTriggers: string[];
+  /** True after the developers' "the game is over" message. */
+  mainPartOver: boolean;
 }
 
-const SAVE_KEY = 'icarus.save.v1';
+/**
+ * A save: the state at the last safe point (game start, a decision taken, a puzzle solved)
+ * and the event that happened there. Resuming restores the state and plays that event again,
+ * so whatever the story does after it (thoughts, the next objective…) happens again.
+ */
+export interface SaveData {
+  version: 2;
+  state: GameState;
+  resume: GameEvent | null;
+}
+
+const SAVE_KEY = 'icarus.save.v2';
+const OLD_SAVE_KEYS = ['icarus.save.v1'];
 // 32 characters (no I, O, 0, 1), so every random byte maps evenly with `& 31`.
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -36,31 +67,28 @@ export function newSessionCode(): string {
   return Array.from(bytes, (b) => CODE_ALPHABET[b & 31]).join('');
 }
 
-export function freshState(profile: Profile, session: Session, chapter: string): GameState {
+export function freshState(profile: Profile, session: Session): GameState {
   return {
     session,
     profile,
-    chapter,
+    survey: {},
+    objective: null,
     flags: [],
     opened: [],
+    unlocked: [],
+    deleted: [],
+    adsIgnored: 0,
     ottoInstalled: false,
-    granted: [],
-    deletedCategories: [],
-    willCarriedOut: null,
     decisions: {},
     chatLog: [],
+    chat: { started: [], queue: [], active: null },
+    firedTriggers: [],
+    mainPartOver: false,
   };
 }
 
-interface SaveData {
-  session: Session;
-  profile: Profile;
-  chapter: string;
-}
-
-/** Saved at the start of each chapter; a refresh resumes from there. */
-export function saveProgress(state: GameState): void {
-  const data: SaveData = { session: state.session, profile: state.profile, chapter: state.chapter };
+export function saveGame(state: GameState, resume: GameEvent | null): void {
+  const data: SaveData = { version: 2, state, resume };
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch {
@@ -68,21 +96,27 @@ export function saveProgress(state: GameState): void {
   }
 }
 
-export function loadProgress(): SaveData | null {
+export function loadGame(): SaveData | null {
   try {
+    for (const key of OLD_SAVE_KEYS) localStorage.removeItem(key);
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw) as SaveData;
-    if (!data?.profile?.player?.name || !data?.profile?.friend?.name || !data.chapter) return null;
-    return data;
+    const s = data?.state;
+    if (data?.version !== 2 || !s?.profile?.player?.name || !s.profile.friend?.name || !s.session?.code) return null;
+    // Fill in anything a save from an older build of this version may lack.
+    const fresh = freshState(s.profile, s.session);
+    return { version: 2, state: { ...fresh, ...s, chat: { ...fresh.chat, ...s.chat } }, resume: data.resume ?? null };
   } catch {
     return null;
   }
 }
 
+/** Deletes names and progress from this browser. */
 export function wipeProgress(): void {
   try {
     localStorage.removeItem(SAVE_KEY);
+    for (const key of OLD_SAVE_KEYS) localStorage.removeItem(key);
   } catch {
     // nothing stored
   }

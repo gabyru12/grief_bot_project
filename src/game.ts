@@ -1,57 +1,59 @@
-import type { Action, Content, DiskFile, DiskNode, Level } from './content/types';
+import type { Action, Content, DecisionOption, DiskNode } from './content/types';
 import { customAsset } from './content/load';
 import { el, sleep } from './dom';
 import { Bus, type GameEvent } from './engine/bus';
 import { TriggerRunner } from './engine/runner';
 import { fill, uiText } from './engine/text';
-import { saveProgress, type GameState } from './engine/state';
+import { saveGame, type GameState } from './engine/state';
 import { WindowManager } from './os/windows';
 import { renderDesktop } from './os/desktop';
 import { renderTaskbar } from './os/taskbar';
 import { showToast } from './os/notifications';
 import { playSound } from './os/sound';
+import { DialogueBox, dialogueHost } from './os/dialogue';
 import { STAGE_H, STAGE_W, TASKBAR_H } from './os/stage';
 import { Explorer } from './apps/explorer';
 import { openFileWindow } from './apps/viewers';
 import { OttoChat } from './apps/otto-chat';
 
-export interface ChapterSummary {
-  chapterTitle: string;
-  foundWill: boolean;
-  willCarriedOut: boolean;
-  filesOpened: number;
-  ottoMessages: number;
-  resemblance: Level;
-}
-
 interface NotifyOptions {
   from?: 'otto' | 'friend' | 'system';
   text: string;
   title?: string;
+  /** An otto.yaml conversation to open when the notification is clicked. */
   chat?: string;
 }
 
+export interface GameHooks {
+  /** The player confirmed Shut down. */
+  onShutDown: () => void;
+}
+
 /**
- * One running chapter on the friend's laptop: desktop, windows, OTTO, and the
- * trigger runner that plays the writers' story files.
+ * The run on the friend's laptop: desktop, windows, the dialogue box, the objective note,
+ * OTTO, and the trigger runner that plays the writers' story files. There are no chapters:
+ * the run is continuous and is saved after each decision taken and each puzzle solved.
  */
 export class Game {
   readonly bus = new Bus();
   readonly wm: WindowManager;
   readonly chat: OttoChat;
   readonly explorer: Explorer;
-  /** Bumped when the chapter ends or the game is left; running action lists stop. */
+  readonly dialogue: DialogueBox;
+  /** Bumped when the game is left; running action lists stop. */
   generation = 0;
 
   private runner: TriggerRunner;
   private listeners = new Set<() => void>();
   private desktopEl = el('div', 'desktop');
+  private objectiveEl = el('div', 'objective');
   private taskbarEl = el('div', 'taskbar');
   private toastsEl = el('div', 'toasts');
   private timers: number[] = [];
   private lastActivity = Date.now();
   private idleFired = false;
   private destroyed = false;
+  private confirmingShutDown = false;
   private pendingDecisions = new Map<string, Promise<string>>();
   private readonly onActivity = () => {
     this.lastActivity = Date.now();
@@ -62,11 +64,12 @@ export class Game {
     readonly content: Content,
     private stage: HTMLElement,
     readonly state: GameState,
-    private hooks: { onChapterEnd: (summary: ChapterSummary) => void },
+    private hooks: GameHooks,
   ) {
     const windowLayer = el('div', 'win-layer');
     const modalLayer = el('div', 'modal-layer');
-    this.stage.append(this.desktopEl, windowLayer, this.taskbarEl, this.toastsEl, modalLayer);
+    this.stage.append(this.desktopEl, this.objectiveEl, windowLayer, this.taskbarEl, this.toastsEl, modalLayer);
+    this.dialogue = new DialogueBox(this.stage, dialogueHost(content, state.profile), this.stage);
 
     this.wm = new WindowManager(windowLayer, modalLayer, { w: STAGE_W, h: STAGE_H - TASKBAR_H });
     this.wm.labels = { minimise: this.ui('minimise'), close: this.ui('close') };
@@ -77,7 +80,7 @@ export class Game {
 
     this.chat = new OttoChat(this);
     this.explorer = new Explorer(this);
-    this.runner = new TriggerRunner(content.triggers, this);
+    this.runner = new TriggerRunner(content.triggers, this, state.firedTriggers);
     this.bus.on((e) => this.runner.handle(e));
 
     this.onChange(() => {
@@ -86,11 +89,32 @@ export class Game {
     });
     renderDesktop(this, this.desktopEl);
     renderTaskbar(this, this.taskbarEl);
+    this.renderObjective(false);
 
     this.stage.addEventListener('pointerdown', this.onActivity);
     window.addEventListener('keydown', this.onActivity);
     this.timers.push(window.setInterval(() => this.checkIdle(), 1000));
     this.timers.push(window.setInterval(() => renderTaskbar(this, this.taskbarEl), 30_000));
+  }
+
+  /**
+   * Boots the laptop, then plays `resume`: "game_started" for a new run, or the event of
+   * the last save point when a run is resumed after a refresh.
+   */
+  start(resume: GameEvent | null): void {
+    const screen = el('div', 'boot');
+    screen.append(el('div', 'boot-name', this.content.theme.os_name), el('div', 'boot-text', this.ui('booting')));
+    this.stage.append(screen);
+    const generation = this.generation;
+    setTimeout(() => {
+      screen.classList.add('out');
+      setTimeout(() => {
+        screen.remove();
+        if (generation !== this.generation) return;
+        this.chat.resume();
+        if (resume) this.checkpoint(resume);
+      }, 500);
+    }, 1400);
   }
 
   // ─── text and assets ──────────────────────────────────────────────────────
@@ -122,6 +146,13 @@ export class Game {
     if (!this.destroyed) this.bus.emit(e);
   }
 
+  /** A save point: saves the whole state, then plays the event (if any). */
+  checkpoint(e: GameEvent | null): void {
+    if (this.destroyed) return;
+    saveGame(this.state, e);
+    if (e) this.emit(e);
+  }
+
   /** Subscribe to "something on the laptop changed"; returns an unsubscribe function. */
   onChange(listener: () => void): () => void {
     this.listeners.add(listener);
@@ -137,20 +168,11 @@ export class Game {
     this.changed();
   }
 
-  /** A file or folder is visible unless it is still locked or was deleted by carrying out the will. */
+  /** A file or folder is visible unless it is hidden behind a flag or was deleted. */
   isVisible(node: DiskNode): boolean {
     if (node.unlock && !this.state.flags.includes(node.unlock)) return false;
-    if (node.type === 'file' && !node.will && this.state.deletedCategories.includes(node.category)) return false;
+    if (this.state.deleted.includes(node.path)) return false;
     return true;
-  }
-
-  /** OTTO's resemblance: how many granted data categories still exist on the laptop. */
-  resemblance(): Level {
-    const available = this.state.granted.filter((c) => !this.state.deletedCategories.includes(c)).length;
-    const { medium, high } = this.content.settings.resemblance;
-    if (available >= high) return 'high';
-    if (available >= medium) return 'medium';
-    return 'low';
   }
 
   /** Evaluates a trigger's "if:" block. */
@@ -164,19 +186,16 @@ export class Game {
         case 'not_flag':
           if (list(value).some((f) => this.state.flags.includes(f))) return false;
           break;
-        case 'chapter':
-          if (this.state.chapter !== value) return false;
-          break;
         case 'decision': {
           const v = value as { decision?: string; is?: string };
-          if (!v?.decision || this.state.decisions[v.decision]?.final !== v.is) return false;
+          if (!v?.decision || this.state.decisions[v.decision] !== v.is) return false;
           break;
         }
-        case 'resemblance':
-          if (this.resemblance() !== value) return false;
-          break;
         case 'otto_installed':
           if (this.state.ottoInstalled !== Boolean(value)) return false;
+          break;
+        case 'objective':
+          if (this.state.objective !== value) return false;
           break;
         default:
           console.warn(`Unknown condition "${key}" in triggers.yaml`);
@@ -186,51 +205,33 @@ export class Game {
     return true;
   }
 
-  // ─── chapters ─────────────────────────────────────────────────────────────
+  // ─── objective note ───────────────────────────────────────────────────────
 
-  startChapter(id: string, boot = false): void {
-    const chapter = this.content.chapters.find((c) => c.id === id);
-    if (!chapter) {
-      console.warn(`Chapter "${id}" does not exist`);
+  setObjective(id: string): void {
+    if (!this.content.objectives[id]) {
+      console.warn(`Objective "${id}" does not exist`);
       return;
     }
-    this.state.chapter = id;
-    if (chapter.start?.otto_installed !== undefined) this.state.ottoInstalled = chapter.start.otto_installed;
-    if (chapter.start?.granted) this.state.granted = [...chapter.start.granted];
-    this.setFlag(id);
-    saveProgress(this.state);
-
-    const begin = () => this.emit({ event: 'chapter_started', chapter: id });
-    if (!boot) {
-      begin();
-      return;
-    }
-    const screen = el('div', 'boot');
-    screen.append(el('div', 'boot-name', this.content.theme.os_name), el('div', 'boot-text', this.ui('booting')));
-    this.stage.append(screen);
-    const generation = this.generation;
-    setTimeout(() => {
-      screen.classList.add('out');
-      setTimeout(() => {
-        screen.remove();
-        if (generation === this.generation) begin();
-      }, 500);
-    }, 1400);
+    if (this.state.objective === id) return;
+    this.state.objective = id;
+    this.renderObjective(true);
   }
 
-  endChapter(): void {
-    const chapter = this.content.chapters.find((c) => c.id === this.state.chapter);
-    const willFiles = Object.values(this.content.disk).filter((n): n is DiskFile => n.type === 'file' && n.will);
-    const summary: ChapterSummary = {
-      chapterTitle: chapter?.title ?? this.state.chapter,
-      foundWill: willFiles.some((f) => this.state.opened.includes(f.path)),
-      willCarriedOut: this.state.willCarriedOut !== null,
-      filesOpened: this.state.opened.length,
-      ottoMessages: this.state.chatLog.filter((l) => l.speaker !== 'player').length,
-      resemblance: this.resemblance(),
-    };
-    this.generation++;
-    this.hooks.onChapterEnd(summary);
+  private renderObjective(isNew: boolean): void {
+    const objective = this.state.objective ? this.content.objectives[this.state.objective] : undefined;
+    this.objectiveEl.hidden = !objective;
+    if (!objective) return;
+    this.objectiveEl.replaceChildren(el('div', 'objective-label', this.ui('objective')), el('div', 'objective-text', this.fill(objective.text)));
+    if (isNew) {
+      playSound('click');
+      this.pulseObjective();
+    }
+  }
+
+  private pulseObjective(): void {
+    this.objectiveEl.classList.remove('pulse');
+    void this.objectiveEl.offsetWidth; // restart the animation
+    this.objectiveEl.classList.add('pulse');
   }
 
   // ─── apps ─────────────────────────────────────────────────────────────────
@@ -261,47 +262,95 @@ export class Game {
     this.emit({ event: 'file_opened', file: node.path, kind: node.kind });
   }
 
+  /** Removes a file from the laptop for good. */
+  deleteFile(path: string): void {
+    const node = this.content.disk[path.normalize('NFC')];
+    if (!node || node.type !== 'file') {
+      console.warn(`File "${path}" does not exist`);
+      return;
+    }
+    if (!this.state.deleted.includes(node.path)) this.state.deleted.push(node.path);
+    this.wm.close(`file:${node.path}`, true);
+    this.changed();
+  }
+
   notify(opts: NotifyOptions): void {
     const from = opts.from ?? 'otto';
+    this.toast(from, opts.title ? this.fill(opts.title) : undefined, this.fill(opts.text), () => {
+      if (opts.chat) this.chat.openAt(opts.chat);
+      else if (from !== 'system') this.openApp('otto');
+    });
+  }
+
+  /** A notification with text that is already filled in. */
+  toast(from: 'otto' | 'friend' | 'system', title: string | undefined, text: string, onClick?: () => void): void {
     const theme = this.content.theme;
-    const title =
-      opts.title ? this.fill(opts.title)
-      : from === 'friend' ? `${this.state.profile.friend.name} · ${theme.otto_name}`
-      : from === 'otto' ? theme.otto_name
-      : theme.os_name;
     playSound('chime');
     showToast(this.toastsEl, {
       icon: from === 'system' ? this.icon('computer') : this.ottoLogo(),
-      title,
-      text: this.fill(opts.text),
-      onClick: () => {
-        if (opts.chat) this.chat.openAt(opts.chat);
-        else if (from !== 'system') this.openApp('otto');
-      },
+      title:
+        title ??
+        (from === 'friend' ? `${this.state.profile.friend.name} · ${theme.otto_name}`
+        : from === 'otto' ? theme.otto_name
+        : theme.os_name),
+      text,
+      onClick,
     });
   }
 
   /** A simple message box with an OK button. */
   message(title: string, text: string): Promise<void> {
+    return this.confirm(title, text, this.ui('ok')).then(() => undefined);
+  }
+
+  /** A message box; resolves true for the first button, false for "cancel" (if given). */
+  confirm(title: string, text: string, okLabel: string, cancelLabel?: string): Promise<boolean> {
     return new Promise((resolve) => {
       const id = `message:${Date.now()}`;
       const box = el('div', 'decision');
-      box.append(el('p', 'decision-text', this.fill(text)));
+      box.append(el('p', 'decision-text', text));
       const actions = el('div', 'decision-options');
-      const ok = el('button', 'btn', this.ui('ok'));
-      ok.addEventListener('click', () => {
-        this.wm.close(id);
-        resolve();
-      });
-      actions.append(ok);
+      const button = (label: string, value: boolean) => {
+        const b = el('button', 'btn decision-btn', label);
+        b.addEventListener('click', () => {
+          this.wm.close(id);
+          resolve(value);
+        });
+        actions.append(b);
+        return b;
+      };
+      const ok = button(okLabel, true);
+      if (cancelLabel) button(cancelLabel, false);
       box.append(actions);
-      this.wm.open({ id, title: this.fill(title), width: 380, content: box, modal: true, closable: false });
+      this.wm.open({ id, title, width: 380, content: box, modal: true, closable: false });
       ok.focus();
     });
   }
 
-  /** Shows a decision from decisions.yaml; resolves with the chosen option id. */
-  askDecision(id: string): Promise<string> {
+  // ─── dialogue box and decisions ───────────────────────────────────────────
+
+  showDialogue(id: string): Promise<void> {
+    const d = this.content.dialogue[id];
+    if (!d) {
+      console.warn(`Dialogue "${id}" does not exist`);
+      return Promise.resolve();
+    }
+    return this.dialogue.play(d.lines, { flashback: d.flashback });
+  }
+
+  /** The options a decision shows now (a file decision depends on whether OTTO is installed). */
+  decisionOptions(id: string): DecisionOption[] {
+    const d = this.content.decisions[id];
+    if (!d) return [];
+    return d.options ?? (this.state.ottoInstalled ? d.if_otto : d.if_no_otto) ?? [];
+  }
+
+  /**
+   * Shows a decision from decisions.yaml in the dialogue box. The choice is saved as soon as
+   * it is clicked; "decision_made" plays once the player has read the consequence.
+   * `onChosen` runs before the save (the OTTO chat uses it to pick what it says next).
+   */
+  askDecision(id: string, onChosen?: (optionId: string) => void): Promise<string> {
     const pending = this.pendingDecisions.get(id);
     if (pending) return pending;
     const decision = this.content.decisions[id];
@@ -309,54 +358,50 @@ export class Game {
       console.warn(`Decision "${id}" does not exist`);
       return Promise.resolve('');
     }
-    const windowId = `decision:${id}`;
-    const promise = new Promise<string>((resolve) => {
-      const box = el('div', 'decision');
-      if (decision.text) box.append(el('p', 'decision-text', this.fill(decision.text)));
-      const options = el('div', 'decision-options');
-      for (const option of decision.options) {
-        const button = el('button', 'btn decision-btn', this.fill(option.label));
-        button.addEventListener('click', () => {
-          const previous = this.state.decisions[id];
-          this.state.decisions[id] = { first: previous?.first ?? option.id, final: option.id };
-          const finish = () => {
-            this.wm.close(windowId);
-            this.pendingDecisions.delete(id);
-            resolve(option.id);
-            this.emit({ event: 'decision_made', decision: id, option: option.id });
-          };
-          if (!option.consequence) {
-            finish();
-            return;
-          }
-          const ok = el('button', 'btn', this.ui('ok'));
-          ok.addEventListener('click', finish);
-          const okRow = el('div', 'decision-options');
-          okRow.append(ok);
-          box.replaceChildren(el('p', 'decision-consequence', this.fill(option.consequence)), okRow);
-          ok.focus();
-        });
-        options.append(button);
-      }
-      box.append(options);
-      this.wm.open({ id: windowId, title: this.fill(decision.title), width: 460, content: box, modal: true, closable: false });
-    });
+    const request = {
+      title: this.fill(decision.title),
+      text: decision.text ? this.fill(decision.text) : undefined,
+      options: this.decisionOptions(id).map((o) => ({
+        id: o.id,
+        label: this.fill(o.label),
+        consequence: o.consequence ? this.fill(o.consequence) : undefined,
+      })),
+    };
+    const event = (option: string): GameEvent => ({ event: 'decision_made', decision: id, option });
+    const promise = this.dialogue
+      .ask(request, (option) => {
+        if (this.destroyed) return;
+        this.state.decisions[id] = option;
+        onChosen?.(option);
+        saveGame(this.state, event(option));
+      })
+      .then((option) => {
+        this.pendingDecisions.delete(id);
+        this.emit(event(option));
+        return option;
+      });
     this.pendingDecisions.set(id, promise);
     return promise;
   }
 
-  /** Deletes every data category the will does not allow to keep. */
-  carryOutWill(): void {
-    if (this.state.willCarriedOut) return;
-    const keep = new Set([...this.content.settings.will_keeps, 'none']);
-    const files = Object.values(this.content.disk).filter((n): n is DiskFile => n.type === 'file');
-    this.state.deletedCategories = [...new Set(files.map((f) => f.category))].filter((c) => !keep.has(c));
-    this.state.willCarriedOut = this.state.ottoInstalled ? 'after_install' : 'before_install';
-    for (const f of files) {
-      if (!this.isVisible(f)) this.wm.close(`file:${f.path}`, true);
-    }
-    this.changed();
-    this.emit({ event: 'will_carried_out' });
+  /** The developers' "game over" message, then the Shut down objective; free exploration follows. */
+  async endMainPart(): Promise<void> {
+    if (this.state.mainPartOver) return;
+    this.state.mainPartOver = true;
+    await this.showDialogue('game_over');
+    this.setObjective('shut_down');
+    this.checkpoint(null);
+  }
+
+  // ─── Shut down ────────────────────────────────────────────────────────────
+
+  /** The taskbar's Shut down button: always available, never disabled. */
+  async shutDown(): Promise<void> {
+    if (this.confirmingShutDown || this.destroyed) return;
+    this.confirmingShutDown = true;
+    const yes = await this.confirm(this.ui('shut_down_title'), this.ui('shut_down_text'), this.ui('shut_down'), this.ui('cancel'));
+    this.confirmingShutDown = false;
+    if (yes && !this.destroyed) this.hooks.onShutDown();
   }
 
   // ─── actions from the story files ─────────────────────────────────────────
@@ -374,8 +419,11 @@ export class Game {
           case 'set_flag':
             this.setFlag(String(value));
             break;
-          case 'start_chapter':
-            this.startChapter(String(value));
+          case 'set_objective':
+            this.setObjective(String(value));
+            break;
+          case 'show_dialogue':
+            await this.showDialogue(String(value));
             break;
           case 'open_app':
             this.openApp(String(value));
@@ -391,25 +439,21 @@ export class Game {
           case 'notify':
             this.notify(value as NotifyOptions);
             break;
-          case 'show_message': {
-            const v = value as { title?: string; text?: string };
-            await this.message(v.title ?? '', v.text ?? '');
-            break;
-          }
           case 'start_chat':
-            this.chat.openAt(String(value));
+            if (this.state.ottoInstalled) this.chat.openAt(String(value));
+            else console.warn(`"start_chat: ${String(value)}" in ${where} was skipped: OTTO is not installed`);
             break;
           case 'ask_decision':
             await this.askDecision(String(value));
             break;
+          case 'delete_file':
+            this.deleteFile(String(value));
+            break;
           case 'play_sound':
             playSound(String(value));
             break;
-          case 'carry_out_will':
-            this.carryOutWill();
-            break;
-          case 'end_chapter':
-            this.endChapter();
+          case 'end_main_part':
+            await this.endMainPart();
             break;
           default:
             console.warn(`Unknown action "${name}" in ${where}`);
@@ -422,11 +466,22 @@ export class Game {
 
   // ─── idle and cleanup ─────────────────────────────────────────────────────
 
+  /** After a while with no clicks or keys: the "idle" event, and the objective's hint as a thought. */
   private checkIdle(): void {
+    if (this.dialogue.busy || this.wm.hasModal()) {
+      this.lastActivity = Date.now();
+      return;
+    }
     const limit = this.content.settings.idle_seconds * 1000;
     if (this.idleFired || Date.now() - this.lastActivity < limit) return;
     this.idleFired = true;
-    this.emit({ event: 'idle', seconds: this.content.settings.idle_seconds });
+    const objective = this.state.objective;
+    this.emit({ event: 'idle', seconds: this.content.settings.idle_seconds, objective });
+    const hint = objective ? this.content.objectives[objective]?.idle_hint : undefined;
+    if (hint) {
+      this.pulseObjective();
+      void this.dialogue.play([{ speaker: 'player', text: hint }]);
+    }
   }
 
   destroy(): void {
@@ -435,6 +490,7 @@ export class Game {
     for (const t of this.timers) clearInterval(t);
     this.stage.removeEventListener('pointerdown', this.onActivity);
     window.removeEventListener('keydown', this.onActivity);
+    this.dialogue.close();
     this.wm.closeAll();
     this.listeners.clear();
   }

@@ -1,0 +1,29 @@
+# OTTO's chat conversations.  (DESIGN §3.5)
+# Placeholder story text from Inês's script — the story team will replace it.
+#
+#   speaker: otto    OTTO the product speaking about itself
+#   speaker: friend  OTTO speaking as the friend
+#   speaker: player  the player's text: it plays as written, sent with one click
+#
+# A big decision appears in the dialogue box, not as chat replies:
+#   - { ask_decision: C, next: { C_accept: c_accepted, C_question: c_questioned } }
+# After the choice, the chat goes on with the conversation named for that option
+# (or with the next line here, if "next" doesn't name one).
+
+- id: opening_access_given
+  lines:
+    - { speaker: otto,   text: "Great! Processing data…" }
+    - { speaker: friend, text: "So, {player.name}, what do you want to talk about? How about the album in the photo? Or music in general? Music is great!" }
+    - { speaker: player, text: "{friend: She doesn't | He doesn't | They don't} speak like that." }
+    - { speaker: otto,   text: "Sorry! To improve the experience, please share more of {friend.name}'s files." }
+
+- id: opening_access_refused
+  lines:
+    - { speaker: otto, text: "Hi! I'm OTTO. I recreate conversations from a person's messages, photos and notes." }
+    - { speaker: otto, text: "To get started, I need access to some of {friend.name}'s files. You can share them with me at any time." }
+
+- id: shared_best_friend_chat
+  lines:
+    - { speaker: friend, text: "How's Alex? Are you still friends with her?" }
+    - { speaker: player, text: "Can you stop talking about her?" }
+    - { speaker: friend, text: "Sorry, I'll try not to mention Alex again." }

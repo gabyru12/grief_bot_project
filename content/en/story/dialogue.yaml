@@ -1,0 +1,52 @@
+# Everything shown in the dialogue box: the protagonist's thoughts, flashbacks,
+# the developers' messages and the closing scenes.  (DESIGN §3.4)
+# Placeholder story text from Inês's script — the story team will replace it.
+#
+#   speaker:   player      the protagonist (thoughts; spoken aloud inside a flashback)
+#              friend      the friend, only in flashbacks (shows their portrait)
+#              otto        OTTO's last lines in a closing scene
+#              developers  "From the developers", in its own colour
+#   A line can be just "text": it then uses the speaker set for the whole entry (player if none).
+#   flashback: true        sepia tint and the friend's portrait (chosen by pronoun)
+#
+# The game itself needs "ended_early" and "game_over".
+
+- id: intro
+  lines:
+    - "It's been three weeks since {friend.name} died."
+    - "{Friend.their} parents gave me {friend.their} old laptop yesterday."
+    - "{Friend.they} {friend.was} supposed to have written a digital will: what should happen to {friend.their} files. They never found it."
+    - "I knew {friend.name} better than anyone. It shouldn't take long."
+
+- id: will_thoughts
+  lines:
+    - "Delete everything but a few photos? It feels cruel, in a way."
+    - "Like I'm ending {friend.them} all over again."
+    - "But I suppose {friend.they} {friend.was} always a bit reserved about technology."
+
+- id: will_flashback
+  flashback: true
+  lines:
+    - { speaker: friend, text: "Hey! Did you just snap a photo of me thinking I wouldn't notice?" }
+    - { speaker: player, text: "It was just a candid photo. You looked at peace." }
+    - { speaker: friend, text: "Just don't put it online, okay? You never know." }
+
+- id: will_after_flashback
+  lines:
+    - "Silly."
+
+- id: after_ad_placeholder
+  lines:
+    - "(Placeholder until step 2: the OTTO ads and installer are not built yet.)"
+
+- id: game_over
+  speaker: developers
+  lines:
+    - "The game is now over. Please shut down the computer."
+    - "You can still look around before you do."
+
+- id: ended_early
+  speaker: developers
+  lines:
+    - "You ended the game early, so nothing was saved."
+    - "Thank you for trying it. You can start again whenever you like."

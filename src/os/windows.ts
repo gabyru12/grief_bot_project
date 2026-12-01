@@ -61,6 +61,11 @@ export class WindowManager {
     return this.wins.has(id);
   }
 
+  /** True while a message box is open. */
+  hasModal(): boolean {
+    return [...this.wins.values()].some((w) => w.opts.modal);
+  }
+
   list(): WindowSummary[] {
     return [...this.wins.values()]
       .filter((w) => !w.opts.modal)

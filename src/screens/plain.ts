@@ -6,7 +6,7 @@ export interface PlainButton {
   onClick: (close: () => void) => void;
 }
 
-/** A plain screen outside the story world (setup, exit, end of chapter). Returns a close function. */
+/** A plain screen outside the story world (setup, the end placeholder). Returns a close function. */
 export function showPlain(
   stage: HTMLElement,
   opts: { title: string; lines: string[]; note?: string; buttons: PlainButton[]; className?: string },

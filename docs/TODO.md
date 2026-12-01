@@ -1,6 +1,6 @@
 # The Icarus Dilemma — TODO
 
-**Last updated:** 1 Dec 2026 (after the second planning session, GRILL_ME Q68–Q111).
+**Last updated:** 1 Dec 2026 (step 1 of [PLAN.md](PLAN.md) done: no chapters, dialogue box, objective note, Shut down, full save).
 
 Everything left to do for the project, in one list. Tick a box when the item is done. [STATUS.md](STATUS.md) describes what is built and where the code differs from the design; [DESIGN.md](DESIGN.md) describes the target game. The milestone labels (M0–M8) are the ones the other documents refer to.
 
@@ -64,11 +64,11 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [x] 1280×720 stage scaled to the window, with black bars.
 - [x] "Please enlarge the window" note under 1024 px.
 - [x] Desktop icons, taskbar, windows (open, close, minimise, focus).
-- [x] Exit button on every screen: wipes the local save and sends nothing.
+- [x] ~~Exit button on every screen~~ (replaced by Shut down, below).
 - [x] Sound effects synthesised with the Web Audio API.
-- [ ] Replace Exit with **Shut down** in the taskbar, always available and never disabled. Before the main part ends: black screen, a developers' message ("You ended the game early, so nothing was saved"), wipe the local save, send nothing; the next visit starts anew. After it ends: black screen → closing scene → reflection.
-- [ ] **Dialogue box** for the protagonist's thoughts, flashbacks (sepia tint, portrait chosen by pronoun, neutral silhouette as fallback), decision boxes and developers' messages ("From the developers", own colour).
-- [ ] **Objective note** in the top-left corner.
+- [x] Replace Exit with **Shut down** in the taskbar, always available and never disabled (with an OS-style "Shut down the computer?" confirmation). Before the main part ends: black screen, a developers' message ("You ended the game early, so nothing was saved"), wipe the local save, send nothing; the next visit starts anew. After it ends: black screen → closing scene (`closing_scene` in dialogue.yaml, written in step 2) → a placeholder end screen until the reflection (step 4).
+- [x] **Dialogue box** for the protagonist's thoughts, flashbacks (sepia tint, portrait chosen by pronoun, neutral silhouette as fallback), decision boxes and developers' messages ("From the developers", own colour).
+- [x] **Objective note** in the top-left corner.
 - [ ] **Lockscreen**: the birthday photo with the date; the code unlocks the laptop.
 
 ## M2 — Disk, explorer and viewers
@@ -79,20 +79,20 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [x] Accents in file and folder names.
 - [ ] **Locked files**: `locked: { code, prompt, hint }` in `_meta.yaml`; a code prompt instead of opening; one hint as a thought after 2 wrong attempts; the answer is never given. Checker validates it.
 - [ ] Move the will to `Documents/Important Stuff/`, locked by the album puzzle; lock the cousin chat (pet name, in Notes), the best-friend chat (band, in the cousin chat) and the diary.
-- [ ] `delete_file`: removes a file from the disk for good.
+- [x] `delete_file`: removes a file from the disk for good (`state.deleted`).
 - [ ] Add an MP3 and an MP4 to the sample disk and test the audio and video players with real files.
 
 ## M3 — Engine
 
 - [x] Event bus, trigger runner, notifications, idle hints.
 - [x] Text tokens for names, pronouns and gender variants.
-- [x] Resemblance level (low / medium / high); on hold, see "Still to design".
+- [x] ~~Resemblance level (low / medium / high)~~: removed in step 1 with `granted` (it had nothing left to count). On hold, see "Still to design".
 - [x] Session code (12 characters, `crypto.getRandomValues`) and run counter.
-- [ ] **Remove chapters**: `chapters.yaml`, `start_chapter`, `end_chapter`, the `chapter` condition, `chapter_started`, `start:` and `ChapterSummary`. Triggers depend on events, flags, decisions and the objective only. (This replaces the old items about `start:`, `close_all` between chapters, per-chapter `once` resets and the `idle_hint` chapter condition.)
-- [ ] New trigger words (DESIGN §3.3): events `puzzle_solved`, `otto_installed`, `ads_refused`; actions `set_objective`, `show_dialogue`, `delete_file`, `end_main_part`; the `objective` condition. Add them to `EVENTS` / `ACTIONS` in `scripts/content-lib.mjs`.
-- [ ] Idle hints follow the current objective.
-- [ ] **Persistence.** Save the full `GameState` after each puzzle solved and each decision taken, and restore it in `startGame` in `src/main.ts` (today `saveProgress` in `src/engine/state.ts` stores only `{ session, profile, chapter }`). Check: refresh mid-run and the state, open windows aside, comes back.
-- [ ] Reshape `GameState` (DESIGN §4.1): drop `chapter`, `granted`, `deletedCategories`, `willCarriedOut`; add `objective`, `unlocked`, `deleted`, `adsIgnored`, `mainPartOver`, `survey`.
+- [x] **Remove chapters**: `chapters.yaml`, `start_chapter`, `end_chapter`, the `chapter` condition, `chapter_started`, `start:` and `ChapterSummary`. Triggers depend on events, flags, decisions and the objective only. (This replaces the old items about `start:`, `close_all` between chapters, per-chapter `once` resets and the `idle_hint` chapter condition.)
+- [x] New trigger words (DESIGN §3.3): events `puzzle_solved`, `otto_installed`, `ads_refused`; actions `set_objective`, `show_dialogue`, `delete_file`, `end_main_part`; the `objective` condition. Add them to `EVENTS` / `ACTIONS` in `scripts/content-lib.mjs`. (Also added: the `game_started` and `chat_finished` events.)
+- [x] Idle hints follow the current objective (`idle_hint` in objectives.yaml, shown as a thought).
+- [x] **Persistence.** Save the full `GameState` after each puzzle solved and each decision taken, and restore it in `startGame` in `src/main.ts` (today `saveProgress` in `src/engine/state.ts` stores only `{ session, profile, chapter }`). Check: refresh mid-run and the state, open windows aside, comes back.
+- [x] Reshape `GameState` (DESIGN §4.1): drop `chapter`, `granted`, `deletedCategories`, `willCarriedOut`; add `objective`, `unlocked`, `deleted`, `adsIgnored`, `mainPartOver`, `survey`.
 
 ## M4 — Screens before the laptop
 
@@ -103,21 +103,21 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [ ] Survey: the 5 questions from `survey.yaml`, stored in a new `state.survey`.
 - [ ] Order: language → warning → consent → survey → names and pronouns → lockscreen.
 - [ ] Replays skip consent and the survey and ask for names again.
-- [ ] Remove the "this is a prototype" note from the setup screen.
+- [ ] Remove the "this is a prototype" note from the setup screen (step 1 shortened it to "all story text is a placeholder").
 - [ ] Check: declining consent stores nothing; the Portuguese screens show accents.
 
 ## M5 — Story flow and themes A–E
 
 Story content lives in `content/<lang>/story/` (`dialogue.yaml`, `decisions.yaml`, `ads.yaml`, `otto.yaml`, `objectives.yaml`, `triggers.yaml`); nothing story-related is hard-coded in `src/`.
 
-- [x] OTTO chat with reply buttons and three resemblance versions of each line.
-- [x] Single-choice decision window (2–4 options, each option's consequence shown after the choice).
+- [x] OTTO chat, now playing otto.yaml: the player's texts are sent with one click, and a line can open a decision box that picks what follows (step 1).
+- [x] Decision boxes in the dialogue box (2–4 equal options, each option's consequence shown after the choice; `if_otto` / `if_no_otto` lists for file decisions).
 - [x] Faded "memory" style for files marked `memory: true`.
-- [ ] Content loader and checker for the new story files; drop `chat.yaml` and `chapters.yaml`.
-- [ ] Remove the parents' note and its pop-up, and the "Carry out the will" button (`carry_out_will`, `will_carried_out`).
+- [x] Content loader and checker for the new story files; drop `chat.yaml` and `chapters.yaml`.
+- [x] Remove the parents' note and its pop-up, and the "Carry out the will" button (`carry_out_will`, `will_carried_out`).
 - [ ] Opening: Inês's intro as thoughts over the lockscreen; objective *Unlock her laptop*.
 - [ ] Objectives: *Find her digital will* → *Read and close it* (on opening the will) → *Go through her files* (both routes) → *Shut down the computer*.
-- [ ] Decision boxes in the dialogue box; the OTTO chat can open one, and the chat replies that follow depend on the choice.
+- [x] Decision boxes in the dialogue box; the OTTO chat can open one, and the chat replies that follow depend on the choice.
 - [ ] **A:** after the will is closed, the ad with *Install* / *Ignore* (equal, never disabled). Each *Ignore* brings the next ad 1 s after the previous one is dismissed, up to four. Refusing all four is final.
 - [ ] **B:** installer asking once for Photos, Notes and Music as one group, *Allow* / *Don't allow*. *Don't allow* starts OTTO's plain-assistant opening; *Allow* starts the normal one.
 - [ ] **Unlocked files:** a decision box per file: *Share with OTTO / Keep private / Delete* with OTTO, *Delete file / Don't delete file* without. One OTTO conversation per shared file, whatever happened at install.
@@ -135,7 +135,7 @@ Story content lives in `content/<lang>/story/` (`dialogue.yaml`, `decisions.yaml
 - [ ] Action ids, once the saved data is decided (the old `WILL_*` ids are gone).
 - [ ] Pick the rows: final option ids plus action ids, sorted by `priority` (ties in A→E order), top 3, or 2 when fewer exist.
 - [ ] Reflection content: decisions taken; values affected (dimensions and tier); one benefit and one risk; the three perspectives (person interacting, deceased person, company); "Before you played / In the game"; the open question with an optional answer box (500 characters at most, with a note asking for no names or personal details).
-- [ ] `go_to_reflection` after the closing scene, replacing `showChapterEnd` / `ChapterSummary` in `src/main.ts`.
+- [ ] Reflection after the closing scene, replacing the placeholder end screen in `shutDown` (`src/main.ts`). (`showChapterEnd` / `ChapterSummary` are gone.)
 - [ ] Decide what `state.chatLog` is for beyond redrawing the chat on resume: today it is neither shown nor sent.
 - [ ] Check: playing the same route twice gives the same reflection.
 

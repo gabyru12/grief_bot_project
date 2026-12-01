@@ -1,6 +1,6 @@
 # The Icarus Dilemma — implementation status
 
-**Last updated:** 1 Dec 2026 (DESIGN rewritten after the second planning session: Inês's story, no chapters; the code has not changed yet).
+**Last updated:** 1 Dec 2026 (step 1 of [PLAN.md](PLAN.md), Foundation, built on branch `step-1-foundation`).
 
 This file says what the prototype does today and where the code differs from the design. Everything left to do, including deadlines and open decisions, is in [TODO.md](TODO.md). Update both whenever a milestone moves.
 
@@ -52,17 +52,20 @@ npm run preview    # the built site at http://localhost:4173
 
 ## 3. What the prototype plays
 
-The code is still the first prototype. It predates the second planning session, so most of it follows the old chapter design (see §4).
+The code follows the second planning session's flow up to the will; the lockscreen, puzzles, ads and installer come in step 2 of [PLAN.md](PLAN.md). All story text is placeholder, adapted from Inês's script.
 
-One chapter, `chapter_2` ("The friend"), with placeholder text and OTTO already installed (`start: { otto_installed: true, granted: [photos, chats, diary] }` in `chapters.yaml`).
+1. The setup screen asks for both names and pronouns (with a short "prototype" note).
+2. The laptop boots. Inês's intro plays as the protagonist's thoughts in the **dialogue box** (bottom of the screen, typed out; a click finishes the line, another goes on). The **objective note** (top-left) shows *Find her digital will*.
+3. Opening `Documents/Papéis/Digital_Will_Consent.pdf` sets *Read and close it*. Closing it plays the thoughts and the will's **flashback** (sepia tint, the friend's portrait by pronoun, a silhouette until the art arrives), then *Go through her files*.
+4. A **placeholder decision box** for theme A (*Install* / *Ignore*) stands in for the OTTO ads. Neither option does anything yet; OTTO is never installed in step 1.
+5. After 45 s idle, the current objective's hint appears as a thought and the note pulses.
+6. **Shut down** (taskbar, always there, also while the dialogue box is open) asks "Shut down the computer?". Confirmed before the end: black screen, the developers' message "You ended the game early, so nothing was saved", the save is wiped, and *Start again* goes back to the setup. After `end_main_part` (not reached in step 1's story): black screen, `closing_scene` if written, then a placeholder end screen.
 
-1. The setup screen asks for both names and pronouns. It notes that this is a prototype.
-2. The laptop boots. The parents' note opens, and OTTO greets the player through a notification.
-3. The player searches the disk. A hint arrives after 45 s idle.
-4. The player opens `Documents/Papéis/Digital_Will_Consent.pdf`. A "Carry out the will" button deletes every non-photo category.
-5. On closing the will, the "finish" decision appears. Choosing it ends the chapter on a plain summary screen with **Play again** and **Exit**.
+**Saving:** the whole state is saved when the run starts and at each decision (and, from step 2, each puzzle solved). A refresh restores it and plays that save point's event again (`game_started` or `decision_made`), so what followed it (thoughts, the next objective) comes back. Windows that were open are not restored. Anything a trigger does *after* an `ask_decision` in the same `do:` list is not replayed; the checker warns about it.
 
-Exit (on every screen) wipes the local save and sends nothing. Nothing is sent anywhere yet.
+**OTTO chat** now plays `otto.yaml`: lines from OTTO or from OTTO-as-the-friend, the player's pre-written texts sent with one click, and `ask_decision` lines whose `next` picks the conversation that follows. Which conversation and line it is on is saved. It can't be reached in play until step 2 installs OTTO (it was tested from the browser console).
+
+For debugging, the dev server exposes the running game as `window.__game` (not in the built site).
 
 The `ines` branch has Inês's own prototype (lockscreen, puzzles, dialogue box, ads, captchas). It is a reference only: none of its code is used (GRILL_ME Q71).
 
@@ -74,19 +77,16 @@ DESIGN describes the target. Where the code differs today:
 
 | Topic | DESIGN | Code now |
 |---|---|---|
-| Structure of the run | continuous, no chapters | chapters (`chapters.yaml`, `start_chapter`, `end_chapter`, the `chapter` condition, `chapter_started`) |
-| Start of the story | lockscreen with Inês's intro as thoughts | the laptop boots and the parents' note opens |
-| Dialogue box, objective note, lockscreen, locked files with codes | yes | none of these exist |
-| The will | a plain PDF in `Documents/Important Stuff/`, locked by the album puzzle | `Documents/Papéis/Digital_Will_Consent.pdf` with a "Carry out the will" button (`carry_out_will` action, `will_carried_out` event, `willCarriedOut` state) |
-| Leaving | **Shut down** in the taskbar, always available; early use shows a developers' message, wipes the save | an **Exit** button on every screen that wipes the save |
-| End of the run | developers' message → free exploration → Shut down → closing scene → reflection screen | a plain chapter summary with Play again / Exit |
-| Story files (§2) | `dialogue.yaml`, `decisions.yaml`, `ads.yaml`, `otto.yaml`, `objectives.yaml`, `triggers.yaml` | `chapters.yaml`, `triggers.yaml`, `chat.yaml`, `decisions.yaml`; the parents' note is a disk file; notifications are written inside `triggers.yaml` |
-| Other content files | `survey.yaml`, `reflection.csv` | neither exists |
-| Folder tree (§2) | target layout | `src/screens/` instead of `src/preflow/`. `src/otto/`, `src/reflection/`, `src/data/`, `db/` do not exist yet. Extra: `src/dom.ts`, `src/content/` (types and loader). |
+| Start of the story | lockscreen with Inês's intro as thoughts, objective *Unlock her laptop* | intro thoughts over the desktop, objective *Find her digital will* (lockscreen in step 2) |
+| Lockscreen, locked files with codes, `puzzle_solved` | yes | none yet (step 2); `puzzle_solved`, `otto_installed` and `ads_refused` are accepted by the checker but nothing emits them |
+| The will | a plain PDF in `Documents/Important Stuff/`, locked by the album puzzle | a plain PDF in `Documents/Papéis/`, not locked (step 2) |
+| Theme A | four ads, *Install* / *Ignore* | one placeholder decision box `A` (step 2) |
+| Theme B | installer, one refusable group; per-file *Share / Keep private / Delete* | decision `B` written but not used; no installer, no locked-file decisions (step 2) |
+| End of the run | developers' message → free exploration → Shut down → closing scene → reflection screen | `end_main_part` and the Shut down path work, but no route reaches them yet; no closing scene text; a placeholder end screen instead of the reflection (steps 2 and 4) |
+| Screens before the laptop | language, warning, consent, survey, setup | setup only (step 4) |
+| `survey.yaml`, `reflection.csv` | yes | neither exists (step 4) |
+| Folder tree (§2) | target layout | `src/screens/` instead of `src/preflow/`. `src/otto/`, `src/reflection/`, `src/data/`, `db/` do not exist yet. Extra: `src/dom.ts`, `src/content/` (types and loader). The dialogue box is `src/os/dialogue.ts`. |
 | Build dependencies (§1) | js-yaml, csv-parse | csv-parse not installed yet. js-yaml 5 has no default export: use `import { load } from 'js-yaml'`. |
-| Trigger words (§3.3) | events include `puzzle_solved`, `otto_installed`, `ads_refused`; actions include `set_objective`, `show_dialogue`, `delete_file`, `end_main_part` | none of those; the chapter words and `carry_out_will` instead |
 | Apps for `open_app` | explorer, otto-ad, otto-installer, otto-chat | `explorer` and `otto` only (`APPS` in `scripts/content-lib.mjs`, `openApp` in `src/game.ts`) |
-| Theme B | one refusable group (Photos, Notes, Music); per-file *Share / Keep private / Delete* | `granted` categories set by `start:` in `chapters.yaml`; no installer |
-| Resemblance level | on hold (GRILL_ME Q82) | computed low / medium / high from granted categories; OTTO lines have three versions |
-| State (§4.1) | no `chapter`; `objective`, `unlocked`, `deleted`, `adsIgnored`, `survey`; fields still to be decided | `chapter`, `granted`, `deletedCategories`, `willCarriedOut`; decisions as `{ first, final }`; no `survey` |
-| Saving | full state after each puzzle and decision | only `{ session, profile, chapter }` at chapter start |
+| Resemblance level | on hold (GRILL_ME Q82) | removed with `granted` (nothing left to count); OTTO lines have one version |
+| Saving on finish | finishing the reflection wipes names and progress, keeping the session code and run counter | Shut down wipes the whole save at once, before the closing scene; the run counter is always 1 (step 5) |

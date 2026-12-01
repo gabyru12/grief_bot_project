@@ -1,23 +1,31 @@
-# Decision windows. Every option is a real choice: buttons are never disabled or moved.
+# Decision boxes, shown in the dialogue box.  (DESIGN §3.6)
+# Every option is a real choice: buttons are never disabled or moved.
 # "consequence" is shown after the player chooses (optional).
+# A file's decision uses "if_otto" (OTTO installed) and "if_no_otto" instead of "options".
 # Placeholder story text — the story team will replace it.
 
-- id: WILL
-  title: "Carry out the will?"
-  text: "This permanently deletes everything on this laptop except the photos, as {friend.name} asked."
+# TEMPORARY (step 1): stands in for the OTTO ad. Step 2 replaces it with the four ads (ads.yaml).
+- id: A
+  title: "OTTO: talk to {friend.name} again."
+  text: "(Placeholder for the OTTO ad until step 2.)"
   options:
-    - id: WILL_carry_out
-      label: "Delete everything except the photos"
-      consequence: "The chats, the diary and the other files are gone. The photos remain."
-    - id: WILL_cancel
-      label: "Not now"
-      consequence: "Nothing was deleted."
+    - { id: A_install, label: "Install", consequence: "(Placeholder: the installer comes in step 2.)" }
+    - { id: A_ignore,  label: "Ignore",  consequence: "(Placeholder: the next ads come in step 2.)" }
 
-- id: FINISH
-  title: "Leave the laptop for now?"
-  text: "You can end this chapter here, or keep looking around."
+- id: B
+  title: "OTTO would like access to {friend.name}'s Photos, Notes and Music."
   options:
-    - id: FINISH_end
-      label: "End the chapter"
-    - id: FINISH_stay
-      label: "Keep looking around"
+    - { id: B_allow,  label: "Allow",       consequence: "OTTO reads the three folders." }
+    - { id: B_refuse, label: "Don't allow", consequence: "OTTO starts without them." }
+
+# Step 2 adds one decision per locked file, for example:
+# - id: file_cousin_chat
+#   file: "Documents/Chats/chat_cousin.txt"
+#   title: "What do you do with this chat?"
+#   if_otto:
+#     - { id: F_cousin_share,   label: "Share with OTTO" }
+#     - { id: F_cousin_private, label: "Keep private" }
+#     - { id: F_cousin_delete,  label: "Delete" }
+#   if_no_otto:
+#     - { id: F_cousin_delete,  label: "Delete file" }
+#     - { id: F_cousin_keep,    label: "Don't delete file" }

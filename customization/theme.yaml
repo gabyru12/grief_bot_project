@@ -22,3 +22,12 @@ icons:
   video: icons/video.svg
   unsupported: icons/unsupported.svg
   computer: icons/computer.svg
+  power: icons/power.svg        # the Shut down button in the taskbar
+
+# The friend's portrait in flashbacks, chosen by the friend's pronouns.
+# Add she / he / they when the art team draws them; until then the silhouette is shown.
+portraits:
+  silhouette: portraits/silhouette.svg
+  # she: portraits/friend_she.png
+  # he: portraits/friend_he.png
+  # they: portraits/friend_they.png

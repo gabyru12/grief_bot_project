@@ -13,7 +13,6 @@ export function openFileWindow(game: Game, file: DiskFile): void {
   let content: HTMLElement;
   let width = 560;
   let height = 440;
-  let onClose: (() => void) | undefined;
 
   switch (file.kind) {
     case 'text': {
@@ -30,21 +29,6 @@ export function openFileWindow(game: Game, file: DiskFile): void {
       content.append(scroller);
       width = 640;
       height = 580;
-      if (file.will) {
-        const bar = el('div', 'will-bar');
-        const renderBar = () => {
-          if (game.state.willCarriedOut) {
-            bar.replaceChildren(el('span', 'will-done', game.ui('will_done')));
-          } else {
-            const button = el('button', 'btn btn-strong', game.ui('carry_out_will'));
-            button.addEventListener('click', () => void game.askDecision('WILL'));
-            bar.replaceChildren(button);
-          }
-        };
-        renderBar();
-        onClose = game.onChange(renderBar);
-        content.append(bar);
-      }
       break;
     }
     case 'image': {
@@ -86,6 +70,5 @@ export function openFileWindow(game: Game, file: DiskFile): void {
     height,
     content,
     meta: { app: 'viewer', file: file.path },
-    onClose,
   });
 }

@@ -157,7 +157,7 @@ files:
     memory: true               # opens with the faded "memory" style
 ```
 
-A `locked` file shows a code prompt instead of opening. Once unlocked, it opens and its decision box appears (§3.6). The lockscreen uses the same `code` / `hint` fields, plus its photo, in a `lockscreen:` entry of `story/objectives.yaml`, next to its *Unlock her laptop* objective. The current code also reads `category` (theme B data type) and `evidence` (theme C); both may change once B's single group and theme C are built.
+A `locked` file shows a code prompt instead of opening. Once unlocked, it opens and its decision box appears (§3.6). The lockscreen uses the same `code` / `hint` fields, plus its photo, in a `lockscreen:` entry of `story/objectives.yaml`, next to its *Unlock her laptop* objective. (`story/objectives.yaml` is a list of `{ id, text, idle_hint }`; the game itself needs `shut_down`, set by `end_main_part`.) The current code also reads `category` (theme B data type) and `evidence` (theme C); both may change once B's single group and theme C are built.
 
 ### 3.2 Text tokens (names, pronouns, gender variants)
 
@@ -193,13 +193,15 @@ The last form, `{friend: … | … | …}`, works for any sentence and is the ma
 
 There are no chapters: triggers depend on events, flags and decisions only.
 
-**Events:** `file_opened`, `window_closed`, `idle`, `chat_reply`, `decision_made`, `puzzle_solved`, `otto_installed`, `ads_refused`.
+**Events:** `game_started` (a new run begins), `file_opened`, `window_closed`, `idle` (carries the current `objective`), `decision_made`, `puzzle_solved`, `otto_installed`, `ads_refused`, `chat_finished` (an OTTO conversation ended; `when: { event: chat_finished, chat: … }`).
 
 **Conditions (`if`):** `flag` / `not_flag`, `decision` (e.g. `{ decision: A, is: A_install }`), `otto_installed` (`true` / `false`), `objective`.
 
 **Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app`, `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `end_main_part` (shows the developers' message and the *Shut down* objective).
 
-The checker (`scripts/content-lib.mjs`) only accepts the words listed there (`EVENTS`, `ACTIONS`, `APPS`). Today's code still has the chapter words (`chapter_started`, `start_chapter`, `end_chapter`, the `chapter` condition) and `carry_out_will`; they go when the chapter-free flow is built (see [TODO.md](TODO.md)).
+The checker (`scripts/content-lib.mjs`) only accepts the words listed there (`EVENTS`, `ACTIONS`, `CONDITIONS`, `APPS`).
+
+**Saving and triggers:** the game saves when a run starts and at each decision and puzzle solved. After a refresh it restores that save and plays its event again (`game_started`, `decision_made`, `puzzle_solved`), so the triggers that follow it run again. Actions written *after* an `ask_decision` in the same `do:` list are not replayed; put them in a `decision_made` trigger (the checker warns).
 
 That small vocabulary covers the story. Anything bigger (lockscreen, ads, installer, reflection) is coded, but all its text still comes from the content files.
 
@@ -222,7 +224,7 @@ That small vocabulary covers the story. Anything bigger (lockscreen, ads, instal
   lines: [ "The game is now over. Please shut down the computer." ]
 ```
 
-The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes.
+The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`); a `closing_scene` entry, if present, plays after Shut down at the end (step 2 makes it depend on the route). Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, and the `silhouette` fallback).
 
 ### 3.5 OTTO conversations: `story/otto.yaml`
 
@@ -239,7 +241,7 @@ The same box shows thoughts, flashbacks, developers' messages, closing scenes an
     - { speaker: player, text: "Can you stop talking about her?" }               # the player's texts play as written
 ```
 
-Where a big decision comes up in the chat, the chat line opens a decision box (`ask_decision`), and the chat replies after it depend on the choice. The three resemblance versions per line (`low` / `medium` / `high`) that the current code supports are on hold (GRILL_ME Q82).
+The player's lines are sent with one click (no typing). Where a big decision comes up in the chat, a line `{ ask_decision: C, next: { C_accept: c_accepted, … } }` opens a decision box in the dialogue box; the chat then goes on with the conversation named for the chosen option, or with the next line if `next` doesn't name one. The three resemblance versions per line (`low` / `medium` / `high`) that the current code supports are on hold (GRILL_ME Q82).
 
 ### 3.6 Decisions and ads: `story/decisions.yaml`, `story/ads.yaml`
 
@@ -336,7 +338,7 @@ state = {
 }
 ```
 
-The fields are a sketch: what is kept and sent is still to be decided (GRILL_ME Q92). The code's `GameState` (`src/engine/state.ts`) today has `chapter`, `granted`, `deletedCategories` and `willCarriedOut`, and decisions as `{ first, final }`; it is reshaped when the chapter-free flow is built.
+The fields are a sketch: what is kept and sent is still to be decided (GRILL_ME Q92). The code's `GameState` (`src/engine/state.ts`) has these fields, plus `chat` (which OTTO conversations started, are queued and are playing) and `firedTriggers` (the `once` triggers already used), so a save holds everything needed to resume.
 
 ### 4.2 How things connect
 
@@ -350,7 +352,7 @@ The fields are a sketch: what is kept and sent is still to be decided (GRILL_ME 
 ```
 
 - **Resemblance level:** on hold (GRILL_ME Q82). The current code computes low / medium / high from granted categories; whether the game keeps it, and how the guide's "more data, more resemblance" (§13) is shown, is still open. OTTO never becomes "magically aware" (guide §13).
-- **Resume:** a refresh resumes from the last save (the last puzzle solved or decision taken). (Today only the session, names and chapter id are saved; see the persistence item in [TODO.md](TODO.md).) Shutting down early, or finishing the reflection, wipes names and progress from the browser, and the next visit starts anew. Only the session code and run counter are kept, so a replay counts as `run: 2`. Replays skip consent and the survey; names are asked again.
+- **Resume:** a refresh resumes from the last save (the run's start, or the last puzzle solved or decision taken) and plays that save point's event again (§3.3). Open windows are not restored. Shutting down early, or finishing the reflection, wipes names and progress from the browser, and the next visit starts anew. Only the session code and run counter are kept, so a replay counts as `run: 2`. Replays skip consent and the survey; names are asked again.
 
 ### 4.3 How the reflection is put together (fixed rules, no AI)
 

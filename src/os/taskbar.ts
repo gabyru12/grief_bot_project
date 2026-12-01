@@ -28,5 +28,10 @@ export function renderTaskbar(game: Game, bar: HTMLElement): void {
   const locale = game.content.lang === 'pt' ? 'pt-PT' : 'en-GB';
   tray.append(el('span', 'clock', new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })));
 
-  bar.replaceChildren(start, tasks, tray);
+  // Shut down: always there, never disabled (the guide's right to leave at any time).
+  const shutDown = el('button', 'btn shutdown-btn');
+  shutDown.append(img(game.icon('power'), 'task-icon'), el('span', undefined, game.ui('shut_down')));
+  shutDown.addEventListener('click', () => void game.shutDown());
+
+  bar.replaceChildren(start, tasks, tray, shutDown);
 }

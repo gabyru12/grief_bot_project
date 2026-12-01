@@ -1,0 +1,25 @@
+# The objective note in the top-left corner: neutral tasks only.  (DESIGN §0)
+#   text:       what the note says
+#   idle_hint:  a thought shown when the player has done nothing for a while (settings.yaml → idle_seconds)
+# The game itself needs "shut_down".
+# Placeholder text — the story team will replace it.
+
+- id: unlock_laptop
+  text: "Unlock {friend.their} laptop"
+  idle_hint: "The photo on the lock screen… maybe the answer is in it."
+
+- id: find_will
+  text: "Find {friend.their} digital will"
+  idle_hint: "A will would be with {friend.their} important documents, I guess."
+
+- id: read_will
+  text: "Read and close it"
+  idle_hint: "I should read it to the end."
+
+- id: go_through_files
+  text: "Go through {friend.their} files"
+  idle_hint: "There must be more on this laptop I haven't seen yet."
+
+- id: shut_down
+  text: "Shut down the computer"
+  idle_hint: "I can shut the laptop down whenever I'm ready."

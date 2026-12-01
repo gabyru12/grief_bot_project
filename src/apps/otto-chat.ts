@@ -1,105 +1,155 @@
 import { el, img, sleep } from '../dom';
-import type { ChatNode, ChatReply } from '../content/types';
-import { pickVariant } from '../engine/text';
+import type { ChatSpeaker } from '../content/types';
 import { STAGE_W } from '../os/stage';
 import type { Game } from '../game';
 
 const WINDOW_ID = 'otto';
 
 /**
- * OTTO's chat window. Messages come from chat.yaml; the player answers by picking
- * one of the written replies (nothing is typed, so nothing personal is collected).
+ * OTTO's chat window. Conversations come from otto.yaml and play line by line. The player's
+ * own texts are written by the story team: the player sends each one with a click (nothing
+ * is typed, so nothing personal is collected). A big decision opens a decision box in the
+ * dialogue box, and the chat goes on according to the choice.
+ *
+ * Where the chat is (which conversation, which line) is part of the saved state, so a
+ * refresh picks the conversation up again.
  */
 export class OttoChat {
-  /** Messages already started (so a notification doesn't replay them). */
-  readonly started = new Set<string>();
-  private queue: Promise<void> = Promise.resolve();
-  private current: ChatNode | null = null;
-  private typing = false;
-  private typingName = '';
+  private playing = false;
+  private typingName: string | null = null;
+  private pendingSend: { text: string; send: () => void } | null = null;
   private log: HTMLElement | null = null;
   private replies: HTMLElement | null = null;
 
   constructor(private game: Game) {}
 
-  /** Opens the window. When opened by the player with an empty conversation, OTTO greets. */
-  open(greetIfEmpty = true): void {
+  open(): void {
     const g = this.game;
     if (g.wm.has(WINDOW_ID)) {
       g.wm.restore(WINDOW_ID);
-    } else {
-      const root = el('div', 'otto-chat');
-      const header = el('div', 'otto-header');
-      const names = el('div');
-      names.append(el('div', 'otto-name', g.state.profile.friend.name), el('div', 'otto-sub', g.ui('otto_subtitle')));
-      header.append(img(g.ottoLogo(), 'otto-avatar'), names);
-      this.log = el('div', 'otto-log');
-      this.replies = el('div', 'otto-replies');
-      root.append(header, this.log, this.replies);
-      g.wm.open({
-        id: WINDOW_ID,
-        title: g.content.theme.otto_name,
-        icon: g.ottoLogo(),
-        width: 380,
-        height: 540,
-        x: STAGE_W - 380 - 70,
-        y: 50,
-        content: root,
-        className: 'win-otto',
-        meta: { app: 'otto' },
-        onClose: () => {
-          this.log = null;
-          this.replies = null;
-        },
-      });
-      this.render();
+      return;
     }
-    if (greetIfEmpty && g.state.chatLog.length === 0 && !this.typing && g.content.chat['greeting'] && !this.started.has('greeting')) {
-      this.start('greeting');
-    }
+    const root = el('div', 'otto-chat');
+    const header = el('div', 'otto-header');
+    const names = el('div');
+    names.append(el('div', 'otto-name', g.state.profile.friend.name), el('div', 'otto-sub', g.ui('otto_subtitle')));
+    header.append(img(g.ottoLogo(), 'otto-avatar'), names);
+    this.log = el('div', 'otto-log');
+    this.replies = el('div', 'otto-replies');
+    root.append(header, this.log, this.replies);
+    g.wm.open({
+      id: WINDOW_ID,
+      title: g.content.theme.otto_name,
+      icon: g.ottoLogo(),
+      width: 380,
+      height: 540,
+      x: STAGE_W - 380 - 70,
+      y: 50,
+      content: root,
+      className: 'win-otto',
+      meta: { app: 'otto' },
+      onClose: () => {
+        this.log = null;
+        this.replies = null;
+      },
+    });
+    this.render();
   }
 
-  /** Opens the window at a given message (used by notifications and the start_chat action). */
+  /** Opens the window and starts a conversation (if it hasn't played yet). */
   openAt(id: string): void {
-    this.open(false);
-    if (!this.started.has(id)) this.start(id);
+    this.open();
+    this.start(id);
   }
 
+  /** Queues a conversation; each one plays once. */
   start(id: string): void {
-    this.started.add(id);
-    this.queue = this.queue.then(() => this.show(id));
+    const chat = this.game.state.chat;
+    if (!this.game.content.otto[id]) {
+      console.warn(`OTTO conversation "${id}" does not exist`);
+      return;
+    }
+    if (chat.started.includes(id)) return;
+    chat.started.push(id);
+    chat.queue.push(id);
+    void this.pump();
   }
 
-  private async show(id: string): Promise<void> {
+  /** After a refresh: carries on with the conversation that was playing. */
+  resume(): void {
+    const chat = this.game.state.chat;
+    if (chat.active || chat.queue.length) void this.pump();
+  }
+
+  private async pump(): Promise<void> {
+    if (this.playing) return;
+    this.playing = true;
     const g = this.game;
-    const node = g.content.chat[id];
-    if (!node) return;
     const generation = g.generation;
-    this.current = null;
-    this.typing = true;
-    this.typingName = node.speaker === 'otto' ? g.content.theme.otto_name : g.state.profile.friend.name;
-    this.render();
+    const chat = g.state.chat;
+    try {
+      while (generation === g.generation) {
+        if (!chat.active) {
+          const next = chat.queue.shift();
+          if (!next) break;
+          chat.active = { id: next, line: 0 };
+        }
+        const active = chat.active;
+        const line = g.content.otto[active.id]?.lines[active.line];
+        if (!line) {
+          chat.active = null;
+          g.emit({ event: 'chat_finished', chat: active.id });
+          continue;
+        }
 
-    const text = g.fill(pickVariant(node.text, g.resemblance()));
-    await sleep(700 + Math.min(text.length * 15, 1500));
-    if (generation !== g.generation) return;
+        if ('ask_decision' in line) {
+          await g.askDecision(line.ask_decision, (option) => {
+            const next = line.next?.[option];
+            if (next && g.content.otto[next]) {
+              chat.active = { id: next, line: 0 };
+              if (!chat.started.includes(next)) chat.started.push(next);
+            } else {
+              chat.active = { id: active.id, line: active.line + 1 };
+            }
+          });
+          continue;
+        }
 
-    this.typing = false;
-    g.state.chatLog.push({ speaker: node.speaker, text });
-    this.current = node.replies?.length ? node : null;
-    this.render();
-    if (node.do?.length) await g.runActions(node.do, `chat message "${id}"`);
+        const text = g.fill(line.text);
+        if (line.speaker === 'player') await this.waitForSend(text);
+        else await this.type(line.speaker, text);
+        if (generation !== g.generation) return;
+        g.state.chatLog.push({ speaker: line.speaker, text });
+        active.line += 1;
+        this.render();
+        if (line.speaker !== 'player' && !g.wm.has(WINDOW_ID)) {
+          g.toast(line.speaker, undefined, text, () => this.open());
+        }
+      }
+    } finally {
+      this.playing = false;
+    }
   }
 
-  private choose(reply: ChatReply): void {
+  private async type(speaker: Exclude<ChatSpeaker, 'player'>, text: string): Promise<void> {
     const g = this.game;
-    const node = this.current;
-    if (!node) return;
-    this.current = null;
-    g.state.chatLog.push({ speaker: 'player', text: g.fill(reply.text) });
+    this.typingName = speaker === 'otto' ? g.content.theme.otto_name : g.state.profile.friend.name;
     this.render();
-    g.emit({ event: 'chat_reply', node: node.id, option: reply.id });
-    if (reply.next) this.start(reply.next);
+    await sleep(700 + Math.min(text.length * 15, 1500));
+    this.typingName = null;
+  }
+
+  private waitForSend(text: string): Promise<void> {
+    return new Promise((resolve) => {
+      this.pendingSend = {
+        text,
+        send: () => {
+          this.pendingSend = null;
+          resolve();
+        },
+      };
+      this.render();
+    });
   }
 
   private render(): void {
@@ -112,18 +162,17 @@ export class OttoChat {
       bubble.append(document.createTextNode(line.text));
       return bubble;
     });
-    if (this.typing) lines.push(el('div', 'typing', `${this.typingName} · ${g.ui('otto_typing')}`));
+    if (this.typingName) lines.push(el('div', 'typing', `${this.typingName} · ${g.ui('otto_typing')}`));
     this.log.replaceChildren(...lines);
     this.log.scrollTop = this.log.scrollHeight;
 
-    if (this.current?.replies?.length) {
-      this.replies.replaceChildren(
-        ...this.current.replies.map((reply) => {
-          const button = el('button', 'otto-reply', g.fill(reply.text));
-          button.addEventListener('click', () => this.choose(reply));
-          return button;
-        }),
-      );
+    const pending = this.pendingSend;
+    if (pending) {
+      const compose = el('div', 'otto-compose');
+      const send = el('button', 'otto-send', g.ui('otto_send'));
+      send.addEventListener('click', () => pending.send());
+      compose.append(el('div', 'otto-draft', pending.text), send);
+      this.replies.replaceChildren(compose);
     } else {
       this.replies.replaceChildren(el('div', 'otto-waiting', g.ui('otto_waiting')));
     }

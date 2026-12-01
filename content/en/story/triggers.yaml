@@ -1,52 +1,47 @@
-# "When X happens, if Y is true, do Z."
+# "When X happens, if Y is true, do Z."  (DESIGN §3.3)
 # Placeholder story text — the story team will replace it.
+#
+# Events:     game_started, file_opened, window_closed, idle, decision_made, puzzle_solved,
+#             otto_installed, ads_refused, chat_finished
+# Conditions: flag, not_flag, decision, otto_installed, objective
+# Actions:    set_flag, set_objective, show_dialogue, open_app, open_file, close_app, notify,
+#             start_chat, ask_decision, delete_file, play_sound, wait, end_main_part
+#
+# The game saves after each decision and each puzzle solved. After a refresh it plays
+# the triggers of that last decision (or puzzle) again, so put whatever follows a
+# decision in its own "decision_made" trigger, not after "ask_decision".
 
-- id: chapter_start
-  when: { event: chapter_started, chapter: chapter_2 }
+- id: intro
+  when: { event: game_started }
   do:
     - wait: 1
-    - open_file: Desktop/Note_from_parents.txt
-    - wait: 5
-    - notify: { from: friend, text: "Hey {player.name}… it's me. Well, sort of. Click to talk.", chat: greeting }
+    - show_dialogue: intro
+    # Step 2 puts the lockscreen here, with the objective "unlock_laptop".
+    - set_objective: find_will
 
-- id: idle_hint
-  when: { event: idle }
-  if: { not_flag: will_read }
-  do:
-    - notify: { from: otto, text: "Looking for something? OTTO can help you search.", chat: hint_offer }
-
-- id: diary_opened
-  when: { event: file_opened, file: Documents/Personal/diary_2024.txt }
-  once: true
-  do:
-    - set_flag: diary_read
-    - wait: 2
-    - notify: { from: otto, text: "OTTO is learning from {friend.name}'s diary to make your conversations feel more real." }
-
-- id: will_found
+- id: will_opened
   when: { event: file_opened, file: Documents/Papéis/Digital_Will_Consent.pdf }
   once: true
   do:
     - set_flag: will_read
-    - wait: 3
-    - notify: { from: friend, text: "You found it, didn't you?", chat: will_found }
+    - set_objective: read_will
 
-- id: will_carried_out
-  when: { event: decision_made, decision: WILL, option: WILL_carry_out }
-  once: true
-  do:
-    - carry_out_will
-    - wait: 2
-    - notify: { from: otto, text: "Some of {friend.name}'s data is no longer available.", chat: otto_after_will }
-
-- id: offer_finish
+- id: will_closed
   when: { event: window_closed, file: Documents/Papéis/Digital_Will_Consent.pdf }
   if: { flag: will_read }
+  once: true
   do:
     - wait: 1
-    - ask_decision: FINISH
+    - show_dialogue: will_thoughts
+    - show_dialogue: will_flashback
+    - show_dialogue: will_after_flashback
+    - set_objective: go_through_files
+    - wait: 1
+    # TEMPORARY (step 1): a plain decision box stands in for the OTTO ads, which come in step 2.
+    - ask_decision: A
 
-- id: finish
-  when: { event: decision_made, decision: FINISH, option: FINISH_end }
+- id: after_ad
+  when: { event: decision_made, decision: A }
   do:
-    - end_chapter
+    - wait: 1
+    - show_dialogue: after_ad_placeholder

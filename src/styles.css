@@ -44,16 +44,6 @@ button { font: inherit; color: inherit; }
   background: rgba(0, 0, 0, 0.9); color: #fff;
   font: 16px/1.5 var(--plain-font);
 }
-.exit-btn {
-  position: fixed; top: 8px; right: 8px; z-index: 950;
-  padding: 4px 12px;
-  font: 13px var(--plain-font);
-  color: #fff; background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 4px;
-  cursor: pointer;
-}
-.exit-btn:hover { background: rgba(0, 0, 0, 0.75); }
-
 /* ── bevelled buttons (the laptop's own style) ─────────────────────────────── */
 .btn {
   min-height: 26px;
@@ -71,7 +61,7 @@ button { font: inherit; color: inherit; }
 /* ── desktop ───────────────────────────────────────────────────────────────── */
 .desktop {
   position: absolute; left: 0; top: 0; right: 0; bottom: 36px;
-  padding: 14px 10px;
+  padding: 84px 10px 14px; /* room for the objective note */
   display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 8px;
 }
 .desk-icon {
@@ -117,7 +107,8 @@ button { font: inherit; color: inherit; }
 .win-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .win-body > * { flex: 1; min-height: 0; }
 
-.modal-layer { position: absolute; inset: 0; z-index: 500; pointer-events: none; }
+/* Message boxes leave the taskbar free, so Shut down can always be reached. */
+.modal-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 36px; z-index: 500; pointer-events: none; }
 .modal-overlay {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
@@ -224,13 +215,6 @@ button { font: inherit; color: inherit; }
 .doc-page ul, .doc-page ol { margin: 0 0 12px; padding-left: 22px; }
 .doc-page hr { margin: 18px 0; border: 0; border-top: 1px solid #ccc; }
 .doc-page blockquote { margin: 16px 0; padding: 4px 14px; border-left: 3px solid #999; color: #444; font-style: italic; }
-.will-bar {
-  flex: 0 0 auto; min-height: 46px; padding: 8px;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--window-face); border-top: 1px solid #9a968a;
-}
-.will-done { font-style: italic; }
-
 .viewer-image { display: flex; align-items: center; justify-content: center; overflow: hidden; background: #1d1d1d; }
 .viewer-image img { max-width: 100%; max-height: 100%; }
 .viewer-media { display: flex; align-items: center; justify-content: center; padding: 12px; background: #151515; }
@@ -275,13 +259,6 @@ button { font: inherit; color: inherit; }
   display: flex; flex-direction: column; gap: 6px;
   background: #fff; border-top: 1px solid #e6e6ef;
 }
-.otto-reply {
-  padding: 8px 14px; text-align: left;
-  background: #fff; color: var(--otto-accent);
-  border: 1px solid var(--otto-accent); border-radius: 18px;
-  cursor: pointer;
-}
-.otto-reply:hover { background: #f1efff; }
 .otto-waiting { padding: 6px; text-align: center; font-size: 12px; color: #9a9aa8; }
 
 /* ── boot ──────────────────────────────────────────────────────────────────── */
@@ -294,7 +271,7 @@ button { font: inherit; color: inherit; }
 .boot.out { opacity: 0; }
 .boot-name { font-size: 30px; letter-spacing: 3px; color: #fff; }
 
-/* ── plain screens outside the story (setup, exit, end of chapter) ─────────── */
+/* ── plain screens outside the story (setup, end placeholder) ─────────────── */
 .plain-screen {
   position: absolute; inset: 0; z-index: 800;
   display: flex; align-items: center; justify-content: center;
@@ -302,7 +279,6 @@ button { font: inherit; color: inherit; }
   font: 15px/1.5 var(--plain-font);
   user-select: text;
 }
-.plain-screen.exit-confirm { background: rgba(244, 244, 241, 0.96); }
 .plain-card {
   width: 580px; padding: 30px 34px;
   background: #fff; border: 1px solid #ddd; border-radius: 10px;
@@ -325,3 +301,114 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .plain-btn.primary { background: #222; border-color: #222; color: #fff; }
+
+/* ── Shut down (taskbar) ───────────────────────────────────────────────────── */
+.shutdown-btn { display: flex; align-items: center; gap: 6px; height: 28px; font-weight: bold; }
+
+/* ── objective note (top-left corner) ──────────────────────────────────────── */
+.objective {
+  position: absolute; left: 14px; top: 12px; z-index: 5;
+  width: 250px; padding: 8px 12px 9px;
+  background: #fbf3c4; color: #3b3317;
+  border: 1px solid #c9b96a; border-radius: 2px;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.28);
+  font: 13px/1.35 var(--plain-font);
+  pointer-events: none;
+}
+.objective-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #8a7a35; }
+.objective-text { margin-top: 2px; font-size: 14px; font-weight: 600; }
+.objective.pulse { animation: objective-pulse 1.6s ease-out; }
+@keyframes objective-pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 225, 90, 0.9), 2px 3px 8px rgba(0, 0, 0, 0.28); }
+  20% { transform: scale(1.05); }
+  100% { transform: scale(1); box-shadow: 0 0 0 16px rgba(251, 225, 90, 0), 2px 3px 8px rgba(0, 0, 0, 0.28); }
+}
+
+/* ── dialogue box: thoughts, flashbacks, developers' messages, decisions ───── */
+/* Covers the screen above the taskbar while active, so the story waits for the player
+   but Shut down stays reachable. Message boxes (z 500) sit above it. */
+.dlg-layer {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 36px; z-index: 480;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 18px;
+  pointer-events: none;
+}
+.dlg-layer.active { pointer-events: auto; cursor: pointer; background: linear-gradient(transparent 55%, rgba(0, 0, 0, 0.28)); }
+.dlg-box {
+  position: relative;
+  width: 860px; min-height: 120px;
+  display: flex; gap: 16px; align-items: stretch;
+  padding: 16px 22px 14px;
+  background: rgba(22, 24, 30, 0.93); color: #f2f2f2;
+  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  font: 17px/1.5 var(--plain-font);
+  cursor: pointer;
+  animation: dlg-in 0.18s ease-out;
+}
+@keyframes dlg-in { from { opacity: 0; transform: translateY(8px); } }
+.dlg-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.dlg-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.03em; color: #9fc3e6; }
+.dlg-tag { padding: 1px 7px; font-size: 11px; font-weight: 600; border-radius: 9px; background: rgba(255, 255, 255, 0.15); color: #f1dfbd; }
+.dlg-text { flex: 1; margin: 6px 0 0; white-space: pre-wrap; }
+.dlg-continue { align-self: flex-end; margin-top: 6px; font-size: 12px; color: rgba(255, 255, 255, 0.55); animation: dlg-blink 1.4s ease-in-out infinite; }
+@keyframes dlg-blink { 50% { opacity: 0.35; } }
+
+/* the protagonist's thoughts */
+.dlg-player .dlg-text { font-style: italic; }
+.dlg-flashback.dlg-player .dlg-text { font-style: normal; }
+/* the friend (flashbacks only), with a portrait chosen by pronoun */
+.dlg-friend .dlg-label { color: #f1c27d; }
+.dlg-portrait {
+  width: 104px; height: 130px; flex-shrink: 0; margin-top: -48px;
+  object-fit: cover; border-radius: 6px;
+  border: 3px solid #e9dcc0; background: #cdbb9c;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+/* flashbacks: a sepia box and a sepia tint over the laptop */
+.dlg-flashback { background: rgba(78, 58, 34, 0.94); border-color: rgba(241, 223, 189, 0.45); color: #f6ead2; }
+.dlg-flashback .dlg-portrait { filter: sepia(0.6); }
+.stage::before {
+  content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 36px; z-index: 470;
+  pointer-events: none; opacity: 0; transition: opacity 0.6s;
+  background: rgba(120, 84, 40, 0.18);
+  backdrop-filter: sepia(0.8) brightness(0.85);
+}
+.stage.in-flashback::before { opacity: 1; }
+/* OTTO's last lines in a closing scene */
+.dlg-otto .dlg-label { color: #b9b1ff; }
+/* the developers: outside the story, in their own colour */
+.dlg-developers { background: rgba(12, 52, 44, 0.95); border-color: #5fd3b4; }
+.dlg-developers .dlg-label { color: #7de8cb; text-transform: uppercase; font-size: 12px; letter-spacing: 0.08em; }
+/* decision boxes */
+.dlg-decision { cursor: default; border-color: rgba(159, 195, 230, 0.6); }
+.dlg-title { font-size: 18px; font-weight: 700; }
+.dlg-options { display: flex; gap: 12px; margin-top: 14px; }
+.dlg-option { flex: 1 1 0; min-height: 38px; font-size: 14px; color: #111; }
+.dlg-consequence { margin-top: 0; }
+
+/* ── black screen after Shut down ──────────────────────────────────────────── */
+.black-screen {
+  position: absolute; inset: 0; z-index: 900;
+  display: flex; align-items: center; justify-content: center;
+  background: #000;
+  animation: black-in 0.8s ease-out;
+}
+@keyframes black-in { from { opacity: 0; } }
+.black-screen .dlg-layer { bottom: 0; padding-bottom: 60px; }
+.black-btn { background: transparent; color: #ddd; border-color: #666; }
+.black-btn:hover { background: #222; }
+
+/* ── OTTO: the player's pre-written text, sent with one click ──────────────── */
+.otto-compose { display: flex; align-items: center; gap: 8px; }
+.otto-draft {
+  flex: 1; padding: 8px 12px;
+  background: #f4f4fa; color: #333;
+  border: 1px solid #dcdcea; border-radius: 18px;
+}
+.otto-send {
+  padding: 8px 14px;
+  background: var(--otto-accent); color: #fff;
+  border: 0; border-radius: 18px;
+  font-weight: 600; cursor: pointer;
+}

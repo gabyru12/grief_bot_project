@@ -1,4 +1,4 @@
 files:
   Digital_Will_Consent.pdf:
-    will: true            # shows the "Carry out the will" button
-    category: none        # the will itself is never deleted
+    will: true            # the digital will (a plain document)
+    category: none        # not the friend's personal data

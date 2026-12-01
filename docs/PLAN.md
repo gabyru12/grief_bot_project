@@ -78,7 +78,7 @@ Story text and the STORY_CONFLICTS rewrites (Inês, Rui); the diary code; `refle
 
 | Step | Status | Notes |
 |---|---|---|
-| 1. Foundation | not started | |
+| 1. Foundation | done, waiting for the user's check (branch `step-1-foundation`, not committed) | **Built:** chapters, the parents' note, "Carry out the will", Exit and the chapter summary removed; the new story files (`dialogue.yaml`, `decisions.yaml`, `ads.yaml`, `otto.yaml`, `objectives.yaml`, `triggers.yaml`) loaded and checked, with the new trigger words; dialogue box (thoughts, flashbacks with sepia tint and portrait/silhouette, developers' messages, decision boxes); objective note with idle hints as thoughts; Shut down in the taskbar; full state saved at the run's start and at each decision, restored on refresh; `delete_file` and `end_main_part`; OTTO chat rebuilt on `otto.yaml`. **Differs from the plan:** a refresh replays the save point's event (`game_started` / `decision_made`) so the follow-up comes back; Shut down asks "Shut down the computer?" first; new events `game_started` and `chat_finished`; resemblance level removed with `granted`; a placeholder decision `A` stands in for the ads so a decision can be tested. **Left for step 2:** lockscreen (*Unlock her laptop*), puzzles and `puzzle_solved` saves, moving the will, ads, installer, file decisions, `closing_scene` per route. |
 | 2. Main story | not started | |
 | 3. Themes C, D, E | not started | |
 | 4. Screens and reflection | not started | |

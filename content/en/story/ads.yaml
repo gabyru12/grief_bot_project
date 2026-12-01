@@ -1,0 +1,28 @@
+# The OTTO ads (theme A), shown one at a time: each "Ignore" brings the next one
+# 1 second later, up to four. Refusing all four is final.  (DESIGN §3.6)
+# They may grow pushier and play on grief, as real marketing does, but never accuse the player.
+# Placeholder text — the story team writes the real copy. Used from step 2.
+
+- id: A1
+  title: "Miss them?"
+  text: "OTTO keeps the conversation going. Talk to {friend.name} again, in {friend.their} own words."
+  install: "Install"
+  ignore: "Ignore"
+
+- id: A2
+  title: "Grief doesn't have to mean goodbye."
+  text: "Thousands of families use OTTO to stay close to the people they've lost."
+  install: "Install"
+  ignore: "Ignore"
+
+- id: A3
+  title: "Still thinking about it?"
+  text: "Setting up OTTO takes two minutes. {Friend.their} files are already here."
+  install: "Install"
+  ignore: "Ignore"
+
+- id: A4
+  title: "One last thing."
+  text: "We won't ask again. If you ever change your mind, we'd have been here."
+  install: "Install"
+  ignore: "Ignore"

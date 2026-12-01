@@ -1,17 +1,19 @@
 import './styles.css';
 import { loadContent } from './content/load';
-import type { Content, Profile } from './content/types';
-import { fill, uiText } from './engine/text';
-import { freshState, loadProgress, newSessionCode, wipeProgress, type GameState, type Session } from './engine/state';
+import type { Content } from './content/types';
+import { el, sleep } from './dom';
+import type { GameEvent } from './engine/bus';
+import { uiText } from './engine/text';
+import { freshState, loadGame, newSessionCode, wipeProgress, type GameState } from './engine/state';
 import { createStage } from './os/stage';
 import { unlockAudio } from './os/sound';
-import { Game, type ChapterSummary } from './game';
+import { DialogueBox, dialogueHost } from './os/dialogue';
+import { Game } from './game';
 import { showSetup } from './screens/setup';
 import { showPlain } from './screens/plain';
 
 let content: Content;
 let stage: HTMLElement;
-let exitButton: HTMLButtonElement;
 let game: Game | null = null;
 
 const ui = (key: string, vars?: Record<string, string | number>) => uiText(content.ui, key, vars);
@@ -33,16 +35,11 @@ async function main(): Promise<void> {
   stage = refs.stage;
   refs.tooSmall.textContent = ui('too_small');
 
-  exitButton = document.createElement('button');
-  exitButton.className = 'exit-btn';
-  exitButton.textContent = ui('exit');
-  exitButton.addEventListener('click', confirmExit);
-  app.append(exitButton);
-
   window.addEventListener('pointerdown', unlockAudio);
 
-  const saved = loadProgress();
-  if (saved && content.chapters.some((c) => c.id === saved.chapter)) startGame(saved.profile, saved.session, saved.chapter);
+  // A refresh brings the run back from its last save point.
+  const saved = loadGame();
+  if (saved) startGame(saved.state, saved.resume);
   else showSetupScreen();
 }
 
@@ -56,67 +53,55 @@ function showSetupScreen(): void {
   game?.destroy();
   game = null;
   stage.replaceChildren();
-  exitButton.hidden = false;
-  showSetup(stage, ui, (profile) => startGame(profile));
+  showSetup(stage, ui, (profile) => {
+    const state = freshState(profile, { code: newSessionCode(), run: 1, lang: content.lang });
+    startGame(state, { event: 'game_started' });
+  });
 }
 
-function startGame(profile: Profile, session?: Session, chapter?: string): void {
+function startGame(state: GameState, resume: GameEvent | null): void {
   game?.destroy();
   stage.replaceChildren();
-  exitButton.hidden = false;
-  const state = freshState(
-    profile,
-    session ?? { code: newSessionCode(), run: 1, lang: content.lang },
-    chapter ?? content.chapters[0].id,
-  );
-  game = new Game(content, stage, state, { onChapterEnd: (summary) => showChapterEnd(summary, state) });
-  game.startChapter(state.chapter, true);
+  game = new Game(content, stage, state, { onShutDown: () => void shutDown(state) });
+  game.start(resume);
+  if (import.meta.env.DEV) (window as unknown as { __game?: Game }).__game = game; // for debugging only
 }
 
-function showChapterEnd(s: ChapterSummary, state: GameState): void {
-  const t = (key: string, vars?: Record<string, string | number>) => fill(ui(key, vars), state.profile);
-  showPlain(stage, {
-    title: t('end_title', { chapter: s.chapterTitle }),
-    lines: [
-      t(s.foundWill ? 'end_found_will' : 'end_no_will'),
-      t(s.willCarriedOut ? 'end_will_done' : 'end_will_not_done'),
-      t('end_files', { n: s.filesOpened }),
-      t('end_messages', { n: s.ottoMessages }),
-      t('end_resemblance', { level: t(`level_${s.resemblance}`) }),
-    ],
-    note: t('end_note'),
-    buttons: [
-      { label: t('replay'), primary: true, onClick: () => startGame(state.profile, state.session, state.chapter) },
-      { label: t('exit'), onClick: leave },
-    ],
-  });
-}
-
-function confirmExit(): void {
-  if (stage.querySelector('.exit-confirm')) return;
-  showPlain(stage, {
-    className: 'exit-confirm',
-    title: ui('exit_confirm_title'),
-    lines: [ui('exit_confirm_text')],
-    buttons: [
-      { label: ui('exit_leave'), primary: true, onClick: leave },
-      { label: ui('exit_stay'), onClick: (close) => close() },
-    ],
-  });
-}
-
-/** Leaving sends nothing and deletes names and progress from this browser. */
-function leave(): void {
+/**
+ * Shut down: the screen goes black. Before the end of the main part this means "leave now":
+ * the developers say nothing was saved, the local save is wiped, nothing is sent, and the
+ * next visit starts anew. After it, the closing scene plays (written in step 2), then the
+ * reflection (step 4; a placeholder screen for now).
+ */
+async function shutDown(state: GameState): Promise<void> {
+  const finished = state.mainPartOver;
   game?.destroy();
   game = null;
   wipeProgress();
   stage.replaceChildren();
-  exitButton.hidden = true;
-  showPlain(stage, {
-    title: ui('exit_done_title'),
-    lines: [ui('exit_done_text')],
-    buttons: [{ label: ui('start_again'), primary: true, onClick: showSetupScreen }],
-  });
+  const black = el('div', 'black-screen');
+  stage.append(black);
+
+  await sleep(1200);
+  const scene = content.dialogue[finished ? 'closing_scene' : 'ended_early'];
+  if (scene) {
+    const box = new DialogueBox(black, dialogueHost(content, state.profile));
+    await box.play(scene.lines, { flashback: scene.flashback });
+    box.close();
+  }
+  if (!black.isConnected) return;
+
+  if (finished) {
+    showPlain(stage, {
+      title: ui('end_title'),
+      lines: [ui('end_text')],
+      buttons: [{ label: ui('start_again'), primary: true, onClick: showSetupScreen }],
+    });
+    return;
+  }
+  const again = el('button', 'plain-btn black-btn', ui('start_again'));
+  again.addEventListener('click', showSetupScreen);
+  black.append(again);
 }
 
 void main();

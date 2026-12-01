@@ -1,0 +1,212 @@
+import { el, img } from '../dom';
+import { customAsset } from '../content/load';
+import type { Content, DecisionOption, DialogueLine, DialogueSpeaker, Profile } from '../content/types';
+import { fill, uiText } from '../engine/text';
+
+export interface DialogueHost {
+  fill(text: string): string;
+  ui(key: string): string;
+  /** The label above a line. */
+  speakerName(speaker: DialogueSpeaker): string;
+  /** The friend's portrait for flashbacks, and the silhouette shown if it can't load. */
+  portrait(): { src: string; fallback: string };
+}
+
+export interface DecisionRequest {
+  title: string;
+  text?: string;
+  options: DecisionOption[];
+}
+
+const TYPE_MS = 22;
+
+/** Everything the dialogue box needs, from the content and the player's names. */
+export function dialogueHost(content: Content, profile: Profile): DialogueHost {
+  const f = (text: string) => fill(text, profile);
+  const ui = (key: string) => f(uiText(content.ui, key));
+  return {
+    fill: f,
+    ui,
+    speakerName: (speaker) =>
+      speaker === 'player' ? profile.player.name
+      : speaker === 'friend' ? profile.friend.name
+      : speaker === 'otto' ? content.theme.otto_name
+      : ui('from_developers'),
+    portrait: () => {
+      const fallback = customAsset(content.theme.portraits.silhouette);
+      const own = content.theme.portraits[profile.friend.pronouns];
+      return { src: own ? customAsset(own) : fallback, fallback };
+    },
+  };
+}
+
+/**
+ * The dialogue box at the bottom of the screen: the protagonist's thoughts, flashbacks,
+ * developers' messages and decision boxes. One thing at a time: requests wait in a queue.
+ * While it is showing, the rest of the screen (except the taskbar) can't be clicked.
+ */
+export class DialogueBox {
+  readonly layer = el('div', 'dlg-layer');
+  private queue: Promise<unknown> = Promise.resolve();
+  private pending = 0;
+  private closed = false;
+  /** What a click or Enter / Space does right now (finish typing, or go on). */
+  private advance: (() => void) | null = null;
+  private stopTyping: (() => void) | null = null;
+
+  constructor(
+    parent: HTMLElement,
+    private host: DialogueHost,
+    /** Gets the "in-flashback" class during flashbacks (the sepia tint). */
+    private tintTarget?: HTMLElement,
+  ) {
+    parent.append(this.layer);
+    this.layer.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('button')) this.advance?.();
+    });
+    window.addEventListener('keydown', this.onKey, true);
+  }
+
+  /** True while something is shown or waiting to be shown. */
+  get busy(): boolean {
+    return this.pending > 0;
+  }
+
+  /** Shows lines one by one; resolves when the player has clicked through the last one. */
+  play(lines: DialogueLine[], options: { flashback?: boolean } = {}): Promise<void> {
+    return this.enqueue(async () => {
+      this.tintTarget?.classList.toggle('in-flashback', Boolean(options.flashback));
+      try {
+        for (const line of lines) {
+          if (this.closed) return;
+          await this.showLine(line, Boolean(options.flashback));
+        }
+      } finally {
+        this.tintTarget?.classList.remove('in-flashback');
+      }
+    });
+  }
+
+  /**
+   * A decision box. `onChoose` runs as soon as an option is clicked; the promise resolves
+   * with the option id once the player has read its consequence (if it has one).
+   */
+  ask(request: DecisionRequest, onChoose?: (optionId: string) => void): Promise<string> {
+    return this.enqueue(
+      () =>
+        new Promise<string>((resolve) => {
+          const box = el('div', 'dlg-box dlg-decision');
+          const main = el('div', 'dlg-main');
+          main.append(el('div', 'dlg-title', request.title));
+          if (request.text) main.append(el('p', 'dlg-text', request.text));
+          const row = el('div', 'dlg-options');
+          for (const option of request.options) {
+            const button = el('button', 'btn dlg-option', option.label);
+            button.addEventListener('click', () => {
+              onChoose?.(option.id);
+              if (!option.consequence) {
+                resolve(option.id);
+                return;
+              }
+              main.replaceChildren(el('p', 'dlg-text dlg-consequence', option.consequence), this.continueHint());
+              this.advance = () => {
+                this.advance = null;
+                resolve(option.id);
+              };
+            });
+            row.append(button);
+          }
+          main.append(row);
+          box.append(main);
+          this.layer.replaceChildren(box);
+        }),
+    );
+  }
+
+  /** Removes the box for good (the game ended); queued requests never finish. */
+  close(): void {
+    this.closed = true;
+    this.stopTyping?.();
+    this.advance = null;
+    window.removeEventListener('keydown', this.onKey, true);
+    this.tintTarget?.classList.remove('in-flashback');
+    this.layer.remove();
+  }
+
+  private enqueue<T>(job: () => Promise<T>): Promise<T> {
+    this.pending++;
+    const result = this.queue.then(async () => {
+      if (this.closed) return new Promise<T>(() => {});
+      this.layer.classList.add('active');
+      try {
+        return await job();
+      } finally {
+        this.pending--;
+        if (this.pending === 0) {
+          this.layer.classList.remove('active');
+          this.layer.replaceChildren();
+        }
+      }
+    });
+    this.queue = result.catch(() => undefined);
+    return result;
+  }
+
+  private showLine(line: DialogueLine, flashback: boolean): Promise<void> {
+    return new Promise((resolve) => {
+      const h = this.host;
+      const box = el('div', `dlg-box dlg-${line.speaker}${flashback ? ' dlg-flashback' : ''}`);
+      if (line.speaker === 'friend') {
+        const { src, fallback } = h.portrait();
+        const portrait = img(src, 'dlg-portrait', h.speakerName('friend'));
+        portrait.addEventListener('error', () => {
+          if (portrait.src !== new URL(fallback, document.baseURI).href) portrait.src = fallback;
+        });
+        box.append(portrait);
+      }
+      const main = el('div', 'dlg-main');
+      const label = el('div', 'dlg-label', h.speakerName(line.speaker));
+      if (flashback) label.append(el('span', 'dlg-tag', h.ui('flashback')));
+      const text = el('p', 'dlg-text');
+      const hint = this.continueHint();
+      hint.hidden = true;
+      main.append(label, text, hint);
+      box.append(main);
+      this.layer.replaceChildren(box);
+
+      const full = h.fill(line.text);
+      let shown = 0;
+      const timer = window.setInterval(() => {
+        shown += 1;
+        text.textContent = full.slice(0, shown);
+        if (shown >= full.length) complete();
+      }, TYPE_MS);
+      const complete = () => {
+        clearInterval(timer);
+        this.stopTyping = null;
+        text.textContent = full;
+        hint.hidden = false;
+        this.advance = () => {
+          this.advance = null;
+          resolve();
+        };
+      };
+      this.stopTyping = () => clearInterval(timer);
+      this.advance = complete;
+    });
+  }
+
+  private continueHint(): HTMLElement {
+    return el('div', 'dlg-continue', `▼ ${this.host.ui('dialogue_continue')}`);
+  }
+
+  private readonly onKey = (e: KeyboardEvent) => {
+    if (!this.advance || !this.layer.classList.contains('active')) return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    // Buttons in the dialogue box and in message boxes (e.g. Shut down's) handle their own keys.
+    if ((e.target as HTMLElement | null)?.closest?.('.dlg-layer button, .modal-overlay')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.advance();
+  };
+}

@@ -2,7 +2,6 @@
 
 export type Pronouns = 'she' | 'he' | 'they';
 export type FileKind = 'text' | 'document' | 'image' | 'audio' | 'video' | 'unsupported';
-export type Level = 'low' | 'medium' | 'high';
 
 export interface DiskFolder {
   type: 'folder';
@@ -29,26 +28,33 @@ export interface DiskFile {
 
 export type DiskNode = DiskFolder | DiskFile;
 
-/** One sentence, or one version per OTTO resemblance level. */
-export type Variants = string | Partial<Record<Level, string>>;
-
-/** One line of a "do:" list: `{ wait: 2 }`, or a bare word such as `end_chapter`. */
+/** One line of a "do:" list: `{ wait: 2 }`, or a bare word such as `end_main_part`. */
 export type Action = string | Record<string, unknown>;
 
-export interface ChatReply {
+export interface Trigger {
   id: string;
+  when: { event: string } & Record<string, unknown>;
+  if?: Record<string, unknown>;
+  once?: boolean;
+  do: Action[];
+}
+
+/** dialogue.yaml: thoughts, flashbacks, developers' messages, closing scenes. */
+export type DialogueSpeaker = 'player' | 'friend' | 'otto' | 'developers';
+
+export interface DialogueLine {
+  speaker: DialogueSpeaker;
   text: string;
-  next?: string;
 }
 
-export interface ChatNode {
+export interface Dialogue {
   id: string;
-  speaker: 'friend' | 'otto';
-  text: Variants;
-  replies?: ChatReply[];
-  do?: Action[];
+  flashback: boolean;
+  /** Always { speaker, text }: the content build fills in the default speaker. */
+  lines: DialogueLine[];
 }
 
+/** decisions.yaml */
 export interface DecisionOption {
   id: string;
   label: string;
@@ -59,27 +65,44 @@ export interface Decision {
   id: string;
   title: string;
   text?: string;
-  options: DecisionOption[];
+  /** The file this decision is about (one decision per locked file). */
+  file?: string;
+  options?: DecisionOption[];
+  /** Used instead of `options` when OTTO is installed / not installed. */
+  if_otto?: DecisionOption[];
+  if_no_otto?: DecisionOption[];
 }
 
-export interface Trigger {
+/** ads.yaml */
+export interface Ad {
   id: string;
-  when: { event: string } & Record<string, unknown>;
-  if?: Record<string, unknown>;
-  once?: boolean;
-  do: Action[];
+  title?: string;
+  text: string;
+  install: string;
+  ignore: string;
 }
 
-export interface Chapter {
+/** otto.yaml */
+export type ChatSpeaker = 'otto' | 'friend' | 'player';
+
+export type ChatLineDef =
+  | { speaker: ChatSpeaker; text: string }
+  | { ask_decision: string; next?: Record<string, string> };
+
+export interface Conversation {
   id: string;
-  title: string;
-  start?: { otto_installed?: boolean; granted?: string[] };
+  lines: ChatLineDef[];
+}
+
+/** objectives.yaml */
+export interface Objective {
+  id: string;
+  text: string;
+  idle_hint?: string;
 }
 
 export interface Settings {
   categories: string[];
-  will_keeps: string[];
-  resemblance: { medium: number; high: number };
   idle_seconds: number;
 }
 
@@ -89,6 +112,7 @@ export interface Theme {
   otto_logo: string;
   colors: Record<string, string>;
   icons: Record<string, string>;
+  portraits: Partial<Record<Pronouns, string>> & { silhouette: string };
 }
 
 export interface Content {
@@ -97,10 +121,12 @@ export interface Content {
   settings: Settings;
   theme: Theme;
   disk: Record<string, DiskNode>;
-  chapters: Chapter[];
   triggers: Trigger[];
-  chat: Record<string, ChatNode>;
+  dialogue: Record<string, Dialogue>;
   decisions: Record<string, Decision>;
+  ads: Ad[];
+  otto: Record<string, Conversation>;
+  objectives: Record<string, Objective>;
 }
 
 export interface Person {
