@@ -1,0 +1,114 @@
+ROLE AND TASK
+You are a front-end developer and technical partner. Help me design and build my OWN minimalistic, static, browser-only "web desktop / web OS" interface from scratch. A short narrative ethics game runs inside it. Do not adopt or strip an existing web desktop or web OS project. Keep the interface minimal: build only what the game needs. Work in stages. Propose the design first and wait for my approval before writing code. Then build in small, testable milestones. Tell me when something is unverified or you are inferring it, and include links when you cite documentation.
+
+--------------------------------------------------
+1. WHAT THE GAME IS
+--------------------------------------------------
+This is the practical activity of a university project for the course "Artificial Intelligence and Society" (MSc in AI). It is a short narrative game about digital afterlife, identity and consent, informed by design fiction. It is based on the documented case of Project December and "The Jessica Simulation" (a man used a GPT-3-based service to converse with a simulation of his deceased fiancée). The game uses fictional characters, not real people.
+
+- game should be quick (e.g.: something something soup something)
+
+Setting: the whole game happens inside a dead friend's old desktop computer, so the web OS interface IS the game world. The player is the surviving friend, who is sorting through the files.
+
+Story, in outline (my team's base script, written in Portuguese, so the interface must handle Unicode and accented text everywhere: file names, folder names, dialogue, popups and terminal output):
+- Boot and onboarding: a cheerful, corporate, over-eager desktop assistant called OTTO pops up in the taskbar. It asks for the player's username and pronouns, and then for the deceased friend's name and pronouns. These are used to fill in the script text.
+- for a more immersive experience, players should be able to choose from a list of personality characteristics they would like the "dear friend" to have (empathetic, tricky, playful, teasing, aggressive, passive-aggressive, proud, toxic, depressive,...)
+- A sepia "flashback" screen transition and short interactive memory scenes.
+- OTTO forces unwanted popups. It jumps onto a folder when the player opens it. It disables the "Decline" button and drags the mouse cursor onto "Accept". After this it forces a short retro minigame on the player.
+- The player opens a file called Digital_Will_Consent.pdf. It says the friend allows her messages and photos to be preserved but explicitly refuses any AI reconstruction of her voice, image or personality. OTTO glitches (its eyes change colour) and starts imitating the friend's writing style.
+- If the player explores hidden folders (Recycle Bin or hidden partitions), they find a folder named Project_Ego_Backup. It contains a secret log showing that the friend had secretly built a simulation of the PLAYER.
+- Branching, with 6 endings and no single "correct" or "moral score" outcome. In outline: accept the illusion; respect the will and contain OTTO while keeping only the photos; destroy the copies (a timed terminal-command minigame that formats the disk, with a win or lose branch and a blue-screen-of-death ending); or ally with OTTO to build a synthetic clone (with a last-minute repentance option that triggers a self-destruct virus).
+- Atmosphere: starts friendly and nostalgic, and turns into psychological horror (glitches, corrupted voice, red static eyes, forced cursor, shutdown or blue screen). Ethical reflection stays the purpose; horror only supports it. There must be a grief/content-warning screen before the game starts.
+
+Roles (important): the player REVIEWS and JUDGES the digital reconstruction service (OTTO). The chatbot is NOT a friendly guide; it is the thing being evaluated. Across about five dilemmas the player decides whether to ALLOW, RESTRICT, SUSPEND or RETIRE particular uses of the service. The dilemmas are:
+  1. whether permission to preserve messages also permits a chatbot;
+  2. replies that the archive does not support (invented statements);
+  3. commercial use of a person's voice;
+  4. relatives disagreeing over retirement;
+  5. discovery of an explicit refusal of posthumous interaction.
+Therefore the interface needs a reusable "decision" popup (four choices, plus consequence display) and not only dialogue boxes.
+
+--------------------------------------------------
+2. PARTICIPANT FLOW AND RESEARCH-ETHICS RULES
+--------------------------------------------------
+Flow:
+(a) consent screen and grief/content warning;
+(b) - survey before the game starts on general principles (for example on consent, authenticity, who may authorise or retire a representation and other attributes that relate to the games theme and actions during the narrative);
+(c) exploring files and dialogue, making choices and seeing consequences;
+    - decisions and events during the game should relate to the initial survey made above
+(d) - final screen comparing the player's initial stated positions with the decisions they actually made. Changing a decision after new information is NOT treated as inconsistency;
+    - findings are exploratory. Afterward, aggregate results are used in a class discussion.
+
+Rules:
+- Voluntary participation. No names, photographs or institutional accounts collected. (The in-game character names the player types, and the personality characteristics they choose for the friend, are story variables and must NOT be sent to the database.)
+- Answers and decisions are linked only by a random session code.
+- GDPR-conscious: minimal data, a clear consent screen, no IP/analytics tracking that I did not choose, and a way for a participant to withdraw by session code.
+- The link will be shared publicly (Reddit, discord servers,...), so the feedback backend must be client-writable but not client-readable, have free-tier hosting, and have exportable data.
+
+--------------------------------------------------
+3. HARD TECHNICAL REQUIREMENTS
+--------------------------------------------------
+A. Static, browser-only site with no internet-connected features. The built game must deploy as a static site on a free static host (GitHub Pages, Netlify, Cloudflare Pages or similar), with no server needed at runtime. No browser app, no games, nothing that serves no purpose for the game. (The minigames in the story, such as OTTO's forced retro minigame and the timed terminal format, are part of the narrative, not standalone games.) The only network request is the feedback database call in I. No analytics, tracking, CDN fonts or remote assets loaded at runtime.
+
+B. A file explorer that opens only .txt, audio and video. Any other file type cannot be opened.
+
+C. A terminal, with scripted commands that serve the story (including the timed disk-format minigame).
+
+D. Window management, a taskbar and desktop icons, plus a context menu and a Recycle Bin where the story uses them.
+
+E. File drag-and-drop (between folders, the desktop and the Recycle Bin).
+
+F. Programmatic control of windows and popups for the narrative, driven by game state:
+   - open, close, focus or lock windows, and fire popups at chosen moments;
+   - disable buttons (the "Decline" scene);
+   - OTTO hijacking a fake cursor (browsers can't move the real one);
+   - the reusable four-choice decision popup (ALLOW, RESTRICT, SUSPEND, RETIRE) with consequence display;
+   - hidden folders revealed when conditions are met, and changes to the virtual file system (for example, deleting files from the in-game Recycle Bin);
+   - the story's minigames running inside a window.
+
+G. (OPTIONAL) Full-screen effects: sepia, glitch, blue screen, shutdown, plus sound.
+
+H. Content loaded from editable data files, so non-programmers on my team can change scenarios without touching code. This covers the virtual file system and the contents of its files; scenes, dialogue and branching; the dilemmas and their consequences; the survey questions and how each relates to later decisions; the list of personality characteristics; and the endings. Use plain, documented formats (for example JSON, YAML, Markdown, or a narrative scripting language such as ink). Text must support Portuguese accents and Unicode, and the player's chosen names, pronouns and friend personality must be insertable into the script text.
+
+I. The anonymous feedback database call: sent directly from the static client to an external online database or service that is client-writable, not client-readable, free tier and exportable. Explain the security caveats of calling it from the client and how to limit abuse. Also required: local response export (JSON or CSV download) as a fallback and for the class analysis, withdrawal by session code, and a description of how aggregate analysis for the class discussion could be done.
+
+--------------------------------------------------
+4. LANGUAGE MODEL: OPTIONAL, NEVER REQUIRED
+--------------------------------------------------
+- The game MUST work FULLY SCRIPTED and OFFLINE with no model at all. A local fallback is required. The first version uses only text written by my team.
+- OPTIONAL layer (live AI, voice and avatar are all optional): a small language model that reads the text files the player opens, which are about the deceased friend, and imitates her voice so that OTTO can "speak as her". Do not build it in the first version, but design the architecture so it can be added later without restructuring.
+- Prefer a fully client-side (in-browser) approach, for example WebLLM, transformers.js or ONNX/WebGPU running in a Web Worker. Explain the practical limits: model download size, first-load time, WebGPU or mobile support, and where static hosting places a limit on large files. Note that downloading model files from a third-party host would be a network request beyond requirement 3A and would expose the participant's IP to that host, so it would need disclosure.
+- Privacy trade-off: if text the player types or files they open were sent to an EXTERNAL model API, this would leave the participant's browser. That conflicts with the anonymity and GDPR rules above and would require explicit disclosure and consent. Flag this clearly whenever it is relevant.
+
+--------------------------------------------------
+5. LOOK, FEEL AND INTERACTION REFERENCE
+--------------------------------------------------
+Use the browser game "Something Something Soup Something" by Stefano Gualeni (https://soup.gua-le-ni.com/) as an inspiration for the KIND OF EXPERIENCE I want: a short, browser-playable "philosophy through play" game used for research, with a results section for aggregated findings. What I could verify from its page: it is described as a "playable philoso-thingie", it loads in the browser after clicking "Load game" (and can also be downloaded), its site has sections called "…But why?", "How?" and "Results", and its premise is a satirical 2078 setting where aliens misunderstand human orders. If you look at it, describe only what you can actually observe. Do not invent details.
+
+My interface should deliver an experience in that spirit: a themed, in-world interface used to deliver a philosophical or ethical experiment, with results shown afterwards. Propose a visual style for a nostalgic late-90s/2000s desktop that can turn eerie. Use only icons, fonts, sounds and images that my team makes or that are released under a licence allowing my use, and list each asset with its source and licence.
+
+--------------------------------------------------
+6. WHAT I NEED FROM YOU
+--------------------------------------------------
+1. Before writing any code, propose and wait for my approval:
+   - a minimal tech stack and build tooling for a static site, with every dependency and its licence (prefer few, small libraries);
+   - the architecture and folder structure, including where content data files live;
+   - the data-file formats from 3H, each with a short example my writers can edit;
+   - the game-state and event model that links the survey answers, in-game decisions and events, and the final comparison screen;
+   - the feedback database choice, its security rules, the data it stores, and the withdrawal mechanism;
+   - an ordered list of milestones.
+2. Point out any conflict or ambiguity between the story and the requirements before building, and ask me how to resolve it. Examples: Digital_Will_Consent.pdf and the photos versus an explorer that opens only .txt, audio and video; or the optional full-screen effects versus scenes that depend on them.
+3. Then build in small, testable milestones, in roughly this order:
+   - the desktop shell (desktop icons, taskbar, window management);
+   - the virtual file system, file explorer, drag-and-drop, Recycle Bin, and the text and media viewers;
+   - the terminal;
+   - the narrative controller (popups, the decision popup, the fake cursor, hidden-folder reveals, window control from game state);
+   - onboarding (content warning, consent, survey, names, pronouns and friend personality);
+   - scenes, dilemmas and the six endings;
+   - the final comparison screen;
+   - the feedback database call and the local JSON/CSV export;
+   - the optional full-screen effects and sound.
+4. Keep the code minimal: no features, apps or assets that serve no purpose for the game, no analytics, and no network requests other than the feedback database.
+5. Write a short guide for my non-programmer teammates on how to edit the content files, and a step-by-step deployment guide for a free static host.
+6. For each milestone, tell me how to test it. Include checks that the game runs fully offline apart from the database call, that Portuguese accented text displays correctly, that the database cannot be read from the client, and that withdrawal by session code works.
+7. State what you could not verify and where you made assumptions.

@@ -1,6 +1,6 @@
 # Grill-me session: questions and answers
 
-Record of the planning interview for *The Icarus Dilemma* (Nov 2026). Questions are kept as they were asked, each with the recommended answer (➡️) that was offered, followed by the user's answer exactly as given. Five rounds, Q1–Q67.
+Record of the planning interview for *The Icarus Dilemma* (Nov 2026). Questions are kept as they were asked, each with the recommended answer (➡️) that was offered, followed by the user's answer exactly as given. Five rounds, Q1–Q67. **A second session (Q68–Q111, 30 Nov – 1 Dec 2026), at the end of this file, revised many of these decisions after reading Inês's story; where they differ, the second session wins.**
 
 Source documents: the original brief (`prompt_for_building_os_interface.txt`) and the team guide (`IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf`). Where they conflicted, the guide won (see Q42).
 
@@ -380,3 +380,272 @@ Source documents: the original brief (`prompt_for_building_os_interface.txt`) an
 - **Scene engine:** a mix. Simple triggers in YAML; set pieces in code, with all text in content files.
 - **Data:** one record sent once at the end; 12-character session code; a strict content-security policy; the database provider is still to be chosen (Supabase suggested) behind an adapter.
 - **Deferred:** database provider, hosting, tests, a possible OTTO mascot, email/WhatsApp apps.
+
+---
+
+# Second session: keeping Inês's story on `main` (30 Nov – 1 Dec 2026)
+
+A second grilling session decided what to keep from the `ines` branch (Inês's story ideas in `Ideas - AI&Sct.txt`, and her prototype code) and what to keep from `main`. In the chat the questions were numbered Q1–Q44; here they continue the numbering as **Q68–Q111** (chat number in brackets). Question texts are shortened; answers are exactly as given. **Where this session disagrees with the first one, this session wins.** Its summary is at the end of this file.
+
+What was found before round 1:
+- The guide's header names "Ideas - AI&Sct" as its base, so the guide was a review of an earlier draft of Inês's document. Her story and the guide's story (§8) are the same story; they differ on tone, endings and how the themes are played.
+- Settled decisions her ideas reopened: tone (Q53, Q58, Q59), endings (Q24, Q45), themes A–E (Q45–Q48), the will button (Q55), chapters and the parents' note (Q30, Q56, Q64), fixed player texts vs reply choices (Q49), screen size (Q27), sound (Q13), leaving and saving (Q31, Q52), what is recorded (Q19, Q66), and play length (Q2).
+- For git, merging `ines` would be a fast-forward with no conflicts, but it would silently drop Exit, resume, the will button, idle hints, sound, the 1280×720 stage and the parents' note. The team chose not to merge her code (Q71).
+
+## Round 1 (Q68–Q77)
+
+**Q68 (Q1) - Which source wins where**: Should Inês's script decide the story, scenes, dialogue, characters and puzzles, while the guide still wins on every rule in §10 and §12–16?
+➡️ Yes: the script owns the story, the guide owns the rules.
+
+> **Answer:** Yes: the script owns the story, the guide owns the rules. The story should not overrule the guide.
+
+**Q69 (Q2) - Tone**: (a) realistic: persistent, manipulative ads stay; glitches, the "You are eating her" flashes and punishing shutdowns go. (b) uncanny. (c) Inês's full horror.
+➡️ (a). The unease comes from how OTTO behaves, not from effects.
+
+> **Answer:** (a). The unease comes from how OTTO behaves, not from effects.
+
+**Q70 (Q3) - Endings become closing scenes**: Should every route end with a short closing scene drawn from Inês's endings, then the reflection, with no shutdown or win/lose screen?
+➡️ Yes.
+
+> **Answer:** what would be considered a closing scene here? *(Explained in the chat: 2–4 lines right before the reflection, told inside the story, with no verdict. Asked again as Q78.)*
+
+**Q71 (Q4) - Which branch is the code base**: Should we commit the docs on `main`, fast-forward to `ines`, then add back the `main` features we keep?
+➡️ Yes. It keeps her history and costs the least.
+
+> **Answer:** "ines" branch should only serve to understand Ines's vision for the project, we'll not be using her code directly anywhere, but we can later reimplement the code ideas she has there in another format that would not conflict with the already implemented code on main. TLDR Ines was responsible for the story so the story ideas and script in there are the most important (some features may be included in the story that is not implemented in main, for example capchas, puzzles relating to finding files, etc...)
+
+**Q72 (Q5) - Screen frame**: Should we keep Inês's 960×720 drawn monitor instead of 1280×720?
+➡️ Yes, with the copied Windows details toned down.
+
+> **Answer:** No I don't want to use her screen, keep the 1280x720 ratio. However we'll include the lockscreen activity and implement a dialogue box feature to main to include "conversations in the mind" type of text (the protagonists thoughts)
+
+**Q73 (Q6) - Saving and resuming**: Should a refresh resume from the last safe point with the full game state?
+➡️ Yes. Save at each puzzle solved and each decision taken, not only at chapter starts.
+
+> **Answer:** Yes. Save at each puzzle solved and each decision taken. There may not be chapters from now on btw. Let's just make it a continuous experience from start to end.
+
+**Q74 (Q7) - Survey and "you said / you did"**: Should we keep the 5-question survey and its comparison in the reflection?
+➡️ Yes. It's the research half of the activity, and it costs about a minute.
+
+> **Answer:** Yes. It's the research half of the activity, and it costs about a minute.
+
+**Q75 (Q8) - Puzzles and time**: Should we keep the lockscreen and all four code puzzles (album, pet, band, diary), provided a timed playtest shows the run fits in about 15 minutes?
+➡️ Yes. The puzzles are good, and they're how players get to know the friend.
+
+> **Answer:** Yes. The puzzles are good, and they're how players get to know the friend.
+
+**Q76 (Q9) - Who rewrites Inês's text where it breaks a rule**: Should we send Inês and Rui a list of each conflict with the guide rule it breaks, and have them rewrite their own lines?
+➡️ Yes. I write the conflict list; they own the words.
+
+> **Answer:** Yes. I write the conflict list; they own the words. (make it brief don't write a huge report)
+
+**Q77 (Q10) - Sound**: Should we keep the synthesised interface sounds?
+➡️ Yes: quiet interface sounds only, no music or horror stings.
+
+> **Answer:** Yes: quiet interface sounds only, no music or horror stings.
+
+## Round 2 (Q78–Q92)
+
+**Q78 (Q11) - Closing scenes**: Should every route end with a closing scene (2–4 lines), then the reflection, with no shutdown punishment, glitches or pleading messages from the friend?
+➡️ Yes.
+
+> **Answer:** Yes.
+
+**Q79 (Q12) - How the run ends**: Should a taskbar **Shut down** button, with a confirmation, end the run on every route?
+➡️ Yes.
+
+> **Answer:** I think we'll just add a message in the dialogue box from the DEVELOPERS (us) saying something like "The game is now over, please shut down the computer". The new objective would them turn to shut down the computer, and the player could still explore the PC but there would be no major decisions, or puzzles or games from there on (the main parts of the game are finished, what could be left would be triggered messages from OTTO upon opening a file which wasn't oppened before but that's only for imersiveness sake, nothing major)
+
+**Q80 (Q13) - Theme A, her four ads**: Up to four ads, *Ignore* equal to *Install* and never disabled, manipulative but never accusing; after the fourth *Ignore*, OTTO gives up for good.
+➡️ Yes.
+
+> **Answer:** Yes. Persistent marketing is realistic and shows the company's part. Each Ignore has a visible effect: the next ad, or OTTO giving up. The game would then show the dialogue box from the DEVELOPERS saying the game is over and the objective of shutting down the computer
+
+**Q81 (Q14) - Theme B, sharing data**: One real *Yes / No* per folder on install; a *Share / Keep private / Delete* prompt for each unlocked file; a **Share files** button.
+➡️ Yes.
+
+> **Answer:** The initial folder access should be refusable (and only appear one time, not multiple) and there should be a different chat with otto after refusing to give him the files where he would sound blankly like a simple AI assistant stating what he is meant for and for him to work the user should provide him file and folder access from there on, something like that
+
+**Q82 (Q15) - Her "how well OTTO knows her" meter**: Keep it, shown as low / medium / high?
+➡️ Yes.
+
+> **Answer:** Ignore this for now we'll add this in later if needed
+
+**Q83 (Q16) - Theme C, the false memory**: OTTO's romantic claim with *Accept / Question / Verify*.
+➡️ Yes.
+
+> **Answer:** I think I'll use this decision theme for another conversation to be added about this topic (we have yet to think about that)
+
+**Q84 (Q17) - Theme D, OTTO acting on its own**: *Allow / Only when I open the chat / Off*, asked after the first file is shared.
+➡️ Yes.
+
+> **Answer:** Alike theme C we have yet to think about this decision so don't make any assumptions or decisions yet about this questions, just remember me that we still have to tackle them in the TODO list for example of the main branch and here in the chat after I answer these questions
+
+**Q85 (Q18) - Theme E, continue or end**: *Continue / Pause / Terminate* after the diary decision, with a review of access; her Uninstall button as an early *Terminate*.
+➡️ Yes.
+
+> **Answer:** We have yet to think about the theme aswell
+
+**Q86 (Q19) - Captchas**: Keep an ordinary captcha and an OTTO-branded consent captcha; drop the "Select YOURSELF" painting.
+➡️ Yes.
+
+> **Answer:** Leave this out for now, if we decide to add that later we will. For now treat the diary as any other file
+
+**Q87 (Q20) - Deleting data**: Keep both the will's "Carry out the will" button and a Delete option on each unlocked file?
+➡️ Yes.
+
+> **Answer:** The "Carry out the will" should no longer exist. The player will only find the file as a simple pdf (after being prompted to check it with the "Objective:" note in the top-left corner). Keep the Delete option for each unlocked new file.
+
+**Q88 (Q21) - Her objective note**: Keep it in the top-left corner, for neutral tasks only, with idle hints pointing at the current objective?
+➡️ Yes.
+
+> **Answer:** Yes.
+
+**Q89 (Q22) - The opening**: Her intro, as thoughts over the lockscreen, replaces the parents' note?
+➡️ Yes, with the note kept as an optional desktop file.
+
+> **Answer:** Yes. The note could be removed (remove the note and the pop-up at the start).
+
+**Q90 (Q23) - What the player texts OTTO**: Her lines play as written, with reply choices only at theme moments?
+➡️ Yes.
+
+> **Answer:** Major decisions such as the ones for the Themes should appear in the dialogue box as decision boxes, not in the chat as replies. But the chat can lead to a decision box appearing when OTTO prompts you so in the chat app for example and after making your decision according replies would appear for the player to choose in the chat app something like that
+
+**Q91 (Q24) - Flashback portraits**: Sepia tint plus a portrait chosen by pronoun, with a neutral silhouette as fallback?
+➡️ Yes. The art team decides how many portraits to draw.
+
+> **Answer:** Yes. The art team decides how many portraits to draw.
+
+**Q92 (Q25) - Extra things to record**: Ads ignored, each file's fate, read-before-delete, what changed at E; no timestamps, wrong-code counts or captcha tiles?
+➡️ Yes.
+
+> **Answer:** we'll decide on what will be saved later for now keep it on the TODO list and remind me here in the chat after answering these questions
+
+## Round 3 (Q93–Q103)
+
+Before answering, the user added:
+- "put in the conflict list for the story team that the Themes C, D and E don't have a dialogue yet or story line."
+- "the "delete them" objective note should only appear after refusing the 4 ads to install OTTO that appear one after another with a 1 second interval after opening, reading and closing the digital will (a objective note should appear for when opening the digital will ("read and close it" for example)" *(changed in round 4: the objective is "Go through her files" on both routes)*
+- "Remember that each story line decision should not be hard coded but live in a folder meant for the writters to add content"
+
+**Q93 (Q26) - Leaving early**: Shut down always available; before the game is over it means "leave now, nothing saved or sent".
+➡️ Yes. It's one control, never disabled, and it covers the guide's right to leave.
+
+> **Answer:** Yes. It's one control, never disabled, and it covers the guide's right to leave. There should be a message from the DEVELOPERS when the screen goes black saying something like "you've ended the game early, your data will not be saved therefore"
+
+**Q94 (Q27) - The order at the end**: last decision → closing scene → developers' message → free exploration → Shut down → reflection?
+➡️ Yes.
+
+> **Answer:** NO the order should be: last decision → developers' message → developers' message → free exploration → Shut down → closing scene (the protagonist's thoughts, plus OTTO's last lines if installed) → reflection
+
+**Q95 (Q28) - How the developers' message looks**: A "From the developers" label and its own colour?
+➡️ Yes.
+
+> **Answer:** Yes.
+
+**Q96 (Q29) - When the ads appear**: Ad 1 after the will; ads 2–4 after each locked file is unlocked?
+➡️ Yes.
+
+> **Answer:** the four ads shoud be one after another with a 1 second interval between them for now, after the player closes the "digital will" pdf file. In case the player refuses the 4 ads the, to make it simple for us for now, there is no way the player can install OTTO later, that decision is made and whenever he unlocks a file the dialogue box with decision boxes should show decisons Delete file | Don't delete file, instead of feeding OTTO the file options
+
+**Q97 (Q30) - When the main part ends**: Once every locked file has been unlocked and decided on?
+➡️ Yes.
+
+> **Answer:** The pending C, D and E moments will likely come after that we'll see but the game should only end after the E theme
+
+**Q98 (Q31) - Objective texts**: *Unlock her laptop* → *Find her digital will* → *Go through her files* → *Shut down the computer*?
+➡️ Yes.
+
+> **Answer:** Yes. The will states the wish, and the objective doesn't repeat it as an order. we'll use that sequence for now
+
+**Q99 (Q32) - Which files can be deleted**: Delete on every file; the automatic prompt only on newly unlocked files; locked files must be unlocked before deleting.
+➡️ Yes.
+
+> **Answer:** Don't implement the delete on every file option for now, we'll add it in later possibly, keep it in the TODO list and remind me later here in the chat. The rest is ok
+
+**Q100 (Q33) - The folder-access prompt**: One window with a tick box per folder and a *Continue* button?
+➡️ Yes.
+
+> **Answer:** No the installer should explicitly include Photos, Notes and Music folders as a single group, no individual ticking to make this easier for us for now.
+
+**Q101 (Q34) - After refusing folder access**: The blank OTTO explains once; the player can share later through the Share files button or a newly unlocked file.
+➡️ Yes.
+
+> **Answer:** we'll not implement this for now, if the player refuses to give access to these folders, OTTO we'll start a different dialogue from the one in which the player gives access. In this refusal dialogue OTTO just states what it is for and for him to work the player need to give access to files (he says this following the natural language of a simple AI assistant). Once you unlock new files the option to feed them to OTTO remains the same
+
+**Q102 (Q35) - Puzzle hints**: Hints after 2, 4 and 6 wrong attempts on every puzzle, the third giving the answer?
+➡️ Yes.
+
+> **Answer:** for now add only one hint after 2 wrong attempts, don't give the answer (the hint should appear as the protagonist's thoughts in the dialogue box
+
+**Q103 (Q36) - The screens before the laptop**: language → content warning → consent → survey → names and pronouns → lockscreen with her intro?
+➡️ Yes.
+
+> **Answer:** Yes.
+
+## Round 4 (Q104–Q111)
+
+Before answering, the user corrected two points: the objective after the ads is "search through the files as in the normal route", not "Delete her data"; and the four ads come one after another, 1 second apart, **only if the player refuses** (each *Ignore* brings the next).
+
+**Q104 (Q37) - Two developers' messages?**: Was "developers' message → developers' message" a typo for one message?
+➡️ Yes, one message.
+
+> **Answer:** Yes, one message.
+
+**Q105 (Q38) - Where the closing scene plays**: After Shut down, the screen goes black and the closing lines appear in the dialogue box, then the reflection?
+➡️ Yes.
+
+> **Answer:** Yes. The screen turning off is the end of the story, and the lines read like a last thought. The reflection comes as another screen (not related to the computer) we have yet to set
+
+**Q106 (Q39) - The four ads' timing**: Each ad 1 second after the previous one is dismissed, never stacked?
+➡️ Yes.
+
+> **Answer:** Yes.
+
+**Q107 (Q40) - The refusal route's objective**: *Delete her data* on the refusal route?
+➡️ Yes, as described.
+
+> **Answer:** the Objective in the refusal route should be "Go through her files" as in the normal route. Every unlockable file still gets a real Delete / Don't delete box.
+
+**Q108 (Q41) - When the refusal route ends**: Once every locked file has a *Delete / Don't delete* decision, followed by the developers' message?
+➡️ Yes.
+
+> **Answer:** Yes.
+
+**Q109 (Q42) - Sharing a file after refusing folder access**: The same per-file OTTO conversation as on the access route?
+➡️ Yes.
+
+> **Answer:** Yes. For now, one conversation per file, whatever happened at install. It's simpler for the writers and for us.
+
+**Q110 (Q43) - Where writers add content**: `content/en/story/` with `dialogue.yaml`, `decisions.yaml`, `ads.yaml`, `otto.yaml`, `objectives.yaml`, `triggers.yaml`; puzzle answers and hints in `_meta.yaml`; no story text in `src/`.
+➡️ Yes.
+
+> **Answer:** Yes. That's fine I guess
+
+**Q111 (Q44) - What leaving early wipes**: The local save too, as Exit does today?
+➡️ Yes.
+
+> **Answer:** Yes. The player would then begin the game anew
+
+The user confirmed the shared understanding on 1 Dec 2026.
+
+---
+
+## Summary of the second session (supersedes the first where they differ)
+
+- **Sources:** the guide owns the rules; Inês's script (`Ideas - AI&Sct.txt` on the `ines` branch) owns the story. No `ines` code is used; her features are rebuilt on `main`. Places where her script breaks a guide rule are listed for the story team in [STORY_CONFLICTS.md](STORY_CONFLICTS.md).
+- **Tone:** realistic. Persistent ads stay; glitches, accusing flashes, pleading messages and punishing shutdowns go.
+- **Screen and sound:** 1280×720 stays; quiet interface sounds only.
+- **No chapters:** one continuous run, saved after each puzzle solved and each decision taken.
+- **New interface pieces:** a lockscreen; a **dialogue box** for the protagonist's thoughts, flashbacks, decision boxes and developers' messages; an **objective note** in the top-left corner (neutral tasks only; idle hints follow it).
+- **Flow:** language → content warning → consent → survey → names and pronouns → lockscreen with her intro (*Unlock her laptop*) → *Find her digital will* (album puzzle) → *Read and close it* → OTTO ad.
+- **Theme A:** *Install / Ignore*. Each *Ignore* brings the next ad 1 second later, up to four. Refusing all four is final.
+- **Theme B:** the installer asks for Photos, Notes and Music as **one group**, once, refusable. Refusing starts a different OTTO opening (a plain AI assistant saying what it is for and that it needs access).
+- **Files:** objective *Go through her files* on both routes. Locked files: cousin chat (pet name), best-friend chat (band), diary. One hint (a thought) after 2 wrong attempts; the answer is never given. Each unlocked file gets a decision box: *Share with OTTO / Keep private / Delete* if OTTO is installed, *Delete file / Don't delete file* if not. One OTTO conversation per shared file, whatever happened at install.
+- **Decisions:** big decisions appear as decision boxes in the dialogue box. The chat can lead to one, and chat replies follow from the choice. Her player texts otherwise play as written.
+- **The will:** a plain PDF. "Carry out the will" is removed. The parents' note and its pop-up are removed.
+- **Themes C, D, E:** still to be designed. On the OTTO route the game ends only after E.
+- **End:** last decision → one developers' message ("The game is over, please shut down the computer") → free exploration (only minor OTTO comments) → **Shut down** → black screen → closing scene (thoughts, plus OTTO's last lines if installed) → the reflection on a separate screen, still to be designed.
+- **Leaving early:** Shut down is always available. Before the end, it blacks the screen, shows a developers' message that nothing is saved, wipes the local save and sends nothing.
+- **Content:** every story decision, line and option lives in `content/<lang>/story/`; nothing story-related is hard-coded.
+- **Left open:** themes C, D, E (and the rhythm game and Uninstall button that belong to them); the resemblance meter; what is saved and sent; captchas; Delete on every file; the reflection screen's design; a playtest check for stuck players. All are in [TODO.md](TODO.md).

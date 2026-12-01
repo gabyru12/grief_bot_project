@@ -1,0 +1,194 @@
+# The Icarus Dilemma — TODO
+
+**Last updated:** 1 Dec 2026 (after the second planning session, GRILL_ME Q68–Q111).
+
+Everything left to do for the project, in one list. Tick a box when the item is done. [STATUS.md](STATUS.md) describes what is built and where the code differs from the design; [DESIGN.md](DESIGN.md) describes the target game. The milestone labels (M0–M8) are the ones the other documents refer to.
+
+---
+
+## Deadlines
+
+From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.pdf):
+
+- [x] **5 Oct 2026:** case-study PDF on Moodle (the project proposal, [IAS_Project_Proposal_English-1.pdf](IAS_Project_Proposal_English-1.pdf)).
+- [ ] **4 or 11 Dec 2026:** final presentation in class, 30 minutes at most: the case study, then the game run as the hands-on activity. The game must be deployed by then (M8).
+- [ ] **20 Dec 2026:** final delivery, a link to the blog article on Moodle (after the presentation feedback).
+- [ ] **December 2026:** collect and analyse the players' answers. M4–M7 must be done and deployed before collection starts.
+
+---
+
+## Open decisions
+
+- [x] Hosting: **Cloudflare** (chosen by the team).
+- [x] Story source: Inês's script on the `ines` branch; `main` stays the code base, and none of her code is used (GRILL_ME Q68–Q71).
+- [ ] Database provider: was due ≈ 21 Nov and is still open. Supabase in the EU region is recommended (DESIGN §6.2). The game needs the adapter either way.
+- [ ] Ask the lecturer whether the public survey needs ethics approval.
+- [ ] Team review of the draft content-warning and consent texts (they are not legal advice).
+
+**Still to design (left open in the second session; bring these up again):**
+
+- [ ] **Theme C** (identity and memories): a separate OTTO conversation, still to be thought out (Q83).
+- [ ] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84).
+- [ ] **Theme E** (continue or end), including Inês's Uninstall button. On the OTTO route the game ends only after E (Q85, Q97).
+- [ ] **Resemblance meter** ("how well OTTO knows them"), and whether the low / medium / high level stays (Q82).
+- [ ] **What is saved and sent** to the database: ads ignored, each file's fate, and so on (Q92). This also fixes the reflection's action ids and DESIGN §4.1 and §6.3.
+- [ ] **Captchas**: left out for now; may come back (Q86).
+- [ ] **Delete on every file**, not only on newly unlocked ones (Q99).
+- [ ] **The reflection screen's design**: a separate screen outside the laptop (Q105).
+
+---
+
+## Content from the team
+
+Everything in `content/` is placeholder until these arrive. Real texts can replace placeholders at any time without code changes.
+
+- [ ] Inês and Rui reword the lines listed in [STORY_CONFLICTS.md](STORY_CONFLICTS.md) and write the new text it lists (the refused-access OTTO opening, the *Delete / Don't delete* moments, the four ads, the developers' messages, the closing scenes).
+- [ ] Story text for themes C, D and E (none exists yet).
+- [ ] The diary puzzle's code and hint.
+- [ ] Friend portraits for flashbacks (she / he / they; the art team decides how many) and the lockscreen's birthday photo.
+- [ ] Research rows for `reflection.csv` (André Góis, Rafael Balinha). The placeholder rows are **not** scientifically validated.
+- [ ] Wording of the 5 survey questions, one per theme, on a 5-point agree/disagree scale (Rui).
+- [ ] Media for the friend's disk: photos (including the friend holding the album), voice notes (MP3), video (MP4, H.264/AAC), at most about 10 MB each, no real people. Add each new asset to the table in DESIGN §8 with its source and licence.
+
+---
+
+## M0 — Project setup
+
+- [x] Git repository.
+- [x] Vite 8, TypeScript 7, js-yaml 5.
+- [x] Content build (`content/` → `public/generated/`) and plain-English checker (`npm run check`, also runs on every dev start and build).
+- [x] Content-Security-Policy, added to the built site only.
+
+## M1 — Desktop shell
+
+- [x] 1280×720 stage scaled to the window, with black bars.
+- [x] "Please enlarge the window" note under 1024 px.
+- [x] Desktop icons, taskbar, windows (open, close, minimise, focus).
+- [x] Exit button on every screen: wipes the local save and sends nothing.
+- [x] Sound effects synthesised with the Web Audio API.
+- [ ] Replace Exit with **Shut down** in the taskbar, always available and never disabled. Before the main part ends: black screen, a developers' message ("You ended the game early, so nothing was saved"), wipe the local save, send nothing; the next visit starts anew. After it ends: black screen → closing scene → reflection.
+- [ ] **Dialogue box** for the protagonist's thoughts, flashbacks (sepia tint, portrait chosen by pronoun, neutral silhouette as fallback), decision boxes and developers' messages ("From the developers", own colour).
+- [ ] **Objective note** in the top-left corner.
+- [ ] **Lockscreen**: the birthday photo with the date; the code unlocks the laptop.
+
+## M2 — Disk, explorer and viewers
+
+- [x] `disk/` folder → in-game file system, with optional `_meta.yaml` per folder.
+- [x] File explorer.
+- [x] Text, document (`.pdf.md`), image, audio and video viewers; unsupported files refuse to open.
+- [x] Accents in file and folder names.
+- [ ] **Locked files**: `locked: { code, prompt, hint }` in `_meta.yaml`; a code prompt instead of opening; one hint as a thought after 2 wrong attempts; the answer is never given. Checker validates it.
+- [ ] Move the will to `Documents/Important Stuff/`, locked by the album puzzle; lock the cousin chat (pet name, in Notes), the best-friend chat (band, in the cousin chat) and the diary.
+- [ ] `delete_file`: removes a file from the disk for good.
+- [ ] Add an MP3 and an MP4 to the sample disk and test the audio and video players with real files.
+
+## M3 — Engine
+
+- [x] Event bus, trigger runner, notifications, idle hints.
+- [x] Text tokens for names, pronouns and gender variants.
+- [x] Resemblance level (low / medium / high); on hold, see "Still to design".
+- [x] Session code (12 characters, `crypto.getRandomValues`) and run counter.
+- [ ] **Remove chapters**: `chapters.yaml`, `start_chapter`, `end_chapter`, the `chapter` condition, `chapter_started`, `start:` and `ChapterSummary`. Triggers depend on events, flags, decisions and the objective only. (This replaces the old items about `start:`, `close_all` between chapters, per-chapter `once` resets and the `idle_hint` chapter condition.)
+- [ ] New trigger words (DESIGN §3.3): events `puzzle_solved`, `otto_installed`, `ads_refused`; actions `set_objective`, `show_dialogue`, `delete_file`, `end_main_part`; the `objective` condition. Add them to `EVENTS` / `ACTIONS` in `scripts/content-lib.mjs`.
+- [ ] Idle hints follow the current objective.
+- [ ] **Persistence.** Save the full `GameState` after each puzzle solved and each decision taken, and restore it in `startGame` in `src/main.ts` (today `saveProgress` in `src/engine/state.ts` stores only `{ session, profile, chapter }`). Check: refresh mid-run and the state, open windows aside, comes back.
+- [ ] Reshape `GameState` (DESIGN §4.1): drop `chapter`, `granted`, `deletedCategories`, `willCarriedOut`; add `objective`, `unlocked`, `deleted`, `adsIgnored`, `mainPartOver`, `survey`.
+
+## M4 — Screens before the laptop
+
+- [x] Setup screen: both names and both pronouns (`src/screens/setup.ts`).
+- [ ] Language screen: English / Português (today only `?lang=` in the URL).
+- [ ] Content warning: death and grief; a name will be asked and may be invented; names stay on the device; leave at any time; full screen recommended.
+- [ ] Research consent: what is collected (DESIGN §6.3), that the provider sees the IP address, anonymity, withdrawal by code, 18+ confirmation, **Agree** / **Don't agree**. *Don't agree* ends without collecting anything.
+- [ ] Survey: the 5 questions from `survey.yaml`, stored in a new `state.survey`.
+- [ ] Order: language → warning → consent → survey → names and pronouns → lockscreen.
+- [ ] Replays skip consent and the survey and ask for names again.
+- [ ] Remove the "this is a prototype" note from the setup screen.
+- [ ] Check: declining consent stores nothing; the Portuguese screens show accents.
+
+## M5 — Story flow and themes A–E
+
+Story content lives in `content/<lang>/story/` (`dialogue.yaml`, `decisions.yaml`, `ads.yaml`, `otto.yaml`, `objectives.yaml`, `triggers.yaml`); nothing story-related is hard-coded in `src/`.
+
+- [x] OTTO chat with reply buttons and three resemblance versions of each line.
+- [x] Single-choice decision window (2–4 options, each option's consequence shown after the choice).
+- [x] Faded "memory" style for files marked `memory: true`.
+- [ ] Content loader and checker for the new story files; drop `chat.yaml` and `chapters.yaml`.
+- [ ] Remove the parents' note and its pop-up, and the "Carry out the will" button (`carry_out_will`, `will_carried_out`).
+- [ ] Opening: Inês's intro as thoughts over the lockscreen; objective *Unlock her laptop*.
+- [ ] Objectives: *Find her digital will* → *Read and close it* (on opening the will) → *Go through her files* (both routes) → *Shut down the computer*.
+- [ ] Decision boxes in the dialogue box; the OTTO chat can open one, and the chat replies that follow depend on the choice.
+- [ ] **A:** after the will is closed, the ad with *Install* / *Ignore* (equal, never disabled). Each *Ignore* brings the next ad 1 s after the previous one is dismissed, up to four. Refusing all four is final.
+- [ ] **B:** installer asking once for Photos, Notes and Music as one group, *Allow* / *Don't allow*. *Don't allow* starts OTTO's plain-assistant opening; *Allow* starts the normal one.
+- [ ] **Unlocked files:** a decision box per file: *Share with OTTO / Keep private / Delete* with OTTO, *Delete file / Don't delete file* without. One OTTO conversation per shared file, whatever happened at install.
+- [ ] **C, D, E:** build once designed (see "Still to design").
+- [ ] **End of the main part:** refusal route, once every locked file has a decision; OTTO route, after E. Then one developers' message ("The game is now over, please shut down the computer"), objective *Shut down the computer*, free exploration with only minor OTTO comments on files not opened before.
+- [ ] Closing scenes (2–4 lines: thoughts, plus OTTO's last lines if installed), shown over the black screen after Shut down.
+- [ ] Add the ad and installer to `APPS` (`scripts/content-lib.mjs`) and `openApp` (`src/game.ts`).
+- [ ] Check: play the refusal route, the OTTO route with access given, and with access refused.
+
+## M6 — Reflection
+
+- [ ] Design the reflection screen (a separate screen outside the laptop).
+- [ ] Install csv-parse; load `reflection.csv` in the content build.
+- [ ] Checker: unknown ids, missing rows for options in the game, empty required cells.
+- [ ] Action ids, once the saved data is decided (the old `WILL_*` ids are gone).
+- [ ] Pick the rows: final option ids plus action ids, sorted by `priority` (ties in A→E order), top 3, or 2 when fewer exist.
+- [ ] Reflection content: decisions taken; values affected (dimensions and tier); one benefit and one risk; the three perspectives (person interacting, deceased person, company); "Before you played / In the game"; the open question with an optional answer box (500 characters at most, with a note asking for no names or personal details).
+- [ ] `go_to_reflection` after the closing scene, replacing `showChapterEnd` / `ChapterSummary` in `src/main.ts`.
+- [ ] Decide what `state.chatLog` is for beyond redrawing the chat on resume: today it is neither shown nor sent.
+- [ ] Check: playing the same route twice gives the same reflection.
+
+## M7 — Data
+
+- [ ] Decide the record's fields (see "Still to design"), then update DESIGN §6.3 and the schema.
+- [ ] Adapter interface `send(record)` / `withdraw(code)`.
+- [ ] LocalAdapter: stores records in the browser, with a hidden researcher export (JSON/CSV) at `?export`.
+- [ ] Summary screen ("this is exactly what will be sent"); send the record once; then show the session code with a copy button.
+- [ ] Shutting down early, or finishing the reflection, wipes names and progress and keeps only the session code and run counter.
+- [ ] Adapter for the chosen database (about half a day once the provider is chosen).
+- [ ] `db/schema.sql` (draft in DESIGN §6.4). Test: insert-only works; inserts with `Prefer: return=minimal` work without a select policy; a read with the public key is refused; `withdraw(code)` deletes the rows.
+- [ ] "Withdraw my answers" link on the start screen.
+- [ ] Add the database address to the CSP's `connect-src` (DESIGN §6.6).
+- [ ] If Supabase: create the project just before launch, since free projects pause after 7 days of low activity.
+- [ ] Check: the Network tab of `npm run preview` shows one request only.
+
+## M8 — Guides, Portuguese and deployment
+
+- [ ] `docs/CONTENT_GUIDE.md` for writers and researchers, covering the new story files. Check: a teammate adds a file, a thought and an OTTO line by following it.
+- [ ] `docs/DEPLOY.md`: step-by-step Cloudflare hosting.
+- [ ] Deploy to Cloudflare before the presentations.
+- [ ] `content/pt/`, with missing text falling back to English (with a warning), and a check that its structure matches `content/en/`.
+- [ ] Playtest checklist, including guide checks: no prompt repeats after a refusal; no button is disabled; every route reaches the reflection.
+- [ ] Playtest: do players get stuck on a puzzle? The single hint never gives the answer (Q102).
+- [ ] Time real runs: the guide (§13) asks for the experience, reflection and discussion to fit in 10–15 minutes (about 15, 20 at most, per the planning interview). Five puzzles may push this.
+
+## Data collection and analysis (December)
+
+See DESIGN §6.7.
+
+- [ ] Collect answers through December.
+- [ ] Export the table as CSV; keep `run = 1` for the main analysis.
+- [ ] Counts and percentages per option (A–E and each file decision).
+- [ ] Survey answer distributions, and cross-tables of survey answer by final choice for the same theme (descriptive only).
+- [ ] Compare the refusal and OTTO routes (installs, and after how many ads).
+- [ ] Code the free-text answers by theme, by hand.
+- [ ] Use the results in the class discussion and the blog article.
+
+## Final report (blog article)
+
+Sections required by the assignment (part B):
+
+- [ ] Context and problem definition (Project December, *The Jessica Simulation*; the actors involved).
+- [ ] Technical aspects of how griefbots are built and deployed.
+- [ ] Outcomes and implications: benefits, harms, who carries the risks.
+- [ ] Societal response and critical reflection.
+- [ ] Design of the practical activity (the game) and what the collected answers showed.
+
+## Later, if wanted
+
+- [ ] Automated tests (deferred by the team).
+- [ ] OTTO mascot to replace the logo.
+- [ ] Email or WhatsApp-style apps on the laptop.
+- [ ] Optional language-model layer for OTTO (DESIGN §7).
+- [ ] Self-hosted font under the SIL Open Font License.

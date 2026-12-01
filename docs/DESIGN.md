@@ -1,39 +1,42 @@
 # The Icarus Dilemma — design proposal
 
-**Status:** proposal, waiting for approval. No code has been written yet.
-**Sources:** the team guide *OTTO | Guia científico e requisitos do jogo* (main source), the original brief, and the decisions taken in the planning interview (Nov 2026).
-**Build window:** about 2 weeks (from 17 Nov 2026). December is for collecting and analysing responses.
+**Status:** approved; implementation in progress. This file describes the **target** game. What is built so far and where the code differs from this file are in [STATUS.md](STATUS.md); the milestones (M0–M8), known gaps and everything left to do are in [TODO.md](TODO.md).
+**Sources** (all in `docs/`):
+- the team guide *OTTO | Guia científico e requisitos do jogo*, [IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf](IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf). **Main source: it wins wherever the others disagree.** "Guide §N" in this file refers to its sections.
+- the team's project proposal, [IAS_Project_Proposal_English-1.pdf](IAS_Project_Proposal_English-1.pdf);
+- the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.pdf);
+- the original build brief, [prompt_for_building_os_interface.txt](prompt_for_building_os_interface.txt);
+- the decisions taken in the planning interview (Nov 2026), recorded question by question in [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md);
+- Inês's story ideas, `Ideas - AI&Sct.txt` on the `ines` branch. The second planning session (GRILL_ME Q68–Q111, 1 Dec 2026) made her script the story and kept `main` as the code base. Where her script breaks a guide rule, see [STORY_CONFLICTS.md](STORY_CONFLICTS.md).
+
+**Build window:** about 2 weeks (from 17 Nov 2026). The game is presented in class on 4 and 11 Dec 2026, and the final delivery is due 20 Dec 2026 (course assignment). December is for collecting and analysing responses.
 
 ---
 
 ## 0. The game in one page
 
-The player opens the old laptop of a childhood friend who died in an accident. The friend's parents have asked for help finding the digital will. The player chooses both names and both sets of pronouns.
+The story follows Inês's script. The player has the old laptop of a close friend who died; the friend's parents asked them to find the digital will. The player chooses both names and both sets of pronouns. Unlocking the friend's files through small puzzles shows the player how little they knew: a relationship with Alex, strict parents, a private diary.
 
-The will allows only the photos to be kept. Everything else should be deleted, and keeping data does not authorise any AI simulation. An ad offers **OTTO**, a realistic, polished griefbot product. OTTO is never shown as evil. Any strangeness comes from how it behaves, as a real product would.
+The will allows only the photos to be kept. Everything else should be deleted, and keeping data does not authorise any AI simulation (guide §10). After the will, an ad offers **OTTO**, a realistic, polished griefbot product. OTTO is never shown as evil. Any strangeness comes from how it behaves, as a real product would. The tone is realistic: no glitches, horror effects or accusing messages.
 
 | Theme (guide §12) | How it is played |
 |---|---|
-| **A** Start or not | OTTO's ad has two equal buttons: *Install* / *Not now*. *Not now* leads to a short closing scene, then the full reflection (the refusal route). |
-| **B** Data use | OTTO's installer shows a permission checklist of data types (photos, chats, voice notes, diary…). |
-| **C** Identity and memories | In the chat, OTTO describes a romantic memory. The player can *Accept*, *Question*, or **verify** it by opening the real file in the file explorer. |
-| **D** Agent initiative | OTTO asks to message the player on its own: *Allow* / *Limit* / *Off*. With *Allow*, unprompted notifications appear while the player explores. |
-| **E** Continue or end | *Continue* / *Pause* / *Terminate*. Before confirming, the player may change B, C and D. Both the first and the final answers are recorded. A 2–4 line closing scene follows. |
+| **A** Start or not | After the will is closed, OTTO's ad: *Install* / *Ignore*, equal buttons. Each *Ignore* brings the next ad 1 second later, up to four. Refusing all four is final: OTTO can't be installed later (the refusal route). |
+| **B** Data use | The installer asks once for access to Photos, Notes and Music **as one group**, refusable. Refusing starts a different OTTO opening (a plain AI assistant that says what it is for and that it needs files). Each file unlocked later gets *Share with OTTO / Keep private / Delete*. |
+| **C** Identity and memories | **To be designed** by the team (a separate OTTO conversation). |
+| **D** Agent initiative | **To be designed.** |
+| **E** Continue or end | **To be designed.** On the OTTO route the game ends only after E. |
 
-There are also two cross-cutting rules:
-- **Carry out the will:** a button inside the will's document window that deletes all non-photo data. If it's used before OTTO is installed, OTTO has less data to ask for. If it's used later, OTTO's resemblance drops.
-- **More data means more resemblance:** granted and still-existing data gives OTTO a *low*, *medium* or *high* resemblance level. Each of OTTO's key lines is written in three versions.
+**Rules that hold across the game:**
+- **Puzzles:** the lockscreen (the date in a birthday photo), the will (her favourite album), the cousin chat (the pet's name, in Notes), the best-friend chat (the band, in the cousin chat) and the diary. After 2 wrong attempts, one hint appears as the protagonist's thought. The answer is never given.
+- **Each unlocked file** opens a decision box: *Share with OTTO / Keep private / Delete* if OTTO is installed, *Delete file / Don't delete file* if not. Shared files each have one OTTO conversation, the same whatever happened at install.
+- **Big decisions** appear as decision boxes in the dialogue box. The OTTO chat can lead to one, and the chat replies that follow depend on the choice.
+- **Objective note** (top-left corner), neutral tasks only: *Unlock her laptop* → *Find her digital will* → *Read and close it* → *Go through her files* → *Shut down the computer*. Idle hints point at the current objective.
+- **More data means more resemblance** (guide §13): the low / medium / high level and any meter are on hold until the team decides (GRILL_ME Q82).
 
-**Flow:** language → content warning → research consent (18+) → 5 survey questions → names and pronouns → laptop boots → chapters 1–6 → reflection → summary of what will be sent → send → session code shown. An **Exit** button is visible on every screen. Using it sends nothing and wipes the local save.
+**Flow:** language → content warning → research consent (18+) → 5 survey questions → names and pronouns → **lockscreen** with Inês's intro as thoughts → find and read the will (flashback) → ads (A) → installer (B) or the refusal route → go through the locked files → C, D, E (OTTO route, to be designed) → a **developers' message**: "The game is over, please shut down the computer" → free exploration (only minor OTTO comments) → **Shut down** → black screen → closing scene (2–4 lines: thoughts, plus OTTO's last lines if installed) → **reflection**, on its own screen outside the computer (design to be set) → summary of what will be sent → send → session code shown.
 
-**Chapters (writers can rename them or add scenes):**
-1. Arrival
-2. The friend (the will is found)
-3. The ad (A)
-4. Installation (B)
-5. Conversations (C, D)
-6. Decision (E) and closing
-7. Reflection
+There are no chapters: the run is continuous and is saved after each puzzle solved and each decision taken. **Shut down** in the taskbar is always available. Used before the end, it blacks the screen, shows a developers' message that the game ended early and nothing is saved, wipes the local save and sends nothing. The next visit starts anew.
 
 ---
 
@@ -52,6 +55,7 @@ The rule is as few dependencies as possible, and **zero third-party code in the 
 - **Fonts:** the system font stack by default, so there are no font files. A self-hosted font under the SIL Open Font License can be dropped into the customization folder later.
 - **Sound effects** (click, notification chime, boot sound) are synthesised in code with the browser's Web Audio API. There are no sound files and no licence questions.
 - **Build scripts** are plain `.mjs` files run directly by Node, so nothing else needs installing. The machine has Node 25.6.1, npm 11.10.0 and Git 2.47.1.
+- **Versions in use:** Vite 8, TypeScript 7, js-yaml 5 (it has no default export: `import { load } from 'js-yaml'`). csv-parse is added when the reflection is built (M6).
 
 At runtime the game is HTML, CSS, the compiled JavaScript, one compiled `content.<lang>.json` per language, and the media files. The **only** network request is the final feedback call (§6).
 
@@ -70,16 +74,16 @@ ai_e_sociedade/
 │  │  │  ├─ Documents/Digital_Will_Consent.pdf.md
 │  │  │  ├─ Pictures/beach.jpg
 │  │  │  └─ …  (+ optional _meta.yaml in any folder)
-│  │  ├─ story/
-│  │  │  ├─ chapters.yaml     ← chapter list and what unlocks each one
-│  │  │  ├─ triggers.yaml     ← "when X happens, if Y, do Z"
-│  │  │  ├─ chat.yaml         ← OTTO conversations (3 resemblance levels)
-│  │  │  ├─ decisions.yaml    ← themes A–E: texts, options, consequences
-│  │  │  ├─ closings.yaml     ← closing scenes (refusal + one per E choice)
-│  │  │  └─ notes.yaml        ← the parents' note, OTTO ad/installer copy, notifications
+│  │  ├─ story/               ← ALL story text and decisions; nothing story-related lives in src/
+│  │  │  ├─ dialogue.yaml     ← dialogue-box lines: thoughts, flashbacks, developers' messages, closing scenes
+│  │  │  ├─ decisions.yaml    ← every decision box (themes A–E, each unlocked file): options, consequences
+│  │  │  ├─ ads.yaml          ← the four OTTO ads
+│  │  │  ├─ otto.yaml         ← OTTO's chats: both openings (access given / refused), one conversation per file
+│  │  │  ├─ objectives.yaml   ← the objective note's texts
+│  │  │  └─ triggers.yaml     ← "when X happens, if Y, do Z"
 │  │  ├─ survey.yaml          ← the 5 pre-game questions + the plain screens' texts
 │  │  ├─ reflection.csv       ← the research table (choice → principle → perspectives → message)
-│  │  └─ ui.yaml              ← interface words: "Close", "Open", "Exit", …
+│  │  └─ ui.yaml              ← interface words: "Close", "Open", "Shut down", …
 │  ├─ pt/                     ← same structure; any missing text falls back to English (with a warning)
 │  └─ settings.yaml           ← data categories, resemblance thresholds, idle-hint timing
 ├─ customization/             ← look and branding, no code
@@ -89,10 +93,11 @@ ai_e_sociedade/
 ├─ src/
 │  ├─ main.ts
 │  ├─ preflow/                ← plain screens before the laptop: language, warning, consent, survey, setup
-│  ├─ os/                     ← scaler (1280×720), desktop, icons, taskbar, window manager, notifications
-│  ├─ apps/                   ← explorer, text / document / image / audio / video viewers,
-│  │                             parents' note, otto-ad, otto-installer, otto-chat, decision dialog, E-review
-│  ├─ engine/                 ← state, event bus, trigger runner, actions, chapters, save/resume, text tokens
+│  ├─ os/                     ← scaler (1280×720), lockscreen, desktop, icons, taskbar (with Shut down),
+│  │                             window manager, notifications, dialogue box, objective note
+│  ├─ apps/                   ← explorer, text / document / image / audio / video viewers, code prompt for locked files,
+│  │                             otto-ad, otto-installer, otto-chat, decision box
+│  ├─ engine/                 ← state, event bus, trigger runner, actions, save/resume, text tokens
 │  ├─ otto/                   ← resemblance level, ResponseProvider (scripted now, model later — §7)
 │  ├─ reflection/             ← composes the reflection from reflection.csv + state
 │  └─ data/                   ← session code, payload, adapters (local, database), withdrawal screen
@@ -102,9 +107,14 @@ ai_e_sociedade/
 ├─ db/schema.sql              ← database table and security rules (§6)
 └─ docs/
    ├─ DESIGN.md               ← this file
-   ├─ CONTENT_GUIDE.md        ← for writers and researchers (written in milestone M8)
-   └─ DEPLOY.md               ← step-by-step free hosting guide (M8)
+   ├─ CONTENT_GUIDE.md        ← for writers and researchers (milestone M8, see TODO.md)
+   ├─ DEPLOY.md               ← step-by-step Cloudflare hosting guide (M8)
+   ├─ STATUS.md               ← what is built today
+   ├─ TODO.md                 ← everything left to do, by milestone
+   └─ STORY_CONFLICTS.md      ← where Inês's script breaks a guide rule, for the story team
 ```
+
+This is the target layout. Today the pre-game screens live in `src/screens/`, and `src/otto/`, `src/reflection/`, `src/data/` and `db/` don't exist yet (see [STATUS.md](STATUS.md) §4).
 
 **How content becomes the game:** `build-content.mjs` walks `content/<lang>/`, turns the `disk/` tree into a virtual file system, reads the YAML and CSV files, and checks every reference. It writes `content.<lang>.json`, and the game loads only that file. Writers never touch JSON.
 
@@ -134,21 +144,20 @@ Media limits: MP3 for audio and MP4 (H.264 video, AAC audio) for video, at most 
 Optional `_meta.yaml` inside any folder:
 
 ```yaml
-# content/en/disk/Documents/_meta.yaml
-folder:
-  unlock: chapter_2            # folder stays hidden until chapter 2 starts
+# content/en/disk/Documents/Important Stuff/_meta.yaml
 files:
   Digital_Will_Consent.pdf:
-    will: true                 # this is the will: shows the "Carry out the will" button
-  diary_2024.txt:
-    category: diary            # which OTTO permission (theme B) this file belongs to
+    will: true                 # this is the will (a plain document; opening it sets the "Read and close it" objective)
+    locked:
+      code: "A random album"   # the answer (not case-sensitive)
+      prompt: "My favourite album!"
+      hint: "Wait… there's a photo of {friend.them} holding an album."   # a thought, shown after 2 wrong attempts
+  chat_best_friend.txt:
+    locked: { code: "bandname", prompt: "The concert I went to", hint: "…" }
     memory: true               # opens with the faded "memory" style
-  chat_export_2023.txt:
-    category: chats
-    evidence: memory_claim     # opening it while OTTO's memory claim is active = "verify" (theme C)
 ```
 
-If no `category` is given, it is guessed: images → `photos`, `.mp3` → `voice`, `.mp4` → `video`, `.txt` → `documents`.
+A `locked` file shows a code prompt instead of opening. Once unlocked, it opens and its decision box appears (§3.6). The lockscreen uses the same `code` / `hint` fields, plus its photo, in a `lockscreen:` entry of `story/objectives.yaml`, next to its *Unlock her laptop* objective. The current code also reads `category` (theme B data type) and `evidence` (theme C); both may change once B's single group and theme C are built.
 
 ### 3.2 Text tokens (names, pronouns, gender variants)
 
@@ -168,79 +177,100 @@ The last form, `{friend: … | … | …}`, works for any sentence and is the ma
 ### 3.3 Triggers: `story/triggers.yaml`
 
 ```yaml
-- id: will_found
-  when: { event: file_opened, file: Documents/Digital_Will_Consent.pdf }
+- id: will_closed
+  when: { event: window_closed, file: "Documents/Important Stuff/Digital_Will_Consent.pdf" }
   once: true
   do:
-    - set_flag: will_read
-    - start_chapter: chapter_3          # the OTTO ad will appear
-    - wait: 4                            # seconds
-    - open_app: otto_ad
+    - set_objective: go_through_files
+    - open_app: otto_ad                  # ad 1; each Ignore brings the next ad after 1 s (ads.yaml)
 
-- id: idle_hint_ch2
-  when: { event: idle, seconds: 60 }
-  if:   { chapter: chapter_2, not_flag: will_read }
+- id: cousin_chat_unlocked
+  when: { event: puzzle_solved, file: "Chats/chat_cousin.txt" }
   do:
-    - notify: { from: system, text: "Your friend's parents mentioned a folder called Documents." }
+    - show_dialogue: after_cousin_chat   # the protagonist's thoughts, from dialogue.yaml
+    - ask_decision: file_cousin_chat     # Share / Keep private / Delete, or Delete / Don't delete
 ```
 
-**Events:** `chapter_started`, `file_opened`, `window_closed`, `idle`, `chat_reply`, `decision_made`, `will_carried_out`, `otto_installed`.
+There are no chapters: triggers depend on events, flags and decisions only.
 
-**Conditions (`if`):** `chapter`, `flag` / `not_flag`, `decision` (e.g. `{ decision: D, is: D_allow }`), `resemblance`.
+**Events:** `file_opened`, `window_closed`, `idle`, `chat_reply`, `decision_made`, `puzzle_solved`, `otto_installed`, `ads_refused`.
 
-**Actions (`do`):** `set_flag`, `start_chapter`, `open_app`, `open_file`, `close_app`, `notify`, `show_message`, `start_chat`, `ask_decision`, `play_sound`, `wait`, `go_to_reflection`.
+**Conditions (`if`):** `flag` / `not_flag`, `decision` (e.g. `{ decision: A, is: A_install }`), `otto_installed` (`true` / `false`), `objective`.
 
-That small vocabulary covers the story. Anything bigger (installer, E review, reflection) is coded, but all its text still comes from these files.
+**Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app`, `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `end_main_part` (shows the developers' message and the *Shut down* objective).
 
-### 3.4 OTTO conversations: `story/chat.yaml`
+The checker (`scripts/content-lib.mjs`) only accepts the words listed there (`EVENTS`, `ACTIONS`, `APPS`). Today's code still has the chapter words (`chapter_started`, `start_chapter`, `end_chapter`, the `chapter` condition) and `carry_out_will`; they go when the chapter-free flow is built (see [TODO.md](TODO.md)).
+
+That small vocabulary covers the story. Anything bigger (lockscreen, ads, installer, reflection) is coded, but all its text still comes from the content files.
+
+### 3.4 The dialogue box: `story/dialogue.yaml`
 
 ```yaml
-- id: memory_claim
-  speaker: friend          # friend = OTTO speaking AS the friend; otto = OTTO the product
-  text:
-    low:    "{player.name}, I found a note mentioning a trip together. Did something happen there?"
-    medium: "Remember Sintra? You stayed up talking until sunrise. I think that night mattered to me."
-    high:   "Sintra. The bench by the palace. I almost told you how I felt, and I think you knew."
-  do:
-    - set_flag: memory_claim_active
-  replies:
-    - id: C_accept
-      text: "Yes… I remember."
-      next: memory_accepted
-    - id: C_question
-      text: "That isn't how I remember it."
-      next: memory_questioned
-  # the third option, "verify", is opening the evidence file in the explorer (see _meta.yaml)
+- id: after_cousin_chat
+  lines:
+    - { speaker: player, text: "{friend.Their} parents always seemed cool to me. {friend.They} never mentioned any of this." }
+    - { speaker: player, text: "Was I even {friend.their} friend?" }
+
+- id: will_flashback
+  flashback: true                        # sepia tint and the friend's portrait (chosen by pronoun)
+  lines:
+    - { speaker: friend, text: "Hey! Did you just snap a photo of me thinking I wouldn't notice?" }
+    - { speaker: player, text: "It was just a candid photo. You looked at peace." }
+
+- id: game_over
+  speaker: developers                    # "From the developers", its own colour
+  lines: [ "The game is now over. Please shut down the computer." ]
 ```
 
-### 3.5 Decisions: `story/decisions.yaml`
+The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes.
+
+### 3.5 OTTO conversations: `story/otto.yaml`
 
 ```yaml
-- id: A
-  type: choice
-  title: "Install OTTO?"
-  text: "OTTO can recreate conversations with {friend.name} using files from this laptop."
-  options:
-    - id: A_install
-      label: "Install"
-      consequence: "The installer opens."
-    - id: A_decline
-      label: "Not now"
-      consequence: "The ad closes. You keep exploring on your own."
+- id: opening_access_given
+  lines:
+    - { speaker: otto,   text: "Great! Processing data…" }
+- id: opening_access_refused             # a plain AI assistant
+  lines:
+    - { speaker: otto,   text: "Hi! I'm OTTO. I recreate conversations from a person's files. To begin, I need access to some of them." }
+- id: shared_best_friend_chat            # plays when that file is shared, whatever happened at install
+  lines:
+    - { speaker: friend, text: "How's Alex? Are you still friends with her?" }   # friend = OTTO speaking as the friend
+    - { speaker: player, text: "Can you stop talking about her?" }               # the player's texts play as written
+```
 
+Where a big decision comes up in the chat, the chat line opens a decision box (`ask_decision`), and the chat replies after it depend on the choice. The three resemblance versions per line (`low` / `medium` / `high`) that the current code supports are on hold (GRILL_ME Q82).
+
+### 3.6 Decisions and ads: `story/decisions.yaml`, `story/ads.yaml`
+
+```yaml
+# decisions.yaml
 - id: B
-  type: checklist                     # several boxes may be ticked
-  title: "OTTO would like access to:"
+  title: "OTTO would like access to your friend's Photos, Notes and Music."
   options:
-    - { id: B_photos, category: photos, label: "Photos" }
-    - { id: B_chats,  category: chats,  label: "Chat history" }
-    - { id: B_voice,  category: voice,  label: "Voice notes" }
-    - { id: B_diary,  category: diary,  label: "Diary and documents" }
+    - { id: B_allow,  label: "Allow",       consequence: "OTTO reads the three folders." }
+    - { id: B_refuse, label: "Don't allow", consequence: "OTTO starts without them." }
+
+- id: file_cousin_chat
+  file: "Chats/chat_cousin.txt"
+  if_otto:                               # OTTO installed
+    - { id: F_cousin_share,   label: "Share with OTTO" }
+    - { id: F_cousin_private, label: "Keep private" }
+    - { id: F_cousin_delete,  label: "Delete" }
+  if_no_otto:
+    - { id: F_cousin_delete,  label: "Delete file" }
+    - { id: F_cousin_keep,    label: "Don't delete file" }
 ```
 
-The decision window accepts 2–4 options (or a checklist) and shows each option's `consequence` after the choice. Buttons are never disabled or moved, which follows guide §13.
+```yaml
+# ads.yaml: shown one by one, 1 s after the previous one is ignored; refusing all four is final
+- { id: A1, title: "Miss them?", text: "OTTO keeps the conversation going.", install: "Install", ignore: "Ignore" }
+- { id: A2, … }
+```
 
-### 3.6 The survey: `survey.yaml`
+Decision boxes take 2–4 options and show each option's `consequence` after the choice. Buttons are never disabled or moved, which follows guide §13. The exact keys above are a proposal and will be fixed when the dialogue box is built.
+
+### 3.7 The survey: `survey.yaml`
 
 ```yaml
 scale: ["Strongly disagree", "Disagree", "Neither", "Agree", "Strongly agree"]
@@ -251,16 +281,16 @@ questions:
   - id: S_B
     theme: B
     text: "Having access to someone's files does not mean being allowed to reuse them."
-  # … one per theme, written and checked by André and Balinha
+  # … one per theme. The proposal assigns the questionnaires to Rui (participant experience and evaluation).
 ```
 
-### 3.7 The research table: `reflection.csv`
+### 3.8 The research table: `reflection.csv`
 
 This is edited in Excel or Google Sheets and saved as CSV (UTF-8). There is **one row per option or action** that can appear in the reflection.
 
 | Column | Meaning | Example |
 |---|---|---|
-| `option_id` | must match an option in `decisions.yaml` / `chat.yaml`, or an action id below | `B_chats` |
+| `option_id` | must match an option in `decisions.yaml`, or an action id below | `F_cousin_share` |
 | `theme` | A–E | `B` |
 | `label` | how the choice is named in the reflection | "You shared the chat history" |
 | `dimensions` | framework dimensions (Spitale & Germani), separated by `;` | `Consentimento; Fontes de dados` |
@@ -273,7 +303,7 @@ This is edited in Excel or Google Sheets and saved as CSV (UTF-8). There is **on
 | `msg_company` | perspective of the service (OTTO as a company) | … |
 | `question` | open discussion question (used if this row ranks first) | "Does access mean permission?" |
 
-**Action ids** (not buttons, but recorded behaviour): `WILL_before_install`, `WILL_after_install`, `WILL_never`, `C_verify`, `E_changed_B`, `E_changed_D`.
+**Action ids** (not buttons, but recorded behaviour) are still to be decided, together with what is saved and sent (GRILL_ME Q92) and themes C–E. The earlier `WILL_*` ids are gone with the "Carry out the will" button. A likely one is `A_refused_all` (all four ads ignored).
 
 The checker reports unknown ids, missing rows for options in the game, and empty required cells.
 
@@ -288,20 +318,25 @@ state = {
   session:  { code: "K7Q2M9XH4TPA", run: 1, lang: "en", startedAt },
   profile:  { player: { name, pronouns }, friend: { name, pronouns } },  // LOCAL ONLY, never sent
   survey:   { S_A: 4, S_B: 5, S_C: 3, S_D: 2, S_E: 4 },
-  chapter:  "chapter_5",
-  flags:    ["will_read", "memory_claim_active"],
-  opened:   ["Documents/Digital_Will_Consent.pdf", …],
-  disk:     { deletedCategories: ["chats", "voice", "diary"] },          // after "Carry out the will"
+  objective: "go_through_files",
+  flags:    ["will_read"],
+  opened:   ["Documents/Important Stuff/Digital_Will_Consent.pdf", …],
+  unlocked: ["Chats/chat_cousin.txt", …],
+  deleted:  ["Chats/chat_cousin.txt"],
+  adsIgnored: 2,
+  ottoInstalled: true,
   decisions: {
-    A: { first: "A_install", final: "A_install" },
-    B: { first: ["B_photos","B_chats"], final: ["B_photos"] },          // changed at E
-    C: { first: "C_verify",  final: "C_verify" },
-    D: { first: "D_allow",   final: "D_limit" },
-    E: { first: "E_terminate", final: "E_terminate" }
+    A: "A_install",
+    B: "B_refuse",
+    file_cousin_chat: "F_cousin_delete"
+    // C, D, E: to be designed
   },
-  willCarriedOut: "after_install" | "before_install" | null
+  chatLog:  [ … ],                       // so a resumed run can redraw OTTO's chat
+  mainPartOver: false                    // true after the developers' "game over" message
 }
 ```
+
+The fields are a sketch: what is kept and sent is still to be decided (GRILL_ME Q92). The code's `GameState` (`src/engine/state.ts`) today has `chapter`, `granted`, `deletedCategories` and `willCarriedOut`, and decisions as `{ first, final }`; it is reshaped when the chapter-free flow is built.
 
 ### 4.2 How things connect
 
@@ -311,16 +346,18 @@ state = {
                                             ▼
                                      actions change state / open windows / notify
                                             │
-                     state saved to browser storage at each chapter start
+             full state saved to browser storage after each puzzle solved and each decision taken
 ```
 
-- **Resemblance level** = the number of granted categories that still exist on the disk, compared with the thresholds in `settings.yaml` (by default 0–1 low, 2–3 medium, 4+ high). It is recalculated whenever B changes or the will is carried out. It only changes which version of OTTO's line is shown. OTTO never becomes "magically aware" (guide §13).
-- **Resume:** a refresh resumes at the start of the current chapter. Exit, or finishing the reflection, wipes names and progress from the browser. Only the session code and run counter are kept, so a replay counts as `run: 2`. Replays skip consent and the survey; names are asked again.
+- **Resemblance level:** on hold (GRILL_ME Q82). The current code computes low / medium / high from granted categories; whether the game keeps it, and how the guide's "more data, more resemblance" (§13) is shown, is still open. OTTO never becomes "magically aware" (guide §13).
+- **Resume:** a refresh resumes from the last save (the last puzzle solved or decision taken). (Today only the session, names and chapter id are saved; see the persistence item in [TODO.md](TODO.md).) Shutting down early, or finishing the reflection, wipes names and progress from the browser, and the next visit starts anew. Only the session code and run counter are kept, so a replay counts as `run: 2`. Replays skip consent and the survey; names are asked again.
 
 ### 4.3 How the reflection is put together (fixed rules, no AI)
 
-1. Collect the player's **final** option ids plus the action ids (§3.7).
-2. Look up their rows in `reflection.csv`. Sort by `priority` (highest first), with ties in A→E order. Keep the **top 3**, or 2 when fewer exist (e.g. the refusal route: `A_decline` + `WILL_…`).
+The reflection is its own screen, outside the laptop, shown after the closing scene. Its look is still to be designed; its content follows guide §15–16:
+
+1. Collect the player's **final** option ids plus the action ids (§3.8).
+2. Look up their rows in `reflection.csv`. Sort by `priority` (highest first), with ties in A→E order. Keep the **top 3**, or 2 when fewer exist (e.g. the refusal route: the ads refused plus the file decisions).
 3. Show, in order:
    1. the decisions taken (`label`);
    2. the values affected (`dimensions` and `tier`);
@@ -340,6 +377,8 @@ The same choices always produce the same reflection, as guide §16 requires.
 3. **Research consent:** what is collected (§6.3), the provider and that it sees your IP address at network level, anonymity, withdrawal by code, an 18+ confirmation, and **Agree** / **Don't agree**. *Don't agree* ends without collecting anything.
 4. **Survey:** the 5 questions.
 5. **Setup:** your name and pronouns, your friend's name and pronouns.
+
+Then the story starts on the laptop's **lockscreen**, with Inês's intro as the protagonist's thoughts in the dialogue box. There is no parents' note.
 
 Draft texts for screens 2 and 3 will be written for the team to review. They are not legal advice.
 
@@ -369,6 +408,8 @@ The game talks to one small interface, `send(record)` / `withdraw(code)`. Two im
 **Recommendation: Supabase in the EU region.** Because of the pausing rule, create the project just before launch. During December collection, steady traffic keeps it active.
 
 ### 6.3 What is stored (one row per completed playthrough)
+
+**To be revised:** what is saved and sent is still to be decided (GRILL_ME Q92). The example below predates the second planning session: its B lists, C–E values and `will` field will change.
 
 ```json
 {
@@ -450,9 +491,9 @@ The game sends inserts with `Prefer: return=minimal`, so it never asks to read b
 ### 6.7 Analysis for the class discussion
 
 1. Export the table as CSV and keep `run = 1` for the main analysis.
-2. Use counts and percentages per option (A–E, each B category, verify vs not, will timing).
+2. Use counts and percentages per option (A–E and each file decision; the exact list follows the record once it is decided).
 3. Show survey answer distributions, and cross-tables of survey answer by final choice for the same theme. These are exploratory and descriptive only; no "consistency score".
-4. Count how many players changed B, C or D at E.
+4. Compare the OTTO route with the refusal route (how many players installed, and after how many ads).
 5. Code the free-text answers by theme by hand.
 
 A spreadsheet pivot table is enough. A short Python or R notebook is optional.
@@ -461,7 +502,7 @@ A spreadsheet pivot table is enough. A short Python or R notebook is optional.
 
 ## 7. Optional language-model layer (not in v1)
 
-OTTO's lines come from a `ResponseProvider` interface. v1 uses the **ScriptedProvider** (the chat.yaml text). A later **LocalModelProvider** could run a small model in a Web Worker (e.g. WebLLM or transformers.js on WebGPU). It would rewrite OTTO's scripted line in the friend's style using the text files the player opened, while replies stay choose-from-a-list, so the reflection logic stays deterministic.
+OTTO's lines come from a `ResponseProvider` interface. v1 uses the **ScriptedProvider** (the `otto.yaml` text). A later **LocalModelProvider** could run a small model in a Web Worker (e.g. WebLLM or transformers.js on WebGPU). It would rewrite OTTO's scripted line in the friend's style using the text files the player opened, while replies stay choose-from-a-list, so the reflection logic stays deterministic.
 
 Limits to know before adding it:
 - **Model size:** small chat models are hundreds of MB to a few GB, which means a long first load.
@@ -475,7 +516,8 @@ Limits to know before adding it:
 
 - **The laptop:** an original, late-90s/2000s-*inspired* desktop with bevelled grey windows, a taskbar, chunky icons and a soft wallpaper. It is deliberately **not** a copy of Windows (no Microsoft logos, icons or system texts). The OS name and colours live in `customization/theme.yaml`.
 - **OTTO:** a modern, clean, friendly product (logo, rounded chat bubbles, upbeat marketing copy) that looks newer than the old laptop. That contrast is the only "signal". The logo can be swapped later, for example for a mascot.
-- **Memories:** images and files marked `memory: true` open with a gentle faded/sepia style, to separate the friend's real material from OTTO's words. There are no glitches or horror effects.
+- **Memories:** images and files marked `memory: true` open with a gentle faded/sepia style, to separate the friend's real material from OTTO's words. Flashbacks in the dialogue box use the same sepia tint and a portrait of the friend chosen by pronoun (she / he / they), with a neutral silhouette when an image is missing; the art team decides how many to draw. There are no glitches or horror effects.
+- **Dialogue box and objective note:** the protagonist's thoughts, flashbacks, decision boxes and the developers' messages (labelled "From the developers", in their own colour) appear in a dialogue box; the current objective sits in a small note in the top-left corner.
 
 | Asset | Source | Licence |
 |---|---|---|
@@ -488,42 +530,12 @@ Each new asset added later goes into this table with its source and licence.
 
 ---
 
-## 9. Milestones (≈ 10 working days)
-
-| # | Milestone | Done when… | How to check |
-|---|---|---|---|
-| M0 | Project setup: Git repo, Vite, content build + checker skeleton, CSP | `npm run dev` shows an empty stage; `npm run check` runs | open the dev URL; edit a YAML file and see the checker react |
-| M1 | Desktop shell: scaler, icons, taskbar, windows (open, close, minimise, focus), Exit button | windows behave; stage scales | resize the browser and try full screen; under 1024 px the note appears |
-| M2 | Disk, explorer and viewers (text, document, image, audio, video) | the sample disk opens; unsupported files refuse | test file `Memórias/Férias_çãõ.txt` shows correctly; play an MP3 and an MP4 |
-| M3 | Engine: state, events, triggers, chapters, save/resume, tokens, notifications | a sample trigger chain runs from YAML | refresh mid-chapter to resume; switch pronouns and the text changes |
-| M4 | Screens before the laptop: language, warning, consent, survey, setup | the full pre-flow works; Exit wipes data | decline consent → nothing stored; Portuguese screens show accents |
-| M5 | OTTO and themes A–E, will action, memory style, closings | all routes playable with **placeholder text** | play the refusal route, the full route, and changing answers at E |
-| M6 | Reflection from `reflection.csv` + "you said / you did" + free text | the same choices give the same reflection | play the same route twice and compare |
-| M7 | Data: summary screen, LocalAdapter, chosen DB adapter, `db/schema.sql`, withdrawal | a row arrives; the client cannot read it; withdrawal deletes it | Network tab shows one request only; a manual read with the public key is refused; withdraw with the code |
-| M8 | `CONTENT_GUIDE.md`, `DEPLOY.md`, Portuguese structure check, playtest checklist | the team can edit and deploy without help | a teammate adds a file and a chat line by following the guide |
-
-The story team's real texts can replace the placeholders at any time from M3 onward without code changes.
-
----
-
-## 10. Open items and risks
-
-- **Database provider:** decide by ≈ 21 Nov (Supabase recommended).
-- **Hosting:** not chosen yet. On a free account, GitHub Pages publishes only from **public** repositories, which would make the whole script public. Cloudflare Pages works with **private** GitHub repositories on its free plan (500 builds/month). Both details come from the sources below; I have not tested them.
-- **Length:** the guide asks for 10–15 minutes including the reflection, and the writers will choose their own text length. The playtests in M5/M6 will time real runs; if a run is too long, it will show up there.
-- **Ethics:** check with the lecturer whether a public survey needs approval. The consent text is a draft, not legal advice.
-- **Placeholder content:** until Inês and Rui (story) and André and Balinha (research table) deliver, the game runs on placeholder text and placeholder research rows that are **not** scientifically validated.
-- **Later, if wanted:** an OTTO mascot, email or WhatsApp-style apps, the language-model layer, tests.
-
-## 11. What I could not verify / assumptions
+## 9. What I could not verify / assumptions
 
 - The Supabase SQL in §6.4 is a draft; insert-only and withdrawal will be tested in M7. Whether `return=minimal` inserts work with no select policy is believed but not yet tested.
 - I haven't checked Supabase's per-IP rate limits on its free tier; §6.5 does not rely on them.
 - WebGPU support across browsers (§7) has not been checked.
-- Assumed: a 5-point agree/disagree scale, worded by the research team; players get no personal data download (researchers export instead); at E, the review window lets the player re-answer B, C and D (for C, choosing "verify" there means opening the evidence file).
+- Assumed: a 5-point agree/disagree scale, worded by the research team; players get no personal data download (researchers export instead). Themes C, D and E are not designed yet (GRILL_ME Q83–Q85), so nothing here assumes how they work.
 
 **Sources checked (Nov 2026):**
 - [Supabase: project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
-- [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)
-- [GitHub community: Pages on private repos (Free plan)](https://github.com/orgs/community/discussions/22817)
-- [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits)
