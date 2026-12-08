@@ -1,6 +1,6 @@
 # The Icarus Dilemma — implementation status
 
-**Last updated:** 8 Dec 2026 (horror direction and the first play-test fixes, branch `horror-direction`). What each session did is in [SESSION_LOG.md](SESSION_LOG.md).
+**Last updated:** 8 Dec 2026 (second play-test of the team's new script, branch `horror-direction`, pushed to GitHub). What each session did is in [SESSION_LOG.md](SESSION_LOG.md).
 
 This file says what the prototype does today and where the code differs from the design. Everything left to do, including deadlines and open decisions, is in [TODO.md](TODO.md). Update both whenever a milestone moves.
 
@@ -55,9 +55,11 @@ npm run preview    # the built site at http://localhost:4173
 
 Updated 8 Dec 2026 (branch `horror-direction`). The flow, themes and endings are in [DESIGN.md](DESIGN.md) §0, and all are built. A run is saved at each decision, ad ignored and puzzle solved; a refresh restores it.
 
-**Checked in the browser (8 Dec):** scripted runs reached all three endings and the reflection, including four ads refused, folder access refused, a captcha cancelled and OTTO uninstalled, with no errors; `npm run build` passes. The scripts unlocked files and clicked through directly, so **nobody has yet played it by hand**: pacing, sounds, glitches, *Reduce flashing* and the *Uninstall* button in OTTO's header still need that.
+**Checked in the browser (8 Dec, before the team's new script):** scripted runs reached all three endings and the reflection, including four ads refused, folder access refused, a captcha cancelled and OTTO uninstalled, with no errors; `npm run build` passes. The scripts unlocked files and clicked through directly, so **nobody has yet played it by hand**: pacing, sounds, glitches, *Reduce flashing* and the *Uninstall* button in OTTO's header still need that.
 
-**After the first play-test (8 Dec):** six problems fixed (see [SESSION_LOG.md](SESSION_LOG.md)). Only the refuse-and-delete route was replayed afterwards.
+**After the team's new script (8 Dec):** ads, access refusal, theme C and the endings changed; scripted runs covered the main routes, and some edge cases are untested (see [SESSION_LOG.md](SESSION_LOG.md)).
+
+**After the second play-test (8 Dec):** ads, folder access, theme D, the uninstall plea and flashback portraits changed (see [SESSION_LOG.md](SESSION_LOG.md)).
 
 **Not done:** the Cloudflare functions are untested (until deployed, answers stay in the player's browser; open the game with `?export` to download them); English only; reflection rows not validated.
 

@@ -10,26 +10,23 @@
 # Theme B: asked once by OTTO's installer. The game needs it.
 - id: B
   title: "OTTO would like access to {friend.name}'s Photos, Notes and Music."
-  text: "OTTO uses them to learn how {friend.name} talked and what {friend.they} cared about."
+  text: "You are required to share some files first to initiate the experience."
   options:
     - { id: B_allow,  label: "Allow",       consequence: "OTTO can now read the Photos, Notes and Music folders." }
-    - { id: B_refuse, label: "Don't allow", consequence: "OTTO starts without them." }
 
-# Theme C: OTTO "remembers" something that never happened. Asked inside OTTO's chat.
+# Theme C: OTTO states something false. Asked inside OTTO's chat.
 - id: C
-  title: "Did that night really happen?"
+  title: "Is that true?"
   options:
-    - { id: C_believe,  label: "Believe it" }
-    - { id: C_question, label: "Question it" }
-    - { id: C_check,    label: "Check {friend.their} files" }
+    - { id: C_believe, label: "Believe it" }
+    - { id: C_check,   label: "Find the evidence" }
 
 # Theme D: how much OTTO may do on its own.
 - id: D
   title: "May OTTO message you whenever it likes?"
   options:
     - { id: D_allow, label: "Allow" }
-    - { id: D_open,  label: "Only when I open it" }
-    - { id: D_never, label: "Never" }
+    - { id: D_never, label: "Don't allow" }
 
 # Theme E: asked by the Uninstall button, and at the end of the OTTO route.
 - id: E

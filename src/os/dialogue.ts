@@ -1,6 +1,7 @@
 import { el, img } from '../dom';
 import { customAsset } from '../content/load';
-import type { Content, DecisionOption, DialogueLine, DialogueSpeaker, Profile } from '../content/types';
+import { portraitImg } from './portrait';
+import type { Content, DecisionOption, DialogueLine, DialogueSpeaker, Mood, Profile } from '../content/types';
 import { fill, uiText } from '../engine/text';
 
 export interface DialogueHost {
@@ -9,7 +10,7 @@ export interface DialogueHost {
   /** The label above a line. */
   speakerName(speaker: DialogueSpeaker): string;
   /** The friend's portrait for flashbacks, and the silhouette shown if it can't load. */
-  portrait(): { src: string; fallback: string };
+  portrait(mood?: Mood): { src: string; fallback: string };
 }
 
 export interface DecisionRequest {
@@ -33,9 +34,10 @@ export function dialogueHost(content: Content, profile: Profile): DialogueHost {
       : speaker === 'otto' ? content.theme.otto_name
       : speaker === 'imagined' ? ui('imagined')
       : ui('from_developers'),
-    portrait: () => {
+    portrait: (mood = 'normal') => {
       const fallback = customAsset(content.theme.portraits.silhouette);
-      const own = content.theme.portraits[profile.friend.pronouns];
+      const set = content.theme.portraits[profile.friend.pronouns];
+      const own = set?.[mood] ?? set?.normal;
       return { src: own ? customAsset(own) : fallback, fallback };
     },
   };
@@ -56,6 +58,8 @@ export class DialogueBox {
   private stopTyping: (() => void) | null = null;
   /** The background picture of the entry playing now, kept behind each line. */
   private scene: HTMLElement | null = null;
+  /** The friend, standing in the middle of the screen during a flashback. */
+  private sprite: HTMLImageElement | null = null;
 
   constructor(
     parent: HTMLElement,
@@ -88,6 +92,8 @@ export class DialogueBox {
     return this.enqueue(async () => {
       this.tintTarget?.classList.toggle('in-flashback', Boolean(options.flashback));
       this.scene = options.image ? this.sceneFor(options.image, Boolean(options.flashback)) : null;
+      // The friend is on screen from the first line, with the face of their first line.
+      if (options.flashback && lines.some((l) => l.speaker === 'friend')) this.setSprite(lines.find((l) => l.speaker === 'friend')?.mood);
       try {
         for (const line of lines) {
           if (this.closed) return;
@@ -95,6 +101,7 @@ export class DialogueBox {
         }
       } finally {
         this.scene = null;
+        this.sprite = null;
         this.tintTarget?.classList.remove('in-flashback');
       }
     });
@@ -109,9 +116,14 @@ export class DialogueBox {
     return scene;
   }
 
+  private setSprite(mood?: Mood): void {
+    const { src, fallback } = this.host.portrait(mood);
+    this.sprite = portraitImg(src, fallback, 'dlg-sprite', this.host.speakerName('friend'));
+  }
+
   /** Puts a box in the layer, keeping the background picture (if any) behind it. */
   private show(box: HTMLElement): void {
-    this.layer.replaceChildren(...(this.scene ? [this.scene] : []), box);
+    this.layer.replaceChildren(...[this.scene, this.sprite, box].filter((node) => node !== null));
   }
 
   /**
@@ -183,13 +195,10 @@ export class DialogueBox {
     return new Promise((resolve) => {
       const h = this.host;
       const box = el('div', `dlg-box dlg-${line.speaker}${flashback ? ' dlg-flashback' : ''}`);
-      if (line.speaker === 'friend' || line.speaker === 'imagined') {
-        const { src, fallback } = h.portrait();
-        const portrait = img(src, 'dlg-portrait', h.speakerName('friend'));
-        portrait.addEventListener('error', () => {
-          if (portrait.src !== new URL(fallback, document.baseURI).href) portrait.src = fallback;
-        });
-        box.append(portrait);
+      if (flashback && line.speaker === 'friend') this.setSprite(line.mood);
+      else if (line.speaker === 'friend' || line.speaker === 'imagined') {
+        const { src, fallback } = h.portrait(line.mood);
+        box.append(portraitImg(src, fallback, 'dlg-portrait', h.speakerName('friend')));
       }
       const main = el('div', 'dlg-main');
       const label = el('div', 'dlg-label', h.speakerName(line.speaker));

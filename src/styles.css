@@ -383,7 +383,13 @@ button { font: inherit; color: inherit; }
 }
 /* flashbacks: a sepia box and a sepia tint over the laptop */
 .dlg-flashback { background: rgba(78, 58, 34, 0.94); border-color: rgba(241, 223, 189, 0.45); color: #f6ead2; }
-.dlg-flashback .dlg-portrait { filter: sepia(0.6); }
+/* the friend standing in the middle of the screen, behind the box, as in a visual novel */
+.dlg-sprite {
+  position: absolute; left: 50%; bottom: 100px; height: calc(100% - 120px); max-width: 60%;
+  transform: translateX(-50%); object-fit: contain; object-position: center bottom;
+  filter: sepia(0.35) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
 .stage::before {
   content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 36px; z-index: 470;
   pointer-events: none; opacity: 0; transition: opacity 0.6s;
@@ -594,3 +600,16 @@ button { font: inherit; color: inherit; }
 .plain-card textarea { width: 100%; min-height: 70px; padding: 8px; font: inherit; border: 1px solid #bbb; border-radius: 6px; }
 .plain-card pre { padding: 10px; background: #f4f4f1; border-radius: 6px; font-size: 12px; overflow: auto; }
 .check-row { display: flex; gap: 8px; align-items: center; margin: 12px 0; }
+
+/* theme C: the path to the evidence */
+.guide { outline: 3px solid #ffd633; outline-offset: 2px; border-radius: 6px; animation: guide 1s ease-in-out infinite; }
+@keyframes guide { 50% { box-shadow: 0 0 14px 6px rgba(255, 214, 51, 0.8); } }
+.calm .guide { animation: none; }
+mark.evidence { background: #ffe14d; color: #111; padding: 1px 2px; }
+
+/* the finales */
+.objective.alarm { background: #c4000f; color: #fff; border-color: #ff6b6b; }
+.objective.alarm .objective-label { color: #ffe1e1; }
+.panic-layer, .accuse-layer { position: absolute; inset: 0 0 36px 0; z-index: 420; pointer-events: none; overflow: hidden; }
+.panic-layer .flash-word, .accuse-layer .flash-word { font-size: 24px; max-width: 520px; background: rgba(10, 0, 0, 0.85); padding: 4px 10px; }
+.objective.alarm { z-index: 430; }

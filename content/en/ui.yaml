@@ -56,6 +56,11 @@ setup_privacy: "You can invent both names. Names stay on this device and are nev
 setup_missing: "Please fill in both names."
 start: "Start"
 
+access_title: "OTTO"
+access_text: "OTTO wants to access the file “{file}”. Accept?"
+yes: "Yes"
+no: "No"
+
 imagined: "You imagine {friend.name} saying…"
 otto_uninstall: "Uninstall"
 shut_down_beg: "{friend.name}: “Please don't go yet. It's so dark when you close it.” Shut down the computer?"
@@ -66,7 +71,7 @@ corrupted_2: "We were friends!"
 
 warning_title: "Before you begin"
 warning_text: "This is a short horror game about death, grief and an AI that imitates someone who died. It has flashing images, screen glitches and unsettling sounds. You can leave at any time with Shut down."
-warning_fiction: "All people, files and messages are invented."
+warning_fiction: "The people, files and messages are invented, except for one article on the laptop about a real, published case (Project December)."
 reduce_flashing: "Reduce flashing"
 continue: "Continue"
 

@@ -47,13 +47,15 @@ const DEFAULT_CATEGORY = {
 const EVENTS = [
   'game_started', 'file_opened', 'window_closed', 'idle', 'decision_made', 'puzzle_opened',
   'puzzle_solved', 'ad_ignored', 'otto_installed', 'chat_finished', 'otto_removed', 'captchas_done',
+  'flag_set', 'all_fed', 'left_unfed',
 ];
 const ACTIONS = [
   'set_flag', 'set_objective', 'show_dialogue', 'open_app', 'open_file', 'close_app', 'notify',
   'start_chat', 'ask_decision', 'delete_file', 'play_sound', 'wait', 'set_closing_scene', 'end_main_part',
   'guess_code', 'glitch', 'run_captchas', 'corrupt_files',
+  'start_claim', 'accuse', 'offer_missing', 'panic', 'shut_down_now',
 ];
-const ACTIONS_WITHOUT_VALUE = ['end_main_part', 'run_captchas', 'corrupt_files'];
+const ACTIONS_WITHOUT_VALUE = ['end_main_part', 'run_captchas', 'corrupt_files', 'offer_missing', 'shut_down_now'];
 const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective', 'files_decided', 'chat_idle', 'main_part_over', 'chose', 'not_chose'];
 const BOOLEAN_CONDITIONS = ['otto_installed', 'files_decided', 'chat_idle', 'main_part_over'];
 const APPS = ['explorer', 'otto', 'otto_ad', 'rhythm_game'];
@@ -63,6 +65,7 @@ const BUILT_IN_DECISIONS = { A: ['A_install', 'A_refuse'] };
 const SOUNDS = ['chime', 'error', 'click', 'tap', 'glitch', 'drone', 'heartbeat'];
 const TOKEN_KEYS = ['name', 'they', 'them', 'their', 'theirs', 'themself', 'is', 'was', 'has'];
 const DIALOGUE_SPEAKERS = ['player', 'friend', 'otto', 'developers', 'imagined'];
+const MOODS = ['normal', 'happy', 'annoyed'];
 const CHAT_SPEAKERS = ['otto', 'friend', 'player'];
 const MAX_ADS = 4;
 
@@ -316,6 +319,14 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
       return;
     }
     switch (name) {
+      case 'start_claim':
+        for (const c of Array.isArray(value) ? value : [{}]) {
+          if (!otto[c?.chat]) report('error', where, `"start_claim" points to "${c?.chat}", which is not in otto.yaml.`);
+        }
+        break;
+      case 'accuse':
+        for (const p of value?.photos ?? []) if (!fileExists(p)) report('error', where, `"accuse" shows "${p}", which does not exist.`);
+        break;
       case 'wait':
         if (typeof value !== 'number' || value < 0) report('error', where, '"wait" needs a number of seconds, e.g. "- wait: 2".');
         break;
@@ -428,6 +439,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
     }
     for (const line of d.lines) {
       if (typeof line === 'string') continue;
+      if (line?.mood !== undefined && !MOODS.includes(line.mood)) report('error', where, `"${line.mood}" is not a mood. Moods: ${MOODS.join(', ')}.`);
       if (!line?.text) report('error', where, 'A line has no "text". Lines look like "- { speaker: player, text: "…" }" or just "- "…"".');
       if (line?.speaker !== undefined && !DIALOGUE_SPEAKERS.includes(line.speaker)) report('error', where, `"${line.speaker}" is not a speaker. Speakers: ${DIALOGUE_SPEAKERS.join(', ')}.`);
     }
@@ -451,7 +463,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
     if (!d.options && !(d.if_otto && d.if_no_otto)) report('error', where, 'A decision needs "options", or both "if_otto" (OTTO installed) and "if_no_otto".');
     for (const [key, options] of Object.entries(lists)) {
       if (!Array.isArray(options)) continue;
-      if (options.length < 2 || options.length > 4) report('error', where, `"${key}" needs between 2 and 4 options.`);
+      if (options.length < (d.id === 'B' ? 1 : 2) || options.length > 4) report('error', where, `"${key}" needs between 2 and 4 options.`);
       const ids = new Set();
       for (const o of options) {
         if (!o?.id || !o?.label) report('error', where, `Every option in "${key}" needs an "id" and a "label".`);
@@ -496,6 +508,13 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
         }
         continue;
       }
+      if (line && typeof line === 'object' && 'find_evidence' in line) {
+        const { file, highlight } = line.find_evidence ?? {};
+        const node = typeof file === 'string' ? disk[file.normalize('NFC')] : undefined;
+        if (!node) report('error', where, `"find_evidence" points to "${file}", which does not exist.`);
+        else if (!highlight || !(node.text ?? node.html ?? '').replaceAll('&#39;', "'").includes(highlight)) report('error', where, `"find_evidence": the text "${highlight}" is not in ${file}.`);
+        continue;
+      }
       if (line && typeof line === 'object' && 'show_dialogue' in line) {
         if (!dialogue[line.show_dialogue]) report('error', where, `"show_dialogue" points to "${line.show_dialogue}", which is not in dialogue.yaml.`);
         continue;
@@ -519,7 +538,7 @@ function normaliseDialogue(dialogue) {
   for (const d of Object.values(dialogue)) {
     const fallback = d.speaker ?? 'player';
     d.lines = (Array.isArray(d.lines) ? d.lines : []).map((line) =>
-      typeof line === 'string' ? { speaker: fallback, text: line } : { speaker: line?.speaker ?? fallback, text: String(line?.text ?? '') },
+      typeof line === 'string' ? { speaker: fallback, text: line } : { speaker: line?.speaker ?? fallback, text: String(line?.text ?? ''), mood: line?.mood },
     );
     d.flashback = Boolean(d.flashback);
     d.image = typeof d.image === 'string' && d.image.trim() ? customUrl(`${FLASHBACK_DIR}/${d.image.trim()}`) : null;
@@ -586,7 +605,7 @@ function checkSettings(s, report) {
 function checkTheme(theme, report) {
   const where = 'customization/theme.yaml';
   const entries = (group) => Object.entries(theme[group] ?? {}).map(([k, v]) => [`${group} → ${k}`, v]);
-  const files = { otto_logo: theme.otto_logo, ...Object.fromEntries([...entries('icons'), ...entries('portraits')]) };
+  const files = { otto_logo: theme.otto_logo, ...Object.fromEntries([...entries('icons'), ...entries('portraits').flatMap(([k, v]) => (v && typeof v === 'object' ? Object.entries(v).map(([m, f]) => [`${k} → ${m}`, f]) : [[k, v]]))]) };
   for (const [key, file] of Object.entries(files)) {
     if (!file) report('error', where, `"${key}" is empty.`);
     else if (!existsSync(path.join(CUSTOM_DIR, file))) report('error', where, `"${key}" points to "${file}", but that file does not exist in customization/.`);

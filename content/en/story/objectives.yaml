@@ -33,6 +33,17 @@
   idle_hint: "There are still things here it hasn't seen… Why am I thinking like that?"
   glitch: true
 
+# While checking OTTO's claim against the laptop's files (theme C).
+- id: find_evidence
+  text: "Find the evidence"
+  idle_hint: "Follow the highlighted icons."
+
+# The panic at the end of ending 2.
+- id: shut_down_now
+  text: "Shut down the computer"
+  alarm: true
+  glitch: true
+
 - id: shut_down
   text: "Shut down the computer"
   idle_hint: "I can shut the laptop down whenever I'm ready."

@@ -674,3 +674,20 @@ The user confirmed the shared understanding on 1 Dec 2026.
 | Endings | (1) refused or removed OTTO: silence (changed after play-testing, 8 Dec: no OTTO messages after a refusal; if every file was deleted, the friend as imagined says thank you; the “we saved your place” notification only after uninstalling); (2) kept OTTO but held something back: it follows you; (3) fed it everything: files distort, "I'm her" speech. Each then the reflection. |
 | Delivery | All built on 8 Dec on branch `horror-direction`, all text written by Claude in English for the team to edit; reflection rows marked not validated; Portuguese later. |
 | Saved data | Survey, decisions, ads ignored, minutes, ending, optional written answer. No names, pronouns or device details. May grow. |
+
+---
+
+# Fourth session: the team's new script (8 Dec 2026)
+
+**Wins over the third session where they differ.**
+
+| Q | Decision |
+|---|---|
+| Access refused | OTTO follows the script (general assistant, asks for files later). It no longer reads anything it was refused. |
+| Kept from the game | File choice after closing the file; the ad texts; the hints; thoughts after the chats; word-tile captchas. |
+| Captchas | OTTO announces "1 captcha" and waits for *OK*; the second and third are the sign that something is wrong. |
+| Ads | Without OTTO, a new ad after each deleted file. |
+| C | A false claim that matches what was fed, or about Project December if nothing was. *Believe it* / *Find the evidence* (guided). *Question it* is gone. |
+| Endings | 1: the script's four closing thoughts. 2 and 3: as in the script. |
+
+Changed after playing it (same day): ads follow every file decision; folder access is required (*Allow* only, replacing "Access refused" above); D is *Allow* / *Don't allow*; the uninstall plea is in OTTO's chat; flashbacks show a centred portrait by pronoun and mood.

@@ -1,6 +1,6 @@
 # The Icarus Dilemma — TODO
 
-**Last updated:** 8 Dec 2026 (horror direction built, first play-test fixes).
+**Last updated:** 8 Dec 2026 (the team's new script and its second play-test).
 
 Everything left to do for the project, in one list. Tick a box when the item is done. [STATUS.md](STATUS.md) describes what is built and where the code differs from the design; [DESIGN.md](DESIGN.md) describes the target game. The milestone labels (M0–M8) are the ones the other documents refer to.
 
@@ -16,6 +16,9 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [ ] Replay the install and uninstall routes after the play-test fixes
 - [ ] Consent text: add that the provider sees the IP address and that answers can be withdrawn by code
 - [ ] Research team validates `content/en/story/reflection.yaml` and the survey
+- [ ] Play the new routes by hand (SESSION_LOG, 8 Dec, team script): finales, evidence guides, late install, refresh mid-finale
+- [ ] Check the Project December summary against Fagone's Chronicle article
+- [ ] Decide the objective: keep *Feed all her data to OTTO*, or the script's flickering *Delete her data*
 - [ ] Cloudflare: create the D1 database from `db/schema.sql`, bind it as `DB`, deploy, test sending and withdrawing
 - [ ] Portuguese translation
 - [ ] Blog article (by 20 Dec): explain the horror direction and why a refusal still holds
@@ -56,13 +59,14 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 
 Everything in `content/` is placeholder until these arrive. Real texts can replace placeholders at any time without code changes.
 
-- [ ] Inês and Rui reword the lines listed in [STORY_CONFLICTS.md](STORY_CONFLICTS.md) and write the new text it lists (the refused-access OTTO opening, the *Delete / Don't delete* moments, the four ads, the developers' messages, the closing scenes).
+- [ ] Inês and Rui reword the lines listed in [STORY_CONFLICTS.md](STORY_CONFLICTS.md) and write the new text it lists (the *Delete / Don't delete* moments, the four ads, the developers' messages, the closing scenes).
 - [x] Story text for themes C, D and E (none exists yet).
 - [ ] The diary puzzle's code and hint (today a placeholder: the Sintra trip date, `1908`).
 - [ ] Replace the placeholder puzzle answers and names chosen in step 2: the album *Paper Lanterns* (and the wrong guess *Blue Hours*), the pet *Biscoito*, the band *The Quiet Tides*, the cousin *Marta*, the best friend *Bea*, the rhythm game *Beat Garden*. Each answer lives in a `locked:` block (`_meta.yaml`, or the lock screen's in `story/objectives.yaml`) and in the file or photo that gives it away.
 - [ ] More of OTTO's minor comments for free exploration (today one: the playlist; the Sintra photo stays silent on purpose), as `file_opened` + `first: true` triggers.
 - [ ] Confirm the source and licence of Inês's images now in the game (`customization/lockscreen.jpg`, `customization/portraits/female_happy.png`). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
-- [ ] Friend portraits for flashbacks: "she" uses Inês's `female_happy.png`; "he" and "they" still need one (the art team decides how many).
+- [x] Friend portraits for flashbacks by pronoun and mood.
+- [ ] Draw `female_normal.png` (the happy one stands in), and record the source and licence of the new portraits.
 - [ ] Flashback background pictures (the team will send them): put each in `customization/flashbacks/` and add `image: <file name>` to its entry in `story/dialogue.yaml`. Add each to the table in DESIGN §8 with its source and licence.
 - [ ] The confused thought after the will's wrong guess (`will_guess_wrong` in `story/dialogue.yaml`) is placeholder text: Inês's script has no line for it.
 - [ ] Research rows for `reflection.csv` (André Góis, Rafael Balinha). The placeholder rows are **not** scientifically validated.

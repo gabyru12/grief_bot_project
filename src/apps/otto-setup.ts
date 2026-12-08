@@ -16,13 +16,13 @@ const DONE_MS = 1200;
  * Themes A and B, coded (all text comes from ads.yaml, decisions.yaml and ui.yaml):
  *
  * - The ads: one at a time. "Install" and "Ignore" look the same and are never disabled.
- *   Each Ignore is saved ("ad_ignored") and brings the next ad 1 s later, once the dialogue
- *   box is free. Ignoring the last ad is decision A → A_refuse, which is final.
+ *   The first comes after the will; each later one after a file is decided. Ignoring the last
+ *   ad, or any ad once every file is decided, is decision A → A_refuse.
  * - Install is decision A → A_install. It opens the installer, which asks decision B once
  *   (Photos, Notes and Music as one group) in the dialogue box. Either answer installs OTTO
  *   ("otto_installed"); triggers.yaml picks the opening conversation from B.
  *
- * After a refresh, the saved event plays again, so the next ad or the installer comes back.
+ * After a refresh, the saved event plays again, so a due ad or the installer comes back.
  */
 export class OttoSetup {
   constructor(private game: Game) {}
@@ -37,7 +37,7 @@ export class OttoSetup {
 
   /** The coded part of the story, run before the writers' triggers for the same event. */
   handle(e: GameEvent): void {
-    if (e.event === 'ad_ignored') void this.nextAd();
+    if (e.event === 'decision_made' && String(e.decision).startsWith('file_')) this.afterFileDecision();
     else if (e.event === 'decision_made' && e.decision === 'A' && e.option === 'A_install') this.openInstaller();
     else if (e.event === 'decision_made' && e.decision === 'B') void this.finishInstall();
     else if (e.event === 'decision_made' && e.decision === 'E' && e.option === 'E_uninstall') this.game.uninstallOtto();
@@ -93,7 +93,7 @@ export class OttoSetup {
     if (g.state.decisions.A) return;
     g.wm.close(AD_ID, true);
     g.state.adsIgnored = index + 1;
-    if (g.state.adsIgnored >= g.content.ads.length) {
+    if (g.state.adsIgnored >= g.content.ads.length || g.filesDecided()) {
       g.state.decisions.A = 'A_refuse';
       g.checkpoint({ event: 'decision_made', decision: 'A', option: 'A_refuse' });
     } else {
@@ -101,17 +101,23 @@ export class OttoSetup {
     }
   }
 
-  /** The next ad, 1 s after the last one was dismissed and once the player's thoughts are read. */
+  /** Without OTTO, every file decision brings the next ad. Only ignoring an ad refuses OTTO. */
+  private afterFileDecision(): void {
+    const g = this.game;
+    if (!g.state.ottoInstalled && !g.state.decisions.A) void this.nextAd();
+  }
+
+  /** The next ad, once the player's thoughts are read. */
   private async nextAd(): Promise<void> {
     const g = this.game;
     const generation = g.generation;
-    await sleep(0); // let the triggers for "ad_ignored" queue their thoughts first
+    await sleep(0); // let the triggers for this event queue their thoughts first
     do {
       await g.dialogue.whenIdle();
       await sleep(1000);
     } while (g.dialogue.busy);
     if (generation !== g.generation || g.state.decisions.A || g.wm.has(AD_ID)) return;
-    this.showAd(g.state.adsIgnored);
+    this.showAd(Math.min(g.state.adsIgnored, g.content.ads.length - 1));
   }
 
   // ─── the installer (theme B) ──────────────────────────────────────────────

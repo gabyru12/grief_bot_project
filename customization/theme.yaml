@@ -24,11 +24,20 @@ icons:
   computer: icons/computer.svg
   power: icons/power.svg        # the Shut down button in the taskbar
 
-# The friend's portrait in flashbacks, chosen by the friend's pronouns.
-# Add she / he / they when the art team draws them; until then the silhouette is shown.
+# The friend's portraits in flashbacks, chosen by the friend's pronouns and the line's mood.
+# A missing set or mood falls back to "normal", then to the silhouette.
+# Transparent margins around a drawing are cut off by the game.
 portraits:
   silhouette: portraits/silhouette.svg
-  she: portraits/female_happy.png      # from Inês's branch
-  # she: portraits/friend_she.png
-  # he: portraits/friend_he.png
-  # they: portraits/friend_they.png
+  she:
+    normal: portraits/female_happy.png     # there is no female_normal.png yet
+    happy: portraits/female_happy.png
+    annoyed: portraits/female_annoyed.png
+  he:
+    normal: portraits/male_normal.png
+    happy: portraits/male_happy.png
+    annoyed: portraits/male_annoyed.png
+  they:
+    normal: portraits/nonbinary_normal.png
+    happy: portraits/nonbinary_happy.png
+    annoyed: portraits/nonbinary_annoyed.png

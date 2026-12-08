@@ -2,6 +2,7 @@ import { el, img, sleep } from '../dom';
 import type { ChatSpeaker } from '../content/types';
 import { STAGE_W } from '../os/stage';
 import type { Game } from '../game';
+import { findEvidence } from './evidence';
 
 const WINDOW_ID = 'otto';
 
@@ -77,6 +78,27 @@ export class OttoChat {
     void this.pump();
   }
 
+  /** Lets a conversation play again (the captcha lead-in, offered a second time). */
+  replay(id: string): void {
+    const chat = this.game.state.chat;
+    chat.started = chat.started.filter((c) => c !== id);
+    this.openAt(id);
+  }
+
+  /** OTTO's own lines outside any conversation (the plea against uninstalling). */
+  async say(lines: string[]): Promise<void> {
+    const g = this.game;
+    const generation = g.generation;
+    this.open();
+    for (const text of lines) {
+      await this.type('otto', text);
+      if (generation !== g.generation || !g.state.ottoInstalled) return;
+      g.state.chatLog.push({ speaker: 'otto', text });
+      this.render();
+    }
+    await sleep(900); // time to read before the decision box covers the screen
+  }
+
   /** After a refresh: carries on with the conversation that was playing. */
   resume(): void {
     const chat = this.game.state.chat;
@@ -121,6 +143,15 @@ export class OttoChat {
           await g.showDialogue(line.show_dialogue);
           if (generation !== g.generation) return;
           if (chat.active !== active) continue;
+          active.line += 1;
+          continue;
+        }
+
+        if ('find_evidence' in line) {
+          await findEvidence(g, line.find_evidence.file, line.find_evidence.highlight);
+          if (generation !== g.generation) return;
+          if (chat.active !== active) continue;
+          this.open();
           active.line += 1;
           continue;
         }

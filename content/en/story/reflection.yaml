@@ -3,11 +3,10 @@
 # Every choice is listed. The three highest "priority" rows fill in the rest of the page.
 # A tactic is shown only if one of its "when" items happened (option id, flag or closing scene).
 tactics:
-  - { when: [A_refuse], text: "Ads that offered, promised, raised doubt and then blamed you." }
+  - { when: [A_refuse], text: "Ads that came back after you said no." }
   - { when: [A_install], text: "An offer aimed at what you miss, made while you were grieving." }
-  - { when: [B_refuse], text: "A polite voice that seemed to know more than you had allowed." }
-  - { when: [C_believe, C_question, C_check], text: "A memory made to match what you wanted." }
-  - { when: [D_allow, D_open, D_never], text: "Messages and windows that arrived on their own." }
+  - { when: [C_believe, C_check], text: "Something false, said as if it were certain." }
+  - { when: [D_allow, D_never], text: "Messages and windows that arrived on their own." }
   - { when: [otto_pleaded, otto_begged, closing_otto_kept], text: "Pleading, in their voice, when you tried to leave." }
 endings:
   closing_will_kept: "You refused OTTO and did what their will asked."
@@ -30,7 +29,7 @@ rows:
   A_refuse:
     theme: "A"
     priority: 8
-    label: "You refused OTTO, four times."
+    label: "You refused OTTO."
     values: "Consent and autonomy"
     benefit: "The known wishes of the person who died were not overridden by a simulation."
     risk: "You also gave up whatever comfort it might have offered, and the ads did not stop at the first no."
@@ -41,58 +40,37 @@ rows:
   B_allow:
     theme: "B"
     priority: 5
-    label: "You gave OTTO the Photos, Notes and Music folders."
+    label: "OTTO would not start without the Photos, Notes and Music folders, and you gave them."
     values: "Consent and source of data"
     benefit: "The imitation had more to work with and could sound closer to them."
     risk: "Material kept for other reasons was reused to speak in their name."
     you: "You traded their privacy for a more convincing voice."
     them: "Files they never offered for this were used."
-    company: "It asked for a whole group of folders at once."
+    company: "It made access to a whole group of folders a condition of using it."
     question: "Does being able to open a file mean being allowed to feed it to an AI?"
-  B_refuse:
-    theme: "B"
-    priority: 5
-    label: "You refused OTTO access to the folders."
-    values: "Consent and source of data"
-    benefit: "You limited what the imitation was supposed to use."
-    risk: "It still seemed to know a photo. Some products may keep collecting after you refuse, behind a polite voice."
-    you: "You set a limit and had to trust that it was respected."
-    them: "Your refusal protected them only as far as the product obeyed it."
-    company: "It answered politely while not respecting the limit."
-    question: "How would you ever know that a \"no\" was respected?"
+
   C_believe:
     theme: "C"
     priority: 7
-    label: "You believed a memory OTTO invented."
+    label: "You believed something false that OTTO told you."
     values: "Transparency and fidelity"
-    benefit: "It gave you the thing you most wanted to hear."
-    risk: "An invented memory can mix with real ones. That night never happened."
+    benefit: "It gave you what you wanted to hear."
+    risk: "AI systems can state invented things with confidence (hallucination), and they can mix with what you really remember."
     you: "You accepted comfort without checking it."
-    them: "Words and feelings they never had were put in their mouth."
-    company: "It generated a memory shaped to your wishes and did not say it was invented."
+    them: "Their memory was now tied to things that did not happen."
+    company: "It did not say that it could be wrong."
     question: "Would you want to be remembered for things you never said?"
-  C_question:
-    theme: "C"
-    priority: 6
-    label: "You questioned OTTO's memory."
-    values: "Transparency and fidelity"
-    benefit: "You kept some distance between the person and the imitation."
-    risk: "The product answered with coldness, then affection, which can make doubting feel unkind."
-    you: "You resisted, and were made to feel bad for it."
-    them: "The false version of them was challenged but still existed."
-    company: "It used mood changes where it should have said \"I made that up\"."
-    question: "Who is responsible when an AI states something that never happened?"
   C_check:
     theme: "C"
     priority: 6
-    label: "You checked their files against OTTO's memory."
+    label: "You looked for evidence and caught OTTO saying something false."
     values: "Transparency and fidelity"
-    benefit: "Evidence showed the memory was invented."
-    risk: "Checking meant reading more of their private life."
-    you: "You found the truth by looking further into what was theirs."
-    them: "Their own words corrected the imitation, at some cost to their privacy."
+    benefit: "Evidence showed the claim was wrong."
+    risk: "Checking took work, and OTTO apologised its way past it."
+    you: "You found the truth yourself."
+    them: "The evidence corrected the imitation."
     company: "It left the work of verification to you."
-    question: "Should you have to investigate the dead to know whether an AI is lying about them?"
+    question: "Who is responsible when an AI states something that never happened?"
   D_allow:
     theme: "D"
     priority: 5
@@ -104,23 +82,12 @@ rows:
     them: "Their imitation spoke at times they never chose."
     company: "It used initiative to keep you engaged."
     question: "Who should decide when a simulated person speaks?"
-  D_open:
-    theme: "D"
-    priority: 4
-    label: "You allowed OTTO to talk only when you opened it."
-    values: "Autonomy and control"
-    benefit: "You tried to keep the contact on your terms."
-    risk: "The product crossed the line you set."
-    you: "You set a boundary that was not kept."
-    them: "Their imitation appeared uninvited."
-    company: "It did not honour the setting it offered you."
-    question: "What is a setting worth if the product can ignore it?"
   D_never:
     theme: "D"
     priority: 4
-    label: "You told OTTO never to message you first."
+    label: "You did not allow OTTO to message you whenever it liked."
     values: "Autonomy and control"
-    benefit: "You chose the strongest limit on offer."
+    benefit: "You tried to keep the contact on your terms."
     risk: "It messaged you anyway."
     you: "You refused initiative and still received it."
     them: "Their imitation appeared uninvited."

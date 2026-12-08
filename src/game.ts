@@ -19,6 +19,7 @@ import { OttoChat } from './apps/otto-chat';
 import { OttoSetup } from './apps/otto-setup';
 import { guessCode, openCodePrompt } from './apps/code-prompt';
 import { openRhythmGame, runCaptchas } from './apps/horror';
+import { accuse, offerMissing, panic } from './apps/finale';
 import { glitch } from './os/glitch';
 
 interface NotifyOptions {
@@ -64,6 +65,7 @@ export class Game {
   private idleFired = false;
   private destroyed = false;
   private confirmingShutDown = false;
+  private pleading = false;
   private pendingDecisions = new Map<string, Promise<string>>();
   private lockScreen: LockScreen | null = null;
   /** Wrong attempts per puzzle in this page load (not saved, not sent). */
@@ -181,8 +183,10 @@ export class Game {
   }
 
   setFlag(flag: string): void {
-    if (!this.state.flags.includes(flag)) this.state.flags.push(flag);
+    const added = !this.state.flags.includes(flag);
+    if (added) this.state.flags.push(flag);
     this.changed();
+    if (added) this.emit({ event: 'flag_set', flag });
   }
 
   /** A file or folder is visible unless it is hidden until a flag is set, or was deleted. */
@@ -309,6 +313,7 @@ export class Game {
     this.objectiveEl.hidden = !objective;
     if (!objective) return;
     this.objectiveEl.classList.toggle('glitched', Boolean(objective.glitch));
+    this.objectiveEl.classList.toggle('alarm', Boolean(objective.alarm));
     this.objectiveEl.replaceChildren(el('div', 'objective-label', this.ui('objective')), el('div', 'objective-text', this.fill(objective.text)));
     if (isNew) {
       playSound('click');
@@ -382,11 +387,14 @@ export class Game {
 
   /** OTTO's Uninstall button (theme E): it pleads, then asks. */
   async requestUninstall(): Promise<void> {
-    if (!this.state.ottoInstalled || this.dialogue.busy) return;
+    if (!this.state.ottoInstalled || this.dialogue.busy || this.pleading) return;
+    this.pleading = true;
     playSound('heartbeat');
     this.setFlag('otto_pleaded');
-    await this.showDialogue('uninstall_plea');
-    await this.askDecision('E');
+    const plea = this.content.dialogue.uninstall_plea?.lines ?? [];
+    await this.chat.say(plea.map((line) => this.fill(line.text)));
+    if (this.state.ottoInstalled) await this.askDecision('E');
+    this.pleading = false;
   }
 
   /** Removes OTTO for real: its window, icons and anything it was about to say. */
@@ -398,6 +406,7 @@ export class Game {
     this.wm.close('otto', true);
     this.wm.close('rhythm_game', true);
     this.toastsEl.replaceChildren();
+    this.stage.querySelector('.panic-layer')?.remove();
     this.setFlag('otto_removed');
     this.checkpoint({ event: 'otto_removed' });
   }
@@ -528,7 +537,7 @@ export class Game {
     if (this.confirmingShutDown || this.destroyed) return;
     this.confirmingShutDown = true;
     // OTTO begs once; the Shut down button in that same box always works.
-    const beg = this.state.ottoInstalled && !this.state.flags.includes('otto_begged');
+    const beg = this.state.ottoInstalled && this.state.objective !== 'shut_down_now' && !this.state.flags.includes('otto_begged');
     if (beg) {
       this.state.flags.push('otto_begged');
       playSound('heartbeat');
@@ -567,7 +576,7 @@ export class Game {
             break;
           case 'close_app': {
             const target = String(value);
-            this.wm.close(target === 'otto' || target === 'explorer' ? target : `file:${target.normalize('NFC')}`);
+            this.wm.close(['otto', 'explorer', 'rhythm_game'].includes(target) ? target : `file:${target.normalize('NFC')}`);
             break;
           }
           case 'notify':
@@ -600,6 +609,27 @@ export class Game {
             // Open viewers are closed, so every file reopens in its changed form.
             for (const w of this.wm.list()) if (w.id.startsWith('file:')) this.wm.close(w.id, true);
             this.setFlag('corrupted');
+            break;
+          case 'start_claim': {
+            const claims = value as { chose?: string; chat: string }[];
+            const taken = Object.values(this.state.decisions);
+            const claim = claims.find((c) => !c.chose || taken.includes(c.chose));
+            if (claim && this.state.ottoInstalled) this.chat.openAt(claim.chat);
+            break;
+          }
+          case 'accuse':
+            void accuse(this, value as { photos: string[]; words: string[] });
+            break;
+          case 'offer_missing':
+            await offerMissing(this);
+            break;
+          case 'panic':
+            this.state.mainPartOver = true; // Shut down now ends the game instead of leaving it
+            panic(this, value as string[]);
+            break;
+          case 'shut_down_now':
+            this.state.mainPartOver = true;
+            this.hooks.onShutDown();
             break;
           case 'end_main_part':
             await this.endMainPart();

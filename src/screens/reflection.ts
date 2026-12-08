@@ -43,9 +43,6 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
     section(ui('reflection_them'), list(top.map((r) => r.them)));
     section(ui('reflection_company'), list(top.map((r) => r.company)));
   }
-  // A refused folder that was "noticed" anyway is always worth saying.
-  const harvest = content.reflection.rows.B_refuse;
-  if (state.decisions.B === 'B_refuse' && harvest && !top.includes(harvest)) card.append(el('p', undefined, f(harvest.risk)));
   const happened = new Set([...Object.values(state.decisions), ...state.flags, state.closingScene ?? '']);
   const tactics = content.reflection.tactics.filter((t) => t.when.some((w) => happened.has(w)));
   if (tactics.length) section(ui('reflection_tactics'), list(tactics.map((t) => t.text)));

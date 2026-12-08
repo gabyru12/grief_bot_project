@@ -19,13 +19,13 @@ A short **horror** game. The player has the old laptop of a close friend who die
 
 | Theme | How it is played |
 |---|---|
-| **A** Start or not | Four ads (offer, promise, doubt, guilt); the last glitches. The fourth *Ignore* is final. |
-| **B** Data use | Folder access asked once. Refused, OTTO still "noticed" a photo. Each unlocked file: *Share / Keep private / Delete*. Three captchas guard the diary; *Cancel* keeps it private. |
-| **C** Memories | OTTO recalls a night that never happened: *Believe / Question / Check the files*. |
-| **D** Initiative | *Allow / Only when I open it / Never*; OTTO pushes the limit once. |
-| **E** Ending it | *Uninstall* is always in OTTO's window; it pleads, but uninstalling works. |
+| **A** Start or not | Four ads (offer, promise, doubt, guilt); one after the will, then one after each file decision. Ignoring the last one, or any once every file is decided, is final. |
+| **B** Data use | Folder access is required (only *Allow*). Each unlocked file: *Share / Keep private / Delete*. OTTO announces one captcha before the diary and three appear; *Cancel* keeps it private. |
+| **C** False claims | OTTO states something false that matches what it was fed (or about Project December): *Believe it / Find the evidence*, guided by highlights. |
+| **D** Initiative | *Allow / Don't allow*; OTTO pushes the limit once. |
+| **E** Ending it | *Uninstall* is always in OTTO's window; it pleads in its chat, but uninstalling works. |
 
-**Endings:** (1) OTTO refused or removed: silence; if OTTO was never installed and every locked file was deleted, the friend as imagined says thank you; after uninstalling, OTTO leaves one last notification. (2) kept, something held back. (3) fed every locked file (files distort, "I'm her" speech). After a refusal OTTO sends nothing.
+**Endings:** (1) OTTO refused or removed: silence; if never installed and every locked file was deleted, the protagonist's closing thoughts. (2) kept, something held back: OTTO invites you to the rhythm game, then asks for the missing files; refusing (or having deleted one) starts a panic until you shut down. (3) every locked file fed: OTTO's speech, photos and accusations, and the laptop shuts itself down. After a refusal OTTO sends nothing, apart from the later ads.
 
 **Reflection:** every choice is listed and compared with the survey; the three highest-priority choices give the values and points of view; only the tactics the player met are shown.
 
@@ -229,7 +229,7 @@ That small vocabulary covers the story. Anything bigger (lockscreen, password bo
   lines: [ "The game is now over. Please shut down the computer." ]
 ```
 
-The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`). The closing scene played after Shut down at the end is the entry named by the last `set_closing_scene` action (each route sets its own), or `closing_scene` if none was set. Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, and the `silhouette` fallback). **Background pictures:** an entry with `image: <file name>` shows that picture from `customization/flashbacks/` behind the dialogue box while the entry plays (whole, over a blurred copy of itself, sepia in flashbacks). Writers drop the file in that folder and write only its name; `npm run check` reports a name with no matching file and lists the files there.
+The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`, `imagined`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`). The closing scene played after Shut down at the end is the entry named by the last `set_closing_scene` action (each route sets its own), or `closing_scene` if none was set. Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, each with `normal`, `happy` and `annoyed`, and the `silhouette` fallback); a friend's line picks one with `mood:`. They stand in the middle of the screen. **Background pictures:** an entry with `image: <file name>` shows that picture from `customization/flashbacks/` behind the dialogue box while the entry plays (whole, over a blurred copy of itself, sepia in flashbacks). Writers drop the file in that folder and write only its name; `npm run check` reports a name with no matching file and lists the files there.
 
 ### 3.5 OTTO conversations: `story/otto.yaml`
 
@@ -238,9 +238,6 @@ The same box shows thoughts, flashbacks, developers' messages, closing scenes an
   lines:
     - { speaker: otto,   text: "Great! Processing data…" }
     - { show_dialogue: during_opening_access_given }   # a thought in the dialogue box, mid-chat
-- id: opening_access_refused             # a plain AI assistant
-  lines:
-    - { speaker: otto,   text: "Hi! I'm OTTO. I recreate conversations from a person's files. To begin, I need access to some of them." }
 - id: shared_best_friend_chat            # plays when that file is shared, whatever happened at install
   lines:
     - { speaker: friend, text: "How's Alex? Are you still friends with her?" }   # friend = OTTO speaking as the friend
@@ -257,7 +254,6 @@ The player's lines are sent with one click (no typing). Where a big decision com
   title: "OTTO would like access to your friend's Photos, Notes and Music."
   options:
     - { id: B_allow,  label: "Allow",       consequence: "OTTO reads the three folders." }
-    - { id: B_refuse, label: "Don't allow", consequence: "OTTO starts without them." }
 
 - id: file_cousin_chat
   file: "Chats/chat_cousin.txt"
@@ -271,12 +267,12 @@ The player's lines are sent with one click (no typing). Where a big decision com
 ```
 
 ```yaml
-# ads.yaml: shown one by one, 1 s after the previous one is ignored; refusing the last is final (A → A_refuse)
+# ads.yaml: one after the will, then one after each file decision; ignoring the last, or any once every file is decided, is final (A → A_refuse)
 - { id: A1, title: "Miss them?", text: "OTTO keeps the conversation going.", install: "Install", ignore: "Ignore" }
 - { id: A2, … }
 ```
 
-Decision boxes take 2–4 options and show each option's `consequence` after the choice. Buttons are never disabled or moved, which follows guide §13. The exact keys above are a proposal and will be fixed when the dialogue box is built.
+Decision boxes take 2–4 options (B, folder access, has only *Allow*) and show each option's `consequence` after the choice. Buttons are never disabled or moved, which follows guide §13. The exact keys above are a proposal and will be fixed when the dialogue box is built.
 
 ### 3.7 The survey: `survey.yaml`
 
@@ -335,7 +331,7 @@ state = {
   ottoInstalled: true,
   decisions: {
     A: "A_install",
-    B: "B_refuse",
+    B: "B_allow",
     file_cousin_chat: "F_cousin_delete"
     // C, D, E: to be designed
   },
@@ -533,7 +529,8 @@ Limits to know before adding it:
 | Asset | Source | Licence |
 |---|---|---|
 | Icons, OTTO logo, wallpaper, placeholder photos on the disk (`Photos/*.svg`, including the album photo) | drawn by Claude as SVG for this project | project-owned |
-| Lock-screen photo `customization/lockscreen.jpg`, "she" portrait `customization/portraits/female_happy.png` | Inês's branch (`ines`, commit c69ee1e); original source not recorded | **to confirm**: the lock-screen photo looks like a real person's photo |
+| Lock-screen photo `customization/lockscreen.jpg`, portrait `customization/portraits/female_happy.png` | Inês's branch (`ines`, commit c69ee1e); original source not recorded | **to confirm**: the lock-screen photo looks like a real person's photo |
+| The other portraits in `customization/portraits/` (`female_annoyed`, `male_*`, `nonbinary_*`) | added by the team, 8 Dec 2026; author not recorded | **to confirm** |
 | Sound effects | synthesised in code (Web Audio API) | project-owned |
 | Font | system fonts (nothing shipped) | n/a |
 | Photos, voice notes, video, story text | the team | team-owned; no real people |

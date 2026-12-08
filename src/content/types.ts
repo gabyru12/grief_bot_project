@@ -61,9 +61,13 @@ export interface Trigger {
 /** dialogue.yaml: thoughts, flashbacks, developers' messages, closing scenes. */
 export type DialogueSpeaker = 'player' | 'friend' | 'otto' | 'developers' | 'imagined';
 
+export type Mood = 'normal' | 'happy' | 'annoyed';
+
 export interface DialogueLine {
   speaker: DialogueSpeaker;
   text: string;
+  /** Which portrait of the friend to show (flashbacks). */
+  mood?: Mood;
 }
 
 export interface Dialogue {
@@ -149,7 +153,9 @@ export type ChatLineDef =
   | { speaker: ChatSpeaker; text: string }
   | { ask_decision: string; next?: Record<string, string> }
   /** A dialogue.yaml entry (e.g. a thought) played in the dialogue box mid-chat. */
-  | { show_dialogue: string };
+  | { show_dialogue: string }
+  /** Theme C: guide the player to a file and highlight a passage. */
+  | { find_evidence: { file: string; highlight: string } };
 
 export interface Conversation {
   id: string;
@@ -161,6 +167,8 @@ export interface Objective {
   id: string;
   text: string;
   idle_hint?: string;
+  /** The note turns bright red. */
+  alarm?: boolean;
   /** The note glitches when this objective appears. */
   glitch?: boolean;
 }
@@ -176,7 +184,7 @@ export interface Theme {
   otto_logo: string;
   colors: Record<string, string>;
   icons: Record<string, string>;
-  portraits: Partial<Record<Pronouns, string>> & { silhouette: string };
+  portraits: Partial<Record<Pronouns, Partial<Record<Mood, string>>>> & { silhouette: string };
 }
 
 export interface Content {

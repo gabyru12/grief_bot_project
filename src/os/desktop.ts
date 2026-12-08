@@ -28,6 +28,7 @@ export function renderDesktop(game: Game, root: HTMLElement): void {
   for (const item of items) {
     const button = el('button', 'desk-icon');
     button.append(img(item.icon), el('span', undefined, item.label));
+    if (item === items[0]) button.dataset.guide = 'laptop';
     button.addEventListener('click', () => {
       root.querySelectorAll('.desk-icon.selected').forEach((n) => n.classList.remove('selected'));
       button.classList.add('selected');

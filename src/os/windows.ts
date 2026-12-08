@@ -63,6 +63,11 @@ export class WindowManager {
     return this.wins.has(id);
   }
 
+  /** The window's element, while it is open. */
+  element(id: string): HTMLElement | null {
+    return this.wins.get(id)?.el ?? null;
+  }
+
   /** True while a message box is open. */
   hasModal(): boolean {
     return [...this.wins.values()].some((w) => w.opts.modal);

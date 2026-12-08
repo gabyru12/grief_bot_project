@@ -40,6 +40,11 @@ export class Explorer {
     this.go(path, path !== this.path);
   }
 
+  /** The folder shown now ('' is the top). */
+  get current(): string {
+    return this.path;
+  }
+
   private go(path: string, remember = true): void {
     if (remember) this.history.push(this.path);
     this.path = path;
@@ -71,6 +76,7 @@ export class Explorer {
     });
     const up = el('button', 'btn', `↑ ${g.ui('up')}`);
     up.disabled = this.path === '';
+    up.classList.add('explorer-up');
     up.addEventListener('click', () => {
       const parent = this.path.includes('/') ? this.path.slice(0, this.path.lastIndexOf('/')) : '';
       this.go(parent);
@@ -85,6 +91,7 @@ export class Explorer {
     for (const child of visible) {
       const item = el('button', `file-item${g.isLocked(child) ? ' locked' : ''}`);
       item.title = child.name;
+      item.dataset.path = child.path;
       item.append(img(g.iconFor(child)), el('span', undefined, child.name));
       const open = () => (child.type === 'folder' ? this.go(child.path) : g.openFile(child.path));
       item.addEventListener('click', () => {

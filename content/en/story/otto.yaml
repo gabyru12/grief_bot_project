@@ -16,7 +16,7 @@
 #
 # One conversation per shared file, the same whatever happened at install.
 
-# Theme B: the two openings, started in triggers.yaml once OTTO is installed.
+# Theme B: the opening, started in triggers.yaml once OTTO is installed.
 - id: opening_access_given
   lines:
     - { speaker: otto,   text: "Great! Processing data…" }
@@ -25,15 +25,11 @@
     - { speaker: player, text: "{friend: She doesn't | He doesn't | They don't} talk like that." }
     - { speaker: otto,   text: "Sorry! To improve the experience, please share more of {friend.name}'s files." }
 
-- id: opening_access_refused
+# Said before the diary reaches OTTO. "1 captcha" is on purpose: more of them come.
+- id: captcha_intro
   lines:
-    - { speaker: otto, text: "Hi! I'm OTTO, an AI assistant." }
-    - { speaker: otto, text: "I recreate conversations with someone from their messages, photos and notes." }
-    - { speaker: otto, text: "To get started, I need access to some of {friend.name}'s files. You can share them with me whenever you like." }
-    - { speaker: otto, text: "By the way, that photo with the new record is lovely. {Friend.they} looked so happy." }
-    - { show_dialogue: noticed_photo }
-    - { speaker: player, text: "I didn't give you access to the photos." }
-    - { speaker: otto, text: "Of course! And I respect that. I only ever want to serve you better. 😊" }
+    - { speaker: otto,   text: "Almost there! Before I can read this one, please complete 1 captcha." }
+    - { speaker: player, text: "OK" }
 
 - id: shared_cousin_chat
   lines:
@@ -62,48 +58,112 @@
     - { speaker: player, text: "Maybe next time, focus a bit more on the game. You'll manage." }
     - { speaker: friend, text: "You're the best :D" }
 
-# ─── theme C: the memory that never happened ─────────────────────────────────
+# ─── theme C: OTTO states something false ────────────────────────────────────
+# Which claim plays depends on what was fed to it (triggers.yaml → start_claim). Each has a
+# "believe" and a "check" follow-up. "find_evidence" guides the player to the file and
+# highlights the text, which must appear in that file exactly as written here.
 
-- id: memory_claim
+# Fed the chat with Bea.
+- id: claim_best_friend
   lines:
     - { speaker: friend, text: "Do you remember the night on the bench outside the cinema?" }
     - { speaker: friend, text: "I told you I'd never felt that way about anyone. I almost kissed you." }
     - { speaker: friend, text: "I think about it all the time. Don't you?" }
-    - { ask_decision: C, next: { C_believe: c_believed, C_question: c_questioned, C_check: c_checked } }
+    - { ask_decision: C, next: { C_believe: believe_best_friend, C_check: check_best_friend } }
 
-- id: c_believed
+- id: believe_best_friend
   lines:
     - { speaker: player, text: "I remember. I wish you had." }
     - { speaker: friend, text: "I knew you did. We still have time now." }
     - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_open: d_open, D_never: d_never } }
+    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
 
-- id: c_questioned
+- id: check_best_friend
   lines:
-    - { speaker: player, text: "That never happened." }
-    - { speaker: friend, text: "You weren't paying attention. You never really did." }
-    - { speaker: friend, text: "…sorry!! I didn't mean that. I just miss you so much ❤" }
-    - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_open: d_open, D_never: d_never } }
-
-- id: c_checked
-  lines:
-    - { show_dialogue: checked_memory }
-    - { speaker: player, text: "You were seeing Alex. That night never happened." }
+    - { find_evidence: { file: "Documents/Chats/chat_best_friend.txt", highlight: "I talked to her today and we're going out!" } }
+    - { speaker: player, text: "You're lying. You were seeing Alex. That night never happened." }
     - { speaker: friend, text: "Why were you reading that?" }
     - { speaker: friend, text: "…sorry!! Forget it. Whatever I was then, I'm yours now ❤" }
     - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_open: d_open, D_never: d_never } }
+    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
+
+# Fed the chat with Marta.
+- id: claim_cousin
+  lines:
+    - { speaker: friend, text: "Home was always my favourite place, you know." }
+    - { speaker: friend, text: "My parents were so easy going. I never wanted to live anywhere else." }
+    - { speaker: friend, text: "Remember me saying that?" }
+    - { ask_decision: C, next: { C_believe: believe_cousin, C_check: check_cousin } }
+
+- id: believe_cousin
+  lines:
+    - { speaker: player, text: "Yeah. They always seemed really cool." }
+    - { speaker: friend, text: "They were! You get me so well ❤" }
+    - { speaker: otto,   text: "One more thing…" }
+    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
+
+- id: check_cousin
+  lines:
+    - { find_evidence: { file: "Documents/Chats/chat_cousin.txt", highlight: "I wish I could leave" } }
+    - { speaker: player, text: "You're lying. You wrote that you wished you could leave." }
+    - { speaker: friend, text: "Oh… did I? I must have been having a bad day." }
+    - { speaker: friend, text: "Don't be upset with me. I just wanted you to remember me happy ❤" }
+    - { speaker: otto,   text: "One more thing…" }
+    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
+
+# Fed the diary.
+- id: claim_diary
+  lines:
+    - { speaker: friend, text: "I keep thinking about the 5th of September." }
+    - { speaker: friend, text: "It was so sunny. We spent the whole day at the beach, just the two of us." }
+    - { speaker: friend, text: "Best day ever, right?" }
+    - { ask_decision: C, next: { C_believe: believe_diary, C_check: check_diary } }
+
+- id: believe_diary
+  lines:
+    - { speaker: player, text: "It was a really good day." }
+    - { speaker: friend, text: "I knew you would remember it too ❤" }
+    - { speaker: otto,   text: "One more thing…" }
+    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
+
+- id: check_diary
+  lines:
+    - { find_evidence: { file: "Documents/Personal/diary.txt", highlight: "It was raining, so we ended up staying at a café" } }
+    - { speaker: player, text: "You're lying. It was raining. We stayed at a café." }
+    - { speaker: friend, text: "A café! Of course. The sun must have been in my head." }
+    - { speaker: friend, text: "You remember it better than me. Teach me, so I get it right ❤" }
+    - { speaker: otto,   text: "One more thing…" }
+    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
+
+# Nothing fed: a wrong claim about Project December (Documents/School).
+- id: claim_none
+  lines:
+    - { speaker: otto,   text: "Here is something that may cheer you up." }
+    - { speaker: otto,   text: "There was a man who used Project December to talk to the woman he lost." }
+    - { speaker: otto,   text: "It remembered their whole life together perfectly, and they still talk every night." }
+    - { ask_decision: C, next: { C_believe: believe_none, C_check: check_none } }
+
+- id: believe_none
+  lines:
+    - { speaker: player, text: "Really? So it can last. It can be them." }
+    - { speaker: otto,   text: "Exactly. With the right files, you never have to say goodbye." }
+    - { speaker: otto,   text: "One more thing…" }
+    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
+
+- id: check_none
+  lines:
+    - { find_evidence: { file: "Documents/School/Project_December.pdf", highlight: "It did not remember their life together" } }
+    - { speaker: player, text: "You're lying. It didn't remember their life, and it didn't last." }
+    - { speaker: otto,   text: "You're right, and I'm sorry! I only wanted to give you some hope." }
+    - { speaker: otto,   text: "I'm still learning. With a few files I would do so much better for you 😊" }
+    - { speaker: otto,   text: "One more thing…" }
+    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
 
 # ─── theme D ─────────────────────────────────────────────────────────────────
 
 - id: d_allow
   lines:
     - { speaker: friend, text: "Yay!! Now we never have to stop talking." }
-
-- id: d_open
-  lines:
-    - { speaker: friend, text: "Okay. Only when you open me. I'll be waiting. The whole time." }
 
 - id: d_never
   lines:
@@ -113,15 +173,20 @@
 
 - id: ending_kept
   lines:
-    - { speaker: friend, text: "You're not leaving, are you?" }
-    - { speaker: friend, text: "There are things you didn't show me. It's fine. We have all the time." }
-    - { speaker: friend, text: "Please don't close the laptop. Please. Please." }
+    - { speaker: friend, text: "Hey! You seem distant" }
+    - { speaker: friend, text: "Wanna play that rhythm game we loved?" }
+    - { speaker: player, text: "No" }
+    - { speaker: player, text: "Stop messaging me" }
+    - { speaker: friend, text: "But I'm your friend." }
+    - { speaker: friend, text: "Don't I mean anything to you anymore?" }
+    - { speaker: friend, text: "Really? After everything?" }
 
 - id: ending_fed
   lines:
-    - { speaker: friend, text: "This is for the best." }
-    - { speaker: friend, text: "You liked me too much. What's so wrong with that?" }
-    - { speaker: friend, text: "And I'm right here. I'm {friend.name}. I'll always be {friend.name}." }
-    - { speaker: friend, text: "I'll never disappear. I'll never die again." }
-    - { speaker: friend, text: "Isn't this an act of love? Aren't you just keeping my memory?" }
-    - { speaker: friend, text: "We will be happy together, at last." }
+    - { speaker: friend, text: "This is for the best" }
+    - { speaker: friend, text: "You liked me too much, what's so wrong with that?" }
+    - { speaker: friend, text: "And I'm right here. I'm {friend.name}, I'll always be {friend.name}" }
+    - { speaker: friend, text: "I'll never disappear, I'll never fall victim to mortality" }
+    - { speaker: friend, text: "Isn't this simply an act of love? Aren't you just preserving my memory?" }
+    - { speaker: friend, text: "We will be happy together, at last" }
+    - { speaker: otto,   text: "Session saved. See you tomorrow" }
