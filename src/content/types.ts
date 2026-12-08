@@ -59,7 +59,7 @@ export interface Trigger {
 }
 
 /** dialogue.yaml: thoughts, flashbacks, developers' messages, closing scenes. */
-export type DialogueSpeaker = 'player' | 'friend' | 'otto' | 'developers';
+export type DialogueSpeaker = 'player' | 'friend' | 'otto' | 'developers' | 'imagined';
 
 export interface DialogueLine {
   speaker: DialogueSpeaker;
@@ -101,6 +101,45 @@ export interface Ad {
   text: string;
   install: string;
   ignore: string;
+  glitch?: boolean;
+}
+
+/** captchas.yaml: shown before the diary reaches OTTO. */
+export interface Captcha {
+  id: string;
+  title: string;
+  tiles: string[];
+  confirm: string;
+  /** Words flashed over the screen after confirming. */
+  flashes?: string[];
+  /** A dialogue.yaml entry played afterwards. */
+  dialogue?: string;
+}
+
+/** survey.yaml */
+export interface Survey {
+  scale: string[];
+  questions: { id: string; theme: string; text: string }[];
+}
+
+/** reflection.yaml: one row per option id. */
+export interface ReflectionRow {
+  theme: string;
+  priority: number;
+  label: string;
+  values: string;
+  benefit: string;
+  risk: string;
+  you: string;
+  them: string;
+  company: string;
+  question: string;
+}
+
+export interface Reflection {
+  rows: Record<string, ReflectionRow>;
+  endings: Record<string, string>;
+  tactics: string[];
 }
 
 /** otto.yaml */
@@ -122,6 +161,8 @@ export interface Objective {
   id: string;
   text: string;
   idle_hint?: string;
+  /** The note glitches when this objective appears. */
+  glitch?: boolean;
 }
 
 export interface Settings {
@@ -151,6 +192,9 @@ export interface Content {
   ads: Ad[];
   otto: Record<string, Conversation>;
   objectives: Record<string, Objective>;
+  captchas: Captcha[];
+  survey: Survey;
+  reflection: Reflection;
 }
 
 export interface Person {

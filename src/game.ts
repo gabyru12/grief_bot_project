@@ -18,6 +18,8 @@ import { openFileWindow } from './apps/viewers';
 import { OttoChat } from './apps/otto-chat';
 import { OttoSetup } from './apps/otto-setup';
 import { guessCode, openCodePrompt } from './apps/code-prompt';
+import { openRhythmGame, runCaptchas } from './apps/horror';
+import { glitch } from './os/glitch';
 
 interface NotifyOptions {
   from?: 'otto' | 'friend' | 'system';
@@ -40,6 +42,9 @@ export interface GameHooks {
  */
 export class Game {
   readonly bus = new Bus();
+  get stageEl(): HTMLElement {
+    return this.stage;
+  }
   readonly wm: WindowManager;
   readonly chat: OttoChat;
   readonly explorer: Explorer;
@@ -253,6 +258,12 @@ export class Game {
         case 'objective':
           if (this.state.objective !== value) return false;
           break;
+        case 'chose':
+          if (!list(value).every((o) => Object.values(this.state.decisions).includes(o))) return false;
+          break;
+        case 'not_chose':
+          if (list(value).every((o) => Object.values(this.state.decisions).includes(o))) return false;
+          break;
         case 'files_decided':
           if (this.filesDecided() !== Boolean(value)) return false;
           break;
@@ -287,12 +298,17 @@ export class Game {
     if (this.state.objective === id) return;
     this.state.objective = id;
     this.renderObjective(true);
+    if (this.content.objectives[id].glitch) {
+      glitch(this.stage, 1.2);
+      playSound('glitch');
+    }
   }
 
   private renderObjective(isNew: boolean): void {
     const objective = this.state.objective ? this.content.objectives[this.state.objective] : undefined;
     this.objectiveEl.hidden = !objective;
     if (!objective) return;
+    this.objectiveEl.classList.toggle('glitched', Boolean(objective.glitch));
     this.objectiveEl.replaceChildren(el('div', 'objective-label', this.ui('objective')), el('div', 'objective-text', this.fill(objective.text)));
     if (isNew) {
       playSound('click');
@@ -312,6 +328,7 @@ export class Game {
     if (name === 'explorer') this.explorer.open(arg ?? '');
     else if (name === 'otto' && this.state.ottoInstalled) this.chat.open();
     else if (name === 'otto_ad') this.setup.showAds();
+    else if (name === 'rhythm_game') openRhythmGame(this);
   }
 
   openFile(path: string): void {
@@ -361,6 +378,27 @@ export class Game {
     this.state.ottoInstalled = true;
     this.changed();
     this.emit({ event: 'otto_installed' });
+  }
+
+  /** OTTO's Uninstall button (theme E): it pleads, then asks. */
+  async requestUninstall(): Promise<void> {
+    if (!this.state.ottoInstalled || this.dialogue.busy) return;
+    playSound('heartbeat');
+    await this.showDialogue('uninstall_plea');
+    await this.askDecision('E');
+  }
+
+  /** Removes OTTO for real: its window, icons and anything it was about to say. */
+  uninstallOtto(): void {
+    if (!this.state.ottoInstalled) return;
+    this.state.ottoInstalled = false;
+    this.state.chat.queue = [];
+    this.state.chat.active = null;
+    this.wm.close('otto', true);
+    this.wm.close('rhythm_game', true);
+    this.toastsEl.replaceChildren();
+    this.setFlag('otto_removed');
+    this.checkpoint({ event: 'otto_removed' });
   }
 
   notify(opts: NotifyOptions): void {
@@ -488,7 +526,13 @@ export class Game {
   async shutDown(): Promise<void> {
     if (this.confirmingShutDown || this.destroyed) return;
     this.confirmingShutDown = true;
-    const yes = await this.confirm(this.ui('shut_down_title'), this.ui('shut_down_text'), this.ui('shut_down'), this.ui('cancel'));
+    // OTTO begs once; the Shut down button in that same box always works.
+    const beg = this.state.ottoInstalled && !this.state.flags.includes('otto_begged');
+    if (beg) {
+      this.state.flags.push('otto_begged');
+      playSound('heartbeat');
+    }
+    const yes = await this.confirm(this.ui('shut_down_title'), this.ui(beg ? 'shut_down_beg' : 'shut_down_text'), this.ui('shut_down'), this.ui('cancel'));
     this.confirmingShutDown = false;
     if (yes && !this.destroyed) this.hooks.onShutDown();
   }
@@ -543,6 +587,18 @@ export class Game {
             break;
           case 'set_closing_scene':
             this.state.closingScene = String(value);
+            break;
+          case 'glitch':
+            glitch(this.stage, Number(value) || 1);
+            playSound('glitch');
+            break;
+          case 'run_captchas':
+            await runCaptchas(this);
+            break;
+          case 'corrupt_files':
+            // Open viewers are closed, so every file reopens in its changed form.
+            for (const w of this.wm.list()) if (w.id.startsWith('file:')) this.wm.close(w.id, true);
+            this.setFlag('corrupted');
             break;
           case 'end_main_part':
             await this.endMainPart();

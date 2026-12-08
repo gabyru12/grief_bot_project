@@ -10,7 +10,9 @@ import { areClicksMuted, enableClickSounds, setClicksMuted, unlockAudio } from '
 import { DialogueBox, dialogueHost } from './os/dialogue';
 import { Game } from './game';
 import { showSetup } from './screens/setup';
-import { showPlain } from './screens/plain';
+import { applyCalm, showIntroScreens } from './screens/pre';
+import { showReflection } from './screens/reflection';
+import { exportLocalRecords } from './data/record';
 
 let content: Content;
 let stage: HTMLElement;
@@ -38,6 +40,9 @@ async function main(): Promise<void> {
   window.addEventListener('pointerdown', unlockAudio, true);
   enableClickSounds();
   refs.overlay.append(clickSoundButton());
+
+  applyCalm(stage);
+  if (new URLSearchParams(window.location.search).has('export')) exportLocalRecords();
 
   // A refresh brings the run back from its last save point.
   const saved = loadGame();
@@ -81,9 +86,12 @@ function showSetupScreen(): void {
   game?.destroy();
   game = null;
   stage.replaceChildren();
-  showSetup(stage, ui, (profile) => {
-    const state = freshState(profile, { code: newSessionCode(), run: 1, lang: content.lang });
-    startGame(state, { event: 'game_started' });
+  showIntroScreens(stage, content, ui, (answers) => {
+    showSetup(stage, ui, (profile) => {
+      const state = freshState(profile, { code: newSessionCode(), run: 1, lang: content.lang });
+      state.survey = answers.survey;
+      startGame(state, { event: 'game_started' });
+    });
   });
 }
 
@@ -99,7 +107,7 @@ function startGame(state: GameState, resume: GameEvent | null): void {
  * Shut down: the screen goes black. Before the end of the main part this means "leave now":
  * the developers say nothing was saved, the local save is wiped, nothing is sent, and the
  * next visit starts anew. After it, the route's closing scene plays (chosen in triggers.yaml
- * with "set_closing_scene"), then the reflection (step 4; a placeholder screen for now).
+ * with "set_closing_scene"), then the reflection.
  */
 async function shutDown(state: GameState): Promise<void> {
   const finished = state.mainPartOver;
@@ -120,11 +128,8 @@ async function shutDown(state: GameState): Promise<void> {
   if (!black.isConnected) return;
 
   if (finished) {
-    showPlain(stage, {
-      title: ui('end_title'),
-      lines: [ui('end_text')],
-      buttons: [{ label: ui('start_again'), primary: true, onClick: showSetupScreen }],
-    });
+    stage.replaceChildren();
+    showReflection(stage, content, state, showSetupScreen);
     return;
   }
   const again = el('button', 'plain-btn black-btn', ui('start_again'));

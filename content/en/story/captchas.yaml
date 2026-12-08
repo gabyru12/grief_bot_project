@@ -1,0 +1,18 @@
+# Shown one after another before the diary reaches OTTO. Each has Cancel, which keeps it private.
+- id: ordinary
+  title: "Select all squares with traffic lights"
+  tiles: ["🚦", "🌳", "🚦", "🚗", "🏠", "🚦", "🌳", "🚲", "🏠"]
+  confirm: "Verify"
+
+- id: altered
+  title: "Select all squares where {friend.name} is still alive"
+  tiles: ["Photos", "Chats", "Diary", "Music", "Notes", "Grave", "OTTO", "Memory", "You"]
+  confirm: "Verify"
+  dialogue: imagined_captcha
+
+- id: yourself
+  title: "Select YOURSELF"
+  tiles: ["The friend", "The mourner", "The thief", "The one left out", "The reader", "The jealous one", "The liar", "The keeper", "No one"]
+  confirm: "That's me"
+  flashes: ["You are eating {friend.them}", "STOP", "Just don't put it online", "How could you?", "You never know", "STOP"]
+  dialogue: imagined_fed

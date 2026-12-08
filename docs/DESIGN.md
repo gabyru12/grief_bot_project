@@ -15,28 +15,25 @@
 
 ## 0. The game in one page
 
-The story follows Inês's script. The player has the old laptop of a close friend who died; the friend's parents asked them to find the digital will. The player chooses both names and both sets of pronouns. Unlocking the friend's files through small puzzles shows the player how little they knew: a relationship with Alex, strict parents, a private diary.
+A short **horror** game. The player has the old laptop of a close friend who died; the friend's parents asked them to find the digital will, which allows only the photos to be kept and authorises no AI simulation. **OTTO** is a company's product that imitates the friend: comforting first, then invasive when accepted and pressuring when refused. It is not a ghost or a conscious mind, but it behaves frighteningly. **A refusal always holds.**
 
-The will allows only the photos to be kept. Everything else should be deleted, and keeping data does not authorise any AI simulation (guide §10). After the will, an ad offers **OTTO**, a realistic, polished griefbot product. OTTO is never shown as evil. Any strangeness comes from how it behaves, as a real product would. The tone is realistic: no glitches, horror effects or accusing messages.
-
-| Theme (guide §12) | How it is played |
+| Theme | How it is played |
 |---|---|
-| **A** Start or not | After the will is closed, OTTO's ad: *Install* / *Ignore*, equal buttons. Each *Ignore* brings the next ad 1 second later, up to four. Refusing all four is final: OTTO can't be installed later (the refusal route). |
-| **B** Data use | The installer asks once for access to Photos, Notes and Music **as one group**, refusable. Refusing starts a different OTTO opening (a plain AI assistant that says what it is for and that it needs files). Each file unlocked later gets *Share with OTTO / Keep private / Delete*. |
-| **C** Identity and memories | **To be designed** by the team (a separate OTTO conversation). |
-| **D** Agent initiative | **To be designed.** |
-| **E** Continue or end | **To be designed.** On the OTTO route the game ends only after E. |
+| **A** Start or not | Four ads (offer, promise, doubt, guilt); the last glitches. The fourth *Ignore* is final. |
+| **B** Data use | Folder access asked once. Refused, OTTO still "noticed" a photo. Each unlocked file: *Share / Keep private / Delete*. Three captchas guard the diary; *Cancel* keeps it private. |
+| **C** Memories | OTTO recalls a night that never happened: *Believe / Question / Check the files*. |
+| **D** Initiative | *Allow / Only when I open it / Never*; OTTO pushes the limit once. |
+| **E** Ending it | *Uninstall* is always in OTTO's window; it pleads, but uninstalling works. |
 
-**Rules that hold across the game:**
-- **Puzzles:** the lockscreen (the date in a birthday photo), the will (her favourite album), the cousin chat (the pet's name, in Notes), the best-friend chat (the band, in the cousin chat) and the diary. After 2 wrong attempts, one hint appears as the protagonist's thought. The answer is never given.
-- **Each unlocked file** opens a decision box: *Share with OTTO / Keep private / Delete* if OTTO is installed, *Delete file / Don't delete file* if not. Shared files each have one OTTO conversation, the same whatever happened at install.
-- **Big decisions** appear as decision boxes in the dialogue box. The OTTO chat can lead to one, and the chat replies that follow depend on the choice.
-- **Objective note** (top-left corner), neutral tasks only: *Unlock her laptop* → *Find her digital will* → *Read and close it* → *Go through her files* → *Shut down the computer*. Idle hints point at the current objective.
-- **More data means more resemblance** (guide §13): the low / medium / high level and any meter are on hold until the team decides (GRILL_ME Q82).
+**Endings:** (1) OTTO refused or removed; (2) kept, something held back; (3) fed everything (files distort, "I'm her" speech).
 
-**Flow:** language → content warning → research consent (18+) → 5 survey questions → names and pronouns → **lockscreen** with Inês's intro as thoughts → find and read the will (flashback) → ads (A) → installer (B) or the refusal route → go through the locked files → C, D, E (OTTO route, to be designed) → a **developers' message**: "The game is over, please shut down the computer" → free exploration (only minor OTTO comments) → **Shut down** → black screen → closing scene (2–4 lines: thoughts, plus OTTO's last lines if installed) → **reflection**, on its own screen outside the computer (design to be set) → summary of what will be sent → send → session code shown.
+**Horror toolkit:** glitches, changing files, OTTO acting on its own, synthesised sounds, lines the protagonist *imagines* the friend saying. No loud jumpscares, forced cursor or fake blue screen.
 
-There are no chapters: the run is continuous and is saved after each puzzle solved and each decision taken. **Shut down** in the taskbar is always available. Used before the end, it blacks the screen, shows a developers' message that the game ended early and nothing is saved, wipes the local save and sends nothing. The next visit starts anew.
+**Kept rules:** content warning with *Reduce flashing*; Shut down always works (OTTO begs once); invented data; consent before anything is saved; a calm reflection after every finished run, with no unsupported claims.
+
+**Flow:** content warning → consent → 5 survey questions → names → lock screen → will → ads → files and themes → *Shut down* → closing scene → reflection → "this is what will be sent" → session code.
+
+Sections below that describe a realistic tone, guide rules, `reflection.csv` or Supabase are out of date: the reflection is in `story/reflection.yaml`, the survey in `story/survey.yaml`, the captchas in `story/captchas.yaml`, and the database is Cloudflare D1 (`functions/`, `db/schema.sql`).
 
 ---
 

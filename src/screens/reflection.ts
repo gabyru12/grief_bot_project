@@ -1,0 +1,100 @@
+// The calm page after the story. Fixed rules, no AI: the same choices give the same reflection.
+import { el } from '../dom';
+import type { Content, ReflectionRow } from '../content/types';
+import { fill, uiText } from '../engine/text';
+import type { GameState } from '../engine/state';
+import { buildRecord, submitRecord, withdrawRecord } from '../data/record';
+import { storedAnswers } from './pre';
+
+const THEMES = 'ABCDE';
+
+export function showReflection(stage: HTMLElement, content: Content, state: GameState, onAgain: () => void): void {
+  const ui = (key: string) => fill(uiText(content.ui, key), state.profile);
+  const f = (text: string) => fill(text, state.profile);
+  const screen = el('div', 'plain-screen scroll');
+  const card = el('div', 'plain-card wide');
+  screen.append(card);
+  stage.append(screen);
+
+  const section = (title: string, ...children: (string | HTMLElement)[]) => {
+    card.append(el('h2', undefined, title));
+    for (const c of children) card.append(typeof c === 'string' ? el('p', undefined, c) : c);
+  };
+  const list = (items: string[]) => {
+    const ul = el('ul');
+    ul.append(...items.map((i) => el('li', undefined, f(i))));
+    return ul;
+  };
+
+  const chosen = Object.values(state.decisions)
+    .map((id) => content.reflection.rows[id])
+    .filter((r): r is ReflectionRow => Boolean(r));
+  const top = [...chosen].sort((a, b) => b.priority - a.priority || THEMES.indexOf(a.theme) - THEMES.indexOf(b.theme)).slice(0, 3);
+
+  card.append(el('h1', undefined, ui('reflection_title')), el('p', undefined, ui('reflection_intro')));
+  const ending = content.reflection.endings[state.closingScene ?? ''];
+  if (ending) card.append(el('p', 'plain-note', f(ending)));
+  section(ui('reflection_decisions'), list(top.map((r) => r.label)));
+  section(ui('reflection_values'), list([...new Set(top.map((r) => r.values))]));
+  if (top[0]) {
+    section(ui('reflection_benefit'), f(top[0].benefit));
+    section(ui('reflection_risk'), f(top[0].risk));
+    section(ui('reflection_you'), list(top.map((r) => r.you)));
+    section(ui('reflection_them'), list(top.map((r) => r.them)));
+    section(ui('reflection_company'), list(top.map((r) => r.company)));
+  }
+  // A refused folder that was "noticed" anyway is always worth saying.
+  const harvest = content.reflection.rows.B_refuse;
+  if (state.decisions.B === 'B_refuse' && harvest && !top.includes(harvest)) card.append(el('p', undefined, f(harvest.risk)));
+  section(ui('reflection_tactics'), list(content.reflection.tactics));
+
+  const compared = content.survey.questions
+    .filter((q) => state.survey[q.id])
+    .map((q) => {
+      const row = content.reflection.rows[state.decisions[q.theme]];
+      const did = row ? ` ${ui('reflection_you_did')}: ${f(row.label)}` : '';
+      return `${q.text} ${ui('reflection_you_said')}: ${content.survey.scale[state.survey[q.id] - 1]}.${did}`;
+    });
+  if (compared.length) section(ui('reflection_before'), list(compared));
+
+  const answer = el('textarea');
+  answer.maxLength = 500;
+  section(ui('reflection_question'), f(top[0]?.question ?? ''), answer, el('p', 'plain-note', ui('reflection_answer_note')));
+
+  const actions = el('div', 'plain-actions');
+  const button = (label: string, onClick: () => void, primary = false) => {
+    const b = el('button', `plain-btn${primary ? ' primary' : ''}`, label);
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  actions.append(button(ui('continue'), () => (storedAnswers()?.consent ? review() : finish(ui('not_sent'))), true));
+  card.append(actions);
+
+  const finish = (message: string, code?: string) => {
+    card.replaceChildren(el('h1', undefined, ui('sent_title')), el('p', undefined, message));
+    const row = el('div', 'plain-actions');
+    if (code) {
+      card.append(el('pre', undefined, code));
+      row.append(
+        button(ui('copy'), () => void navigator.clipboard?.writeText(code)),
+        button(ui('withdraw'), () => void withdrawRecord(code).then(() => finish(ui('withdrawn')))),
+      );
+    }
+    row.append(button(ui('start_again'), onAgain, true));
+    card.append(row);
+    screen.scrollTop = 0;
+  };
+
+  const review = () => {
+    const record = buildRecord(state, answer.value.trim());
+    card.replaceChildren(el('h1', undefined, ui('send_title')), el('pre', undefined, JSON.stringify(record, null, 2)));
+    const row = el('div', 'plain-actions');
+    const send = button(ui('send'), () => {
+      send.disabled = true;
+      void submitRecord(record).then((where) => finish(ui(where === 'server' ? 'sent_ok' : 'sent_local'), record.session_code));
+    });
+    row.append(send, button(ui('dont_send'), () => finish(ui('not_sent'))));
+    card.append(row);
+    screen.scrollTop = 0;
+  };
+}

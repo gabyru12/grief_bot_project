@@ -47,6 +47,8 @@ export interface GameState {
   mainPartOver: boolean;
   /** The dialogue.yaml entry played after Shut down at the end ("set_closing_scene"). */
   closingScene: string | null;
+  /** When the run began (ms). Only the minutes played are ever sent. */
+  startedAt: number;
 }
 
 /**
@@ -89,6 +91,7 @@ export function freshState(profile: Profile, session: Session): GameState {
     firedTriggers: [],
     mainPartOver: false,
     closingScene: null,
+    startedAt: Date.now(),
   };
 }
 

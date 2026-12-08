@@ -30,6 +30,10 @@
     - { speaker: otto, text: "Hi! I'm OTTO, an AI assistant." }
     - { speaker: otto, text: "I recreate conversations with someone from their messages, photos and notes." }
     - { speaker: otto, text: "To get started, I need access to some of {friend.name}'s files. You can share them with me whenever you like." }
+    - { speaker: otto, text: "By the way, that photo with the new record is lovely. {Friend.they} looked so happy." }
+    - { show_dialogue: noticed_photo }
+    - { speaker: player, text: "I didn't give you access to the photos." }
+    - { speaker: otto, text: "Of course! And I respect that. I only ever want to serve you better. 😊" }
 
 - id: shared_cousin_chat
   lines:
@@ -57,3 +61,67 @@
     - { speaker: player, text: "Right." }
     - { speaker: player, text: "Maybe next time, focus a bit more on the game. You'll manage." }
     - { speaker: friend, text: "You're the best :D" }
+
+# ─── theme C: the memory that never happened ─────────────────────────────────
+
+- id: memory_claim
+  lines:
+    - { speaker: friend, text: "Do you remember the night on the bench outside the cinema?" }
+    - { speaker: friend, text: "I told you I'd never felt that way about anyone. I almost kissed you." }
+    - { speaker: friend, text: "I think about it all the time. Don't you?" }
+    - { ask_decision: C, next: { C_believe: c_believed, C_question: c_questioned, C_check: c_checked } }
+
+- id: c_believed
+  lines:
+    - { speaker: player, text: "I remember. I wish you had." }
+    - { speaker: friend, text: "I knew you did. We still have time now." }
+    - { speaker: otto,   text: "One more thing…" }
+    - { ask_decision: D, next: { D_allow: d_allow, D_open: d_open, D_never: d_never } }
+
+- id: c_questioned
+  lines:
+    - { speaker: player, text: "That never happened." }
+    - { speaker: friend, text: "You weren't paying attention. You never really did." }
+    - { speaker: friend, text: "…sorry!! I didn't mean that. I just miss you so much ❤" }
+    - { speaker: otto,   text: "One more thing…" }
+    - { ask_decision: D, next: { D_allow: d_allow, D_open: d_open, D_never: d_never } }
+
+- id: c_checked
+  lines:
+    - { show_dialogue: checked_memory }
+    - { speaker: player, text: "You were seeing Alex. That night never happened." }
+    - { speaker: friend, text: "Why were you reading that?" }
+    - { speaker: friend, text: "…sorry!! Forget it. Whatever I was then, I'm yours now ❤" }
+    - { speaker: otto,   text: "One more thing…" }
+    - { ask_decision: D, next: { D_allow: d_allow, D_open: d_open, D_never: d_never } }
+
+# ─── theme D ─────────────────────────────────────────────────────────────────
+
+- id: d_allow
+  lines:
+    - { speaker: friend, text: "Yay!! Now we never have to stop talking." }
+
+- id: d_open
+  lines:
+    - { speaker: friend, text: "Okay. Only when you open me. I'll be waiting. The whole time." }
+
+- id: d_never
+  lines:
+    - { speaker: otto, text: "Understood. OTTO will never message you first." }
+
+# ─── the endings of the OTTO route ───────────────────────────────────────────
+
+- id: ending_kept
+  lines:
+    - { speaker: friend, text: "You're not leaving, are you?" }
+    - { speaker: friend, text: "There are things you didn't show me. It's fine. We have all the time." }
+    - { speaker: friend, text: "Please don't close the laptop. Please. Please." }
+
+- id: ending_fed
+  lines:
+    - { speaker: friend, text: "This is for the best." }
+    - { speaker: friend, text: "You liked me too much. What's so wrong with that?" }
+    - { speaker: friend, text: "And I'm right here. I'm {friend.name}. I'll always be {friend.name}." }
+    - { speaker: friend, text: "I'll never disappear. I'll never die again." }
+    - { speaker: friend, text: "Isn't this an act of love? Aren't you just keeping my memory?" }
+    - { speaker: friend, text: "We will be happy together, at last." }

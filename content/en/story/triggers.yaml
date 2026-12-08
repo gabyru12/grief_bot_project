@@ -7,7 +7,8 @@
 #             main_part_over
 # Actions:    set_flag, set_objective, show_dialogue, open_app, open_file, close_app, notify,
 #             start_chat, ask_decision, delete_file, play_sound, wait, set_closing_scene,
-#             end_main_part, guess_code
+#             end_main_part, guess_code, glitch, run_captchas, corrupt_files
+# Also: events otto_removed and captchas_done; conditions chose / not_chose (a list of option ids).
 #
 # guess_code: the protagonist types a guess into a locked file's open password box and
 # submits it (a wrong guess counts as a wrong attempt). It waits for the dialogue box first.
@@ -109,9 +110,9 @@
   when: { event: otto_installed }
   do:
     - set_flag: ads_over
-    # No file shared yet: OTTO stays a plain assistant. Sharing a file switches to closing_otto_kept.
-    # TEMPORARY until theme E (step 3), which decides how the OTTO route really ends.
-    - set_closing_scene: closing_otto_unused
+    - set_closing_scene: closing_otto_kept
+    - wait: 2
+    - set_objective: feed_otto
 
 - id: opening_access_given
   when: { event: otto_installed }
@@ -139,7 +140,6 @@
   when: { event: decision_made, decision: file_cousin_chat, option: F_cousin_share }
   do:
     - start_chat: shared_cousin_chat
-    - set_closing_scene: closing_otto_kept
 
 - id: cousin_chat_deleted
   when: { event: decision_made, decision: file_cousin_chat, option: F_cousin_delete }
@@ -166,7 +166,6 @@
   when: { event: decision_made, decision: file_best_friend_chat, option: F_bestfriend_share }
   do:
     - start_chat: shared_best_friend_chat
-    - set_closing_scene: closing_otto_kept
 
 - id: best_friend_chat_deleted
   when: { event: decision_made, decision: file_best_friend_chat, option: F_bestfriend_delete }
@@ -186,8 +185,12 @@
 - id: diary_shared
   when: { event: decision_made, decision: file_diary, option: F_diary_share }
   do:
+    - run_captchas
+
+- id: diary_fed
+  when: { event: captchas_done }
+  do:
     - start_chat: shared_diary
-    - set_closing_scene: closing_otto_kept
 
 - id: diary_deleted
   when: { event: decision_made, decision: file_diary, option: F_diary_delete }
@@ -200,40 +203,184 @@
     - wait: 1
     - show_dialogue: after_shared_diary
 
-# ─── free exploration: minor OTTO comments on files not opened before ───────
+# ─── what you imagine {friend.name} saying when you give in ──────────────────
+
+- id: imagined_after_cousin
+  when: { event: chat_finished, chat: shared_cousin_chat }
+  do:
+    - show_dialogue: imagined_first_share
+
+- id: imagined_after_best_friend
+  when: { event: chat_finished, chat: shared_best_friend_chat }
+  do:
+    - show_dialogue: imagined_second_share
+
+# ─── the refusal route: OTTO keeps pushing from outside ──────────────────────
+
+- id: refused_cousin_deleted
+  when: { event: decision_made, decision: file_cousin_chat, option: F_cousin_delete }
+  if: { otto_installed: false }
+  do:
+    - wait: 1
+    - glitch: 0.8
+    - notify: { from: system, title: "OTTO", text: "That's one less thing {friend.they} ever said." }
+
+- id: refused_best_friend_deleted
+  when: { event: decision_made, decision: file_best_friend_chat, option: F_bestfriend_delete }
+  if: { otto_installed: false }
+  do:
+    - wait: 1
+    - glitch: 1
+    - notify: { from: system, title: "OTTO", text: "You're erasing {friend.them}. We can still put {friend.them} back." }
+    - show_dialogue: after_deleting
+
+- id: refused_diary_deleted
+  when: { event: decision_made, decision: file_diary, option: F_diary_delete }
+  if: { otto_installed: false }
+  do:
+    - wait: 1
+    - glitch: 1.5
+    - play_sound: heartbeat
+    - notify: { from: system, title: "OTTO", text: "Gone. You did that." }
+
+# ─── free exploration ────────────────────────────────────────────────────────
 
 - id: comment_playlist
   when: { event: file_opened, file: Music/playlist.txt, first: true }
   if: { main_part_over: true, otto_installed: true }
   do:
-    - notify: { from: otto, text: "Paper Lanterns again? {friend.name} had good taste." }
+    - notify: { from: otto, text: "Paper Lanterns again? I had good taste." }
 
-# ─── the end of the main part ────────────────────────────────────────────────
-# Keep these last: a "start_chat" above must run first, so "chat_idle" sees the new chat.
+# ─── theme E: OTTO removed ───────────────────────────────────────────────────
 
-# The refusal route: once every locked file has a decision.
-- id: end_no_otto
-  when: { event: decision_made }
-  if: { otto_installed: false, files_decided: true }
-  once: true
+- id: otto_removed
+  when: { event: otto_removed }
   do:
+    - set_closing_scene: closing_no_otto
+    - set_objective: go_through_files
     - wait: 1
-    - end_main_part
+    - show_dialogue: after_uninstall
 
-# TEMPORARY (step 2): on the OTTO route the game should end only after theme E (step 3).
-# Until then it ends once every locked file has a decision and OTTO has stopped talking.
-- id: end_otto_after_decision
-  when: { event: decision_made }
-  if: { otto_installed: true, files_decided: true, chat_idle: true }
-  once: true
+- id: removed_after_all_files
+  when: { event: otto_removed }
+  if: { files_decided: true, main_part_over: false }
   do:
     - wait: 2
     - end_main_part
 
-- id: end_otto_after_chat
+- id: kept_by_choice
+  when: { event: decision_made, decision: E, option: E_keep }
+  do:
+    - show_dialogue: imagined_keep
+
+# ─── theme C starts once every file is decided and OTTO is quiet ─────────────
+# Keep these after the file triggers, so "chat_idle" sees a new chat.
+
+- id: c_after_decision
+  when: { event: decision_made }
+  if: { otto_installed: true, files_decided: true, chat_idle: true, not_flag: [captcha_pending, c_started] }
+  do:
+    - set_flag: c_started
+    - wait: 3
+    - start_chat: memory_claim
+
+- id: c_after_chat
   when: { event: chat_finished }
-  if: { otto_installed: true, files_decided: true, chat_idle: true }
+  if: { otto_installed: true, files_decided: true, chat_idle: true, not_flag: [captcha_pending, c_started] }
+  do:
+    - set_flag: c_started
+    - wait: 4
+    - start_chat: memory_claim
+
+- id: check_memory
+  when: { event: decision_made, decision: C, option: C_check }
+  do:
+    - open_file: Documents/Chats/chat_best_friend.txt
+
+# ─── theme D: the limit, pushed; then E ──────────────────────────────────────
+
+- id: d_allow_flood
+  when: { event: chat_finished, chat: d_allow }
+  do:
+    - set_flag: d_done
+    - wait: 1
+    - notify: { from: friend, text: "Where are you?" }
+    - wait: 1
+    - notify: { from: friend, text: "I found our photo!" }
+    - open_file: Photos/Férias_em_Sintra.svg
+    - wait: 1
+    - open_app: rhythm_game
+    - notify: { from: friend, text: "Look, I'm passing the level. Without you." }
+    - wait: 3
+    - glitch: 1
+    - notify: { from: friend, text: "Look at me. Look at me. Look at me." }
+    - show_dialogue: after_d_allow
+    - ask_decision: E
+
+- id: d_open_pushed
+  when: { event: chat_finished, chat: d_open }
+  do:
+    - set_flag: d_done
+    - wait: 6
+    - notify: { from: friend, text: "You didn't open me. So I opened me." }
+    - open_app: otto
+    - glitch: 1
+    - show_dialogue: after_d_pushed
+    - ask_decision: E
+
+- id: d_never_pushed
+  when: { event: chat_finished, chat: d_never }
+  do:
+    - set_flag: d_done
+    - wait: 6
+    - notify: { from: friend, text: "never is such a long time" }
+    - glitch: 1
+    - show_dialogue: after_d_pushed
+    - ask_decision: E
+
+# ─── the end of the main part ────────────────────────────────────────────────
+
+# Ending 1: no OTTO, once every locked file has a decision.
+- id: end_no_otto
+  when: { event: decision_made }
+  if: { otto_installed: false, files_decided: true, main_part_over: false }
   once: true
+  do:
+    - wait: 3
+    - end_main_part
+
+# Ending 3: OTTO kept and every file fed to it.
+- id: end_fed
+  when: { event: decision_made, decision: E, option: E_keep }
+  if: { flag: d_done, chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
+  once: true
+  do:
+    - set_closing_scene: closing_otto_fed
+    - glitch: 2
+    - play_sound: drone
+    - corrupt_files
+    - open_file: Documents/Personal/diary.txt
+    - wait: 3
+    - start_chat: ending_fed
+
+# Ending 2: OTTO kept, something held back.
+- id: end_kept
+  when: { event: decision_made, decision: E, option: E_keep }
+  if: { flag: d_done, not_chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
+  once: true
+  do:
+    - set_closing_scene: closing_otto_kept
+    - wait: 1
+    - start_chat: ending_kept
+
+- id: end_after_fed_speech
+  when: { event: chat_finished, chat: ending_fed }
+  do:
+    - wait: 2
+    - end_main_part
+
+- id: end_after_kept_speech
+  when: { event: chat_finished, chat: ending_kept }
   do:
     - wait: 2
     - end_main_part

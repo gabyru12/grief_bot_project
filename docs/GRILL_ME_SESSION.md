@@ -649,3 +649,28 @@ The user confirmed the shared understanding on 1 Dec 2026.
 - **Leaving early:** Shut down is always available. Before the end, it blacks the screen, shows a developers' message that nothing is saved, wipes the local save and sends nothing.
 - **Content:** every story decision, line and option lives in `content/<lang>/story/`; nothing story-related is hard-coded.
 - **Left open:** themes C, D, E (and the rhythm game and Uninstall button that belong to them); the resemblance meter; what is saved and sent; captchas; Delete on every file; the reflection screen's design; a playtest check for stuck players. All are in [TODO.md](TODO.md).
+
+---
+
+# Third session: the horror direction (8 Dec 2026)
+
+**This session wins over everything above and over the team guide.** The whole team agreed; the guide is now research background only.
+
+| Q | Decision |
+|---|---|
+| Direction | A horror game. OTTO is a company's product that acts as the friend (no ghost, no conscious AI): comforting first, then invasive when you accept, pressuring when you refuse. A refusal always holds. |
+| Kept | Content warning with *Reduce flashing*; Shut down at any time; invented data only; research consent before anything is saved; a calm reflection on every route, claiming nothing the research doesn't support. |
+| Dropped | "No villain", "no horror", "AI never seems conscious", "balanced consequences", "no accusing text", "neutral objectives". |
+| Toolkit | Glitches, files that change, OTTO opening windows and typing on its own, unsettling synthesised sounds. No loud jumpscares, forced cursor or fake blue screen. The mute button covers only the click for now. |
+| A | Four ads using the temptations offered to someone grieving: an offer, a promise, doubt, guilt. The last one glitches. The fourth *Ignore* is final. |
+| B | If folder access is refused, OTTO still "noticed" a photo; the protagonist wonders how, and OTTO answers politely (products that keep collecting after you refuse; the reflection says so). |
+| Objective | With OTTO installed it glitches into *Feed all her data to OTTO*; every choice still works. |
+| C | OTTO recalls a romantic moment that never happened: *Believe it* / *Question it* / *Check the files*. Challenged, it turns cold, then sweet. |
+| D | *Allow* / *Only when I open it* / *Never*; OTTO pushes the limit once. If allowed it floods you and opens things; the rhythm game plays itself. |
+| E | An *Uninstall* button always visible in OTTO; pleading, then *Uninstall anyway* (really removes it) or *Keep OTTO*. |
+| Captchas | Three before the diary reaches OTTO, the last "Select YOURSELF" with flashes; *Cancel* on each keeps the file private. |
+| Her voice | What she seems to say is the protagonist's imagination (dialogue box, faded, "You imagine…"), shown when you give in; warm at first, then hurt. |
+| Shut down | OTTO begs once; the next click always shuts down. |
+| Endings | (1) refused or removed OTTO: pressure, silence, one last notification; (2) kept OTTO but held something back: it follows you; (3) fed it everything: files distort, "I'm her" speech. Each then the reflection. |
+| Delivery | All built on 8 Dec on branch `horror-direction`, all text written by Claude in English for the team to edit; reflection rows marked not validated; Portuguese later. |
+| Saved data | Survey, decisions, ads ignored, minutes, ending, optional written answer. No names, pronouns or device details. May grow. |

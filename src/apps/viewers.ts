@@ -9,7 +9,8 @@ export function openFileWindow(game: Game, file: DiskFile): void {
     game.wm.restore(id);
     return;
   }
-  const memory = file.memory ? ' memory' : '';
+  const corrupted = game.state.flags.includes('corrupted');
+  const memory = (file.memory ? ' memory' : '') + (corrupted ? ' corrupted' : '');
   let content: HTMLElement;
   let width = 560;
   let height = 440;
@@ -17,7 +18,14 @@ export function openFileWindow(game: Game, file: DiskFile): void {
   switch (file.kind) {
     case 'text': {
       content = el('div', `viewer-text${memory}`);
-      content.append(el('pre', undefined, game.fill(file.text ?? '')));
+      let text = game.fill(file.text ?? '');
+      // After everything is fed to OTTO, the chats answer back.
+      if (corrupted && file.category === 'chats') {
+        const replies = [game.ui('corrupted_1'), game.ui('corrupted_2')];
+        let n = 0;
+        text = text.replace(/^([^:\n]{1,30}):.*$/gm, (_, who: string) => `${who}: ${replies[n++ % 2]}`);
+      }
+      content.append(el('pre', undefined, text));
       break;
     }
     case 'document': {

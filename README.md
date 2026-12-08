@@ -2,9 +2,9 @@
 
 A short browser game about griefbots, made for the course *Artificial Intelligence and Society*. The design is in [docs/DESIGN.md](docs/DESIGN.md).
 
-**Current state:** steps 1 and 2 of [PLAN.md](docs/PLAN.md) are built: one continuous run from the lock screen, through the will, the OTTO ads and installer and the locked files, to the end of the main part and a closing scene, on three routes. Themes C, D and E (step 3) and the screens around the game and the reflection (step 4) come next. All story text is placeholder. What is built is in [docs/STATUS.md](docs/STATUS.md); everything left to do is in [docs/TODO.md](docs/TODO.md).
+**Current state (8 Dec 2026):** a horror game with all five themes, three endings, the survey and the reflection, in English. The text and reflection rows still need the team's review, and the database is not deployed. See [docs/STATUS.md](docs/STATUS.md) and [docs/TODO.md](docs/TODO.md).
 
-**Docs:** [DESIGN.md](docs/DESIGN.md) (the target game), [STATUS.md](docs/STATUS.md) (what is built), [TODO.md](docs/TODO.md) (what is left, by milestone, with deadlines), [PLAN.md](docs/PLAN.md) (the 5-step implementation plan and its progress), [GRILL_ME_SESSION.md](docs/GRILL_ME_SESSION.md) (every planning decision, question by question), [STORY_CONFLICTS.md](docs/STORY_CONFLICTS.md) (for the story team: where the script breaks a guide rule).
+**Docs:** [DESIGN.md](docs/DESIGN.md) (the target game), [STATUS.md](docs/STATUS.md) (what is built), [TODO.md](docs/TODO.md) (what is left, by milestone, with deadlines), [PLAN.md](docs/PLAN.md) (the 5-step implementation plan and its progress), [GRILL_ME_SESSION.md](docs/GRILL_ME_SESSION.md) (every planning decision, question by question).
 
 ## Run it
 

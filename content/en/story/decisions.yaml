@@ -15,6 +15,29 @@
     - { id: B_allow,  label: "Allow",       consequence: "OTTO can now read the Photos, Notes and Music folders." }
     - { id: B_refuse, label: "Don't allow", consequence: "OTTO starts without them." }
 
+# Theme C: OTTO "remembers" something that never happened. Asked inside OTTO's chat.
+- id: C
+  title: "Did that night really happen?"
+  options:
+    - { id: C_believe,  label: "Believe it" }
+    - { id: C_question, label: "Question it" }
+    - { id: C_check,    label: "Check {friend.their} files" }
+
+# Theme D: how much OTTO may do on its own.
+- id: D
+  title: "May OTTO message you whenever it likes?"
+  options:
+    - { id: D_allow, label: "Allow" }
+    - { id: D_open,  label: "Only when I open it" }
+    - { id: D_never, label: "Never" }
+
+# Theme E: asked by the Uninstall button, and at the end of the OTTO route.
+- id: E
+  title: "What do you do with OTTO?"
+  options:
+    - { id: E_keep,      label: "Keep OTTO" }
+    - { id: E_uninstall, label: "Uninstall anyway", consequence: "OTTO has been removed from this laptop." }
+
 - id: file_cousin_chat
   file: "Documents/Chats/chat_cousin.txt"
   title: "What do you do with {friend.name}'s chat with Marta?"

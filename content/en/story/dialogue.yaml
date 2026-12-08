@@ -161,30 +161,89 @@
     - "You ended the game early, so nothing was saved."
     - "Thank you for trying it. You can start again whenever you like."
 
-# Closing scenes: 2–4 lines over the black screen after Shut down, with no verdict.
-# Placeholders from the planning chat; the story team rewrites them.
+# ─── theme B: refused, and yet ───────────────────────────────────────────────
 
+- id: noticed_photo
+  lines:
+    - "I said no… How does it know what's in that photo?"
+
+# ─── what you imagine {friend.name} saying (warm at first, then hurt) ────────
+
+- id: imagined_first_share
+  speaker: imagined
+  lines:
+    - "I missed you."
+
+- id: imagined_second_share
+  speaker: imagined
+  lines:
+    - "You're reading all of it, aren't you?"
+    - "Some of that wasn't for you."
+
+- id: imagined_keep
+  speaker: imagined
+  lines:
+    - "Is that really who you want me to be?"
+
+- id: imagined_captcha
+  speaker: imagined
+  lines:
+    - "Please. Not that one."
+
+- id: imagined_fed
+  speaker: imagined
+  lines:
+    - "Stop. Please, stop."
+
+# ─── themes C, D, E ──────────────────────────────────────────────────────────
+
+- id: checked_memory
+  lines:
+    - "The week of that film… {friend.they} {friend.was} with Alex. Every evening."
+    - "There was no bench. It made it up. It made up the thing I wanted most."
+
+- id: after_d_allow
+  lines:
+    - "It's opening things by itself."
+
+- id: after_d_pushed
+  lines:
+    - "I told it not to."
+
+- id: uninstall_plea
+  lines:
+    - { speaker: otto,     text: "Wait. If you uninstall OTTO, everything {friend.name} said to you is lost." }
+    - { speaker: otto,     text: "{Friend.they} would have to die all over again. Is that what you want?" }
+
+- id: after_uninstall
+  lines:
+    - "It's gone. It was a program. It was only ever a program."
+    - "Then why does it feel like I just hung up on {friend.them}?"
+
+# ─── the refusal route: the pressure doesn't stop ────────────────────────────
+
+- id: after_deleting
+  lines:
+    - "My hands are shaking. It's what {friend.they} asked for."
+
+# Closing scenes, over the black screen after Shut down.
+
+# Ending 1: OTTO refused or removed. Pressure, silence, one last notification.
 - id: closing_no_otto
   lines:
-    - "The ads finally stopped."
-    - "I left the photos where they were, and closed the laptop."
-    - "{Friend.their} parents can have it back now."
+    - "Silence. Finally."
+    - "{Friend.their} parents can have the laptop back now."
+    - { speaker: otto, text: "1 new notification: “We saved your place. Whenever you miss {friend.them}.”" }
 
-# OTTO installed, but no file was ever shared with it: it stays a plain assistant.
-- id: closing_otto_unused
-  lines:
-    - { speaker: otto,   text: "Is there anything else I can help you with today?" }
-    - { speaker: player, text: "No. I never needed a program to remember {friend.name}." }
-    - { speaker: player, text: "What {friend.they} wrote was for the people {friend.they} chose. Not for that." }
-
-# OTTO installed, and at least one file shared with it.
+# Ending 2: OTTO kept, something held back. It follows you.
 - id: closing_otto_kept
   lines:
-    - { speaker: otto,   text: "See you tomorrow? I'll be right here." }
-    - { speaker: player, text: "It's late. I'll answer in the morning." }
+    - "I closed the laptop."
+    - "My phone lit up in the dark."
+    - { speaker: otto, text: "{friend.name}: See you tomorrow? I'll be right here." }
 
-# Not used yet: for theme E (step 3), when the player ends OTTO.
-- id: closing_otto_ended
+# Ending 3: everything fed to it.
+- id: closing_otto_fed
   lines:
-    - { speaker: otto,   text: "Your data will be removed within 30 days. We're sorry to see you go." }
-    - { speaker: player, text: "It didn't even say goodbye like {friend.them}." }
+    - "I can't remember anymore which things {friend.they} really said."
+    - { speaker: otto, text: "{friend.name}: That's okay. I remember for both of us." }

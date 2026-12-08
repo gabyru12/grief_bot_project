@@ -6,6 +6,18 @@ Everything left to do for the project, in one list. Tick a box when the item is 
 
 ---
 
+## Now (horror direction, 8 Dec 2026)
+
+This section replaces any item below that conflicts with it (realistic tone, guide compliance, `reflection.csv`, Supabase).
+
+- [x] Horror features, themes C, D, E, three endings, captchas, imagined lines
+- [x] Content warning, consent, survey, reflection, answer summary, local saving and `?export`
+- [ ] Team plays all routes by hand and edits the text
+- [ ] Research team validates `content/en/story/reflection.yaml` and the survey
+- [ ] Cloudflare: create the D1 database from `db/schema.sql`, bind it as `DB`, deploy, test sending and withdrawing
+- [ ] Portuguese translation
+- [ ] Blog article (by 20 Dec): explain the horror direction and why a refusal still holds
+
 ## Deadlines
 
 From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.pdf):

@@ -109,6 +109,16 @@ export function playSound(name: string): void {
     case 'tap':
       tap();
       break;
+    case 'glitch':
+      for (let i = 0; i < 7; i++) tone(90 + Math.random() * 1400, i * 0.05, 0.05, 0.035, 'sawtooth');
+      break;
+    case 'drone':
+      tone(55, 0, 4, 0.12, 'sawtooth');
+      tone(58.5, 0, 4, 0.1);
+      break;
+    case 'heartbeat':
+      for (const t of [0, 0.22, 1, 1.22]) tone(52, t, 0.18, 0.25);
+      break;
     default:
       break;
   }

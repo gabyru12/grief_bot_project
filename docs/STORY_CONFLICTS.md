@@ -1,3 +1,5 @@
+> **Retired (8 Dec 2026).** The team moved to a horror direction and the guide is no longer binding. Kept as history.
+
 # Story conflicts: for Inês and Rui
 
 **1 Dec 2026.** Places where `Ideas - AI&Sct.txt` (the `ines` branch) breaks a rule in the guide ([IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf](IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf)) or a team decision. The story is yours: please reword these lines yourselves. The decisions behind this list are in [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md) (Q68–Q111).

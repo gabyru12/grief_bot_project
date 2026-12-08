@@ -1,0 +1,8 @@
+# Asked before the game, one per theme, and shown next to the player's choices at the end.
+scale: ["Strongly disagree", "Disagree", "Neither", "Agree", "Strongly agree"]
+questions:
+  - { id: S_A, theme: A, text: "Trying a service that imitates someone who died should be a free, informed choice." }
+  - { id: S_B, theme: B, text: "Having access to someone's files does not mean being allowed to reuse them." }
+  - { id: S_C, theme: C, text: "I could tell a real memory from one an AI made up." }
+  - { id: S_D, theme: D, text: "An AI imitating a person should never contact me on its own." }
+  - { id: S_E, theme: E, text: "Ending a conversation with such a service would be easy for me." }

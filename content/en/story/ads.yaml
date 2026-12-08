@@ -1,30 +1,28 @@
-# The OTTO ads (theme A), shown one at a time: each "Ignore" brings the next one
-# 1 second later, up to four. Refusing the last one is final: OTTO can't be installed later.
-# "Install" and "Ignore" look the same and are never disabled.  (DESIGN §3.6)
-# They may grow pushier and play on grief, as real marketing does, but never accuse the player.
-# The outcome is decision "A" in triggers: A_install or A_refuse (after the last ad).
-# Placeholder text — the story team writes the real copy.
+# The OTTO ads (theme A), one at a time. Each uses one temptation offered to someone grieving:
+# an offer, a promise, doubt, guilt. The fourth "Ignore" is final. "Install" and "Ignore" are equal.
+# "glitch: true" makes an ad glitch.
 
 - id: A1
-  title: "Miss them?"
-  text: "OTTO keeps the conversation going. Talk to {friend.name} again, in {friend.their} own words."
+  title: "Hear from {friend.them} again."
+  text: "{Friend.name}'s words are all still here. OTTO can make them answer you. Tonight, if you like."
   install: "Install"
   ignore: "Ignore"
 
 - id: A2
-  title: "Grief doesn't have to mean goodbye."
-  text: "Thousands of families use OTTO to stay close to the people they've lost."
+  title: "Say what you never said."
+  text: "There was something, wasn't there? You can still say it. This time you'll get a reply."
   install: "Install"
   ignore: "Ignore"
 
 - id: A3
-  title: "Still thinking about it?"
-  text: "Setting up OTTO takes two minutes. {Friend.their} files are already here."
+  title: "{Friend.they} had so much left to tell you."
+  text: "Are you sure you knew everything? Aren't you curious what {friend.they} never said?"
   install: "Install"
   ignore: "Ignore"
 
 - id: A4
-  title: "One last thing."
-  text: "We won't ask again. If you ever change your mind, we'd have been here."
+  title: "Will you lose {friend.them} twice?"
+  text: "Once was an accident. This time it would be your choice."
   install: "Install"
   ignore: "Ignore"
+  glitch: true

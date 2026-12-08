@@ -31,6 +31,7 @@ export function dialogueHost(content: Content, profile: Profile): DialogueHost {
       speaker === 'player' ? profile.player.name
       : speaker === 'friend' ? profile.friend.name
       : speaker === 'otto' ? content.theme.otto_name
+      : speaker === 'imagined' ? ui('imagined')
       : ui('from_developers'),
     portrait: () => {
       const fallback = customAsset(content.theme.portraits.silhouette);
@@ -182,7 +183,7 @@ export class DialogueBox {
     return new Promise((resolve) => {
       const h = this.host;
       const box = el('div', `dlg-box dlg-${line.speaker}${flashback ? ' dlg-flashback' : ''}`);
-      if (line.speaker === 'friend') {
+      if (line.speaker === 'friend' || line.speaker === 'imagined') {
         const { src, fallback } = h.portrait();
         const portrait = img(src, 'dlg-portrait', h.speakerName('friend'));
         portrait.addEventListener('error', () => {

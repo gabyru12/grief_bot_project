@@ -33,7 +33,9 @@ export class OttoChat {
     const header = el('div', 'otto-header');
     const names = el('div');
     names.append(el('div', 'otto-name', g.state.profile.friend.name), el('div', 'otto-sub', g.ui('otto_subtitle')));
-    header.append(img(g.ottoLogo(), 'otto-avatar'), names);
+    const uninstall = el('button', 'otto-uninstall', g.ui('otto_uninstall'));
+    uninstall.addEventListener('click', () => void g.requestUninstall());
+    header.append(img(g.ottoLogo(), 'otto-avatar'), names, uninstall);
     this.log = el('div', 'otto-log');
     this.replies = el('div', 'otto-replies');
     root.append(header, this.log, this.replies);
@@ -118,6 +120,7 @@ export class OttoChat {
         if ('show_dialogue' in line) {
           await g.showDialogue(line.show_dialogue);
           if (generation !== g.generation) return;
+          if (chat.active !== active) continue;
           active.line += 1;
           continue;
         }
@@ -126,6 +129,7 @@ export class OttoChat {
         if (line.speaker === 'player') await this.waitForSend(text);
         else await this.type(line.speaker, text);
         if (generation !== g.generation) return;
+        if (chat.active !== active) continue; // OTTO was uninstalled meanwhile
         g.state.chatLog.push({ speaker: line.speaker, text });
         active.line += 1;
         this.render();

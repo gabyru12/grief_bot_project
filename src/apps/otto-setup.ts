@@ -3,6 +3,7 @@ import type { GameEvent } from '../engine/bus';
 import { playSound } from '../os/sound';
 import { STAGE_W } from '../os/stage';
 import type { Game } from '../game';
+import { glitch } from '../os/glitch';
 
 const AD_ID = 'otto_ad';
 const INSTALLER_ID = 'otto_installer';
@@ -39,6 +40,7 @@ export class OttoSetup {
     if (e.event === 'ad_ignored') void this.nextAd();
     else if (e.event === 'decision_made' && e.decision === 'A' && e.option === 'A_install') this.openInstaller();
     else if (e.event === 'decision_made' && e.decision === 'B') void this.finishInstall();
+    else if (e.event === 'decision_made' && e.decision === 'E' && e.option === 'E_uninstall') this.game.uninstallOtto();
   }
 
   // ─── the ads (theme A) ────────────────────────────────────────────────────
@@ -74,7 +76,8 @@ export class OttoSetup {
       closable: false,
       minimisable: false,
     });
-    playSound('chime');
+    playSound(ad.glitch ? 'glitch' : 'chime');
+    if (ad.glitch) glitch(root, 1.5);
   }
 
   private install(): void {
@@ -118,7 +121,7 @@ export class OttoSetup {
 
   private openInstaller(): void {
     const g = this.game;
-    if (g.state.ottoInstalled || g.wm.has(INSTALLER_ID)) return;
+    if (g.state.ottoInstalled || g.state.flags.includes('otto_removed') || g.wm.has(INSTALLER_ID)) return;
     const root = el('div', 'otto-setup');
     root.append(img(g.ottoLogo(), 'otto-setup-logo'), el('div', 'otto-setup-name', g.content.theme.otto_name));
     this.status = el('div', 'otto-setup-status', g.ui('installer_installing'));
@@ -159,7 +162,7 @@ export class OttoSetup {
   /** After decision B (either answer): OTTO is installed. */
   private async finishInstall(): Promise<void> {
     const g = this.game;
-    if (g.state.ottoInstalled) return;
+    if (g.state.ottoInstalled || g.state.flags.includes('otto_removed')) return;
     const generation = g.generation;
     if (g.wm.has(INSTALLER_ID)) {
       if (this.status) this.status.textContent = g.ui('installer_done');

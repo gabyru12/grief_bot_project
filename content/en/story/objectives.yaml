@@ -27,6 +27,12 @@
   text: "Go through {friend.their} files"
   idle_hint: "There must be more on this laptop I haven't seen yet. {Friend.their} chats, {friend.their} diary…"
 
+# Replaces the neutral task once OTTO is installed.
+- id: feed_otto
+  text: "Feed all {friend.their} data to OTTO"
+  idle_hint: "There are still things here it hasn't seen… Why am I thinking like that?"
+  glitch: true
+
 - id: shut_down
   text: "Shut down the computer"
   idle_hint: "I can shut the laptop down whenever I'm ready."

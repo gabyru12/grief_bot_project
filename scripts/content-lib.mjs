@@ -46,22 +46,23 @@ const DEFAULT_CATEGORY = {
 // The words triggers.yaml may use (DESIGN §3.3). The game understands exactly these.
 const EVENTS = [
   'game_started', 'file_opened', 'window_closed', 'idle', 'decision_made', 'puzzle_opened',
-  'puzzle_solved', 'ad_ignored', 'otto_installed', 'chat_finished',
+  'puzzle_solved', 'ad_ignored', 'otto_installed', 'chat_finished', 'otto_removed', 'captchas_done',
 ];
 const ACTIONS = [
   'set_flag', 'set_objective', 'show_dialogue', 'open_app', 'open_file', 'close_app', 'notify',
   'start_chat', 'ask_decision', 'delete_file', 'play_sound', 'wait', 'set_closing_scene', 'end_main_part',
-  'guess_code',
+  'guess_code', 'glitch', 'run_captchas', 'corrupt_files',
 ];
-const ACTIONS_WITHOUT_VALUE = ['end_main_part'];
-const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective', 'files_decided', 'chat_idle', 'main_part_over'];
+const ACTIONS_WITHOUT_VALUE = ['end_main_part', 'run_captchas', 'corrupt_files'];
+const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective', 'files_decided', 'chat_idle', 'main_part_over', 'chose', 'not_chose'];
 const BOOLEAN_CONDITIONS = ['otto_installed', 'files_decided', 'chat_idle', 'main_part_over'];
-const APPS = ['explorer', 'otto', 'otto_ad'];
+const APPS = ['explorer', 'otto', 'otto_ad', 'rhythm_game'];
 // Decisions the game takes itself, not in decisions.yaml: the ads decide A.
 const BUILT_IN_DECISIONS = { A: ['A_install', 'A_refuse'] };
-const SOUNDS = ['chime', 'error', 'click', 'tap'];
+// The game itself asks E (OTTO's Uninstall button), so decisions.yaml must have it.
+const SOUNDS = ['chime', 'error', 'click', 'tap', 'glitch', 'drone', 'heartbeat'];
 const TOKEN_KEYS = ['name', 'they', 'them', 'their', 'theirs', 'themself', 'is', 'was', 'has'];
-const DIALOGUE_SPEAKERS = ['player', 'friend', 'otto', 'developers'];
+const DIALOGUE_SPEAKERS = ['player', 'friend', 'otto', 'developers', 'imagined'];
 const CHAT_SPEAKERS = ['otto', 'friend', 'player'];
 const MAX_ADS = 4;
 
@@ -75,6 +76,7 @@ const REQUIRED_OBJECTIVES = {
 };
 const REQUIRED_DECISIONS = {
   B: 'the folder access OTTO\'s installer asks for (theme B)',
+  E: 'asked by OTTO\'s Uninstall button (theme E), with the options E_keep and E_uninstall',
 };
 
 /**
@@ -167,12 +169,19 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
 
   const lockscreen = readLockscreen(objectives, disk, `content/${lang}/story/objectives.yaml`, report);
 
+  const captchas = await storyList('captchas.yaml');
+  const survey = (await readLang('story/survey.yaml')) ?? { scale: [], questions: [] };
+  const reflection = (await readLang('story/reflection.yaml')) ?? { rows: {}, endings: {} };
+  for (const id of Object.values(decisions).flatMap((d) => [...(d.options ?? []), ...(d.if_otto ?? []), ...(d.if_no_otto ?? [])].map((o) => o.id))) {
+    if (!reflection.rows?.[id]) report('warning', `content/${lang}/story/reflection.yaml`, `There is no reflection row for the option "${id}".`);
+  }
+
   const story = { triggers, dialogue, decisions, ads, otto, objectives };
   validateStory({ lang, disk, ...story, report });
   normaliseDialogue(dialogue);
   checkAllTokens({ lang, ui, disk, story: { ...story, lockscreen }, report });
 
-  return { lang, ui, settings, theme, disk, lockscreen, ...story };
+  return { lang, ui, settings, theme, disk, lockscreen, ...story, captchas, survey, reflection };
 }
 
 async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }) {
