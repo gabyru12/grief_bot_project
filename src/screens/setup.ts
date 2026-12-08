@@ -10,7 +10,7 @@ export function showSetup(stage: HTMLElement, ui: Ui, onStart: (profile: Profile
   const screen = el('div', 'plain-screen');
   const form = el('form', 'plain-card');
   form.noValidate = true;
-  form.append(el('h1', undefined, ui('setup_title')), el('p', 'plain-note', ui('setup_note')));
+  form.append(el('h1', undefined, ui('setup_title')));
 
   const row = (labelKey: string, id: string) => {
     const wrap = el('div', 'form-row');

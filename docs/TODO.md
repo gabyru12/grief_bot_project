@@ -1,6 +1,6 @@
 # The Icarus Dilemma — TODO
 
-**Last updated:** 1 Dec 2026 (step 2 of [PLAN.md](PLAN.md) done: lock screen, puzzles, the will, ads, installer, file decisions, the end of the main part and the closing scenes; then the team's feedback on step 2).
+**Last updated:** 8 Dec 2026 (horror direction built, first play-test fixes).
 
 Everything left to do for the project, in one list. Tick a box when the item is done. [STATUS.md](STATUS.md) describes what is built and where the code differs from the design; [DESIGN.md](DESIGN.md) describes the target game. The milestone labels (M0–M8) are the ones the other documents refer to.
 
@@ -12,7 +12,9 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 
 - [x] Horror features, themes C, D, E, three endings, captchas, imagined lines
 - [x] Content warning, consent, survey, reflection, answer summary, local saving and `?export`
-- [ ] Team plays all routes by hand and edits the text
+- [ ] Team plays all routes by hand and edits the text (first play-test: refuse route, fixed 8 Dec)
+- [ ] Replay the install and uninstall routes after the play-test fixes
+- [ ] Consent text: add that the provider sees the IP address and that answers can be withdrawn by code
 - [ ] Research team validates `content/en/story/reflection.yaml` and the survey
 - [ ] Cloudflare: create the D1 database from `db/schema.sql`, bind it as `DB`, deploy, test sending and withdrawing
 - [ ] Portuguese translation
@@ -33,20 +35,20 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 
 - [x] Hosting: **Cloudflare** (chosen by the team).
 - [x] Story source: Inês's script on the `ines` branch; `main` stays the code base, and none of her code is used (GRILL_ME Q68–Q71).
-- [ ] Database provider: **probably Cloudflare** (likely D1 behind Pages Functions), since hosting is on Cloudflare (team preference, 1 Dec). Confirm in step 5 of [PLAN.md](PLAN.md); DESIGN §6 still describes Supabase and is rewritten then.
+- [x] Database provider: Cloudflare D1 behind Pages Functions (code written, not deployed). DESIGN §6 still describes Supabase.
 - [ ] Ask the lecturer whether the public survey needs ethics approval.
 - [ ] Team review of the draft content-warning and consent texts (they are not legal advice).
 
 **Still to design (left open in the second session; bring these up again):**
 
-- [ ] **Theme C** (identity and memories): a separate OTTO conversation, still to be thought out (Q83).
-- [ ] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84).
-- [ ] **Theme E** (continue or end), including Inês's Uninstall button. On the OTTO route the game ends only after E (Q85, Q97).
+- [x] **Theme C** (identity and memories): a separate OTTO conversation, still to be thought out (Q83).
+- [x] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84).
+- [x] **Theme E** (continue or end), including Inês's Uninstall button. On the OTTO route the game ends only after E (Q85, Q97).
 - [ ] **Resemblance meter** ("how well OTTO knows them"), and whether the low / medium / high level stays (Q82).
-- [ ] **What is saved and sent** to the database: ads ignored, each file's fate, and so on (Q92). This also fixes the reflection's action ids and DESIGN §4.1 and §6.3.
-- [ ] **Captchas**: left out for now; may come back (Q86).
+- [x] **What is saved and sent** to the database: ads ignored, each file's fate, and so on (Q92). This also fixes the reflection's action ids and DESIGN §4.1 and §6.3.
+- [x] **Captchas**: left out for now; may come back (Q86).
 - [ ] **Delete on every file**, not only on newly unlocked ones (Q99).
-- [ ] **The reflection screen's design**: a separate screen outside the laptop (Q105).
+- [x] **The reflection screen's design**: a separate screen outside the laptop (Q105).
 
 ---
 
@@ -55,7 +57,7 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 Everything in `content/` is placeholder until these arrive. Real texts can replace placeholders at any time without code changes.
 
 - [ ] Inês and Rui reword the lines listed in [STORY_CONFLICTS.md](STORY_CONFLICTS.md) and write the new text it lists (the refused-access OTTO opening, the *Delete / Don't delete* moments, the four ads, the developers' messages, the closing scenes).
-- [ ] Story text for themes C, D and E (none exists yet).
+- [x] Story text for themes C, D and E (none exists yet).
 - [ ] The diary puzzle's code and hint (today a placeholder: the Sintra trip date, `1908`).
 - [ ] Replace the placeholder puzzle answers and names chosen in step 2: the album *Paper Lanterns* (and the wrong guess *Blue Hours*), the pet *Biscoito*, the band *The Quiet Tides*, the cousin *Marta*, the best friend *Bea*, the rhythm game *Beat Garden*. Each answer lives in a `locked:` block (`_meta.yaml`, or the lock screen's in `story/objectives.yaml`) and in the file or photo that gives it away.
 - [ ] More of OTTO's minor comments for free exploration (today one: the playlist; the Sintra photo stays silent on purpose), as `file_opened` + `first: true` triggers.
@@ -123,12 +125,12 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 
 - [x] Setup screen: both names and both pronouns (`src/screens/setup.ts`).
 - [ ] Language screen: English / Português (today only `?lang=` in the URL).
-- [ ] Content warning: death and grief; a name will be asked and may be invented; names stay on the device; leave at any time; full screen recommended.
+- [x] Content warning: death and grief; a name will be asked and may be invented; names stay on the device; leave at any time; full screen recommended.
 - [ ] Research consent: what is collected (DESIGN §6.3), that the provider sees the IP address, anonymity, withdrawal by code, 18+ confirmation, **Agree** / **Don't agree**. *Don't agree* ends without collecting anything.
-- [ ] Survey: the 5 questions from `survey.yaml`, stored in a new `state.survey`.
+- [x] Survey: the 5 questions from `survey.yaml`, stored in a new `state.survey`.
 - [ ] Order: language → warning → consent → survey → names and pronouns → lockscreen.
-- [ ] Replays skip consent and the survey and ask for names again.
-- [ ] Remove the "this is a prototype" note from the setup screen (step 1 shortened it to "all story text is a placeholder").
+- [x] Replays skip consent and the survey and ask for names again.
+- [x] Remove the "this is a prototype" note from the setup screen (step 1 shortened it to "all story text is a placeholder").
 - [ ] Check: declining consent stores nothing; the Portuguese screens show accents.
 
 ## M5 — Story flow and themes A–E
@@ -146,7 +148,7 @@ Story content lives in `content/<lang>/story/` (`dialogue.yaml`, `decisions.yaml
 - [x] **A:** after the will is closed, the ad with *Install* / *Ignore* (equal, never disabled). Each *Ignore* brings the next ad 1 s after the previous one is dismissed (and the thought it triggers is read), up to four. Refusing all four is final.
 - [x] **B:** installer asking once for Photos, Notes and Music as one group, *Allow* / *Don't allow*. *Don't allow* starts OTTO's plain-assistant opening; *Allow* starts the normal one.
 - [x] **Unlocked files:** a decision box per file, after its thoughts when the file is closed: *Share with OTTO / Keep private / Delete* with OTTO, *Delete file / Don't delete file* without. One OTTO conversation per shared file, whatever happened at install.
-- [ ] **C, D, E:** build once designed (see "Still to design").
+- [x] **C, D, E:** build once designed (see "Still to design").
 - [ ] **End of the main part:** refusal route, once every locked file has a decision (done); OTTO route, after E (step 3; until then it ends once every file is decided and OTTO's chat is idle). Then one developers' message ("The game is now over, please shut down the computer"), objective *Shut down the computer*, free exploration with only minor OTTO comments on files not opened before (done).
 - [x] Closing scenes (2–4 lines: thoughts, plus OTTO's last lines if installed), shown over the black screen after Shut down: `closing_no_otto`, `closing_otto_unused` (OTTO installed, nothing shared) and `closing_otto_kept` (a file shared) play; `closing_otto_ended` is written for theme E.
 - [x] Add the ad to `APPS` (`scripts/content-lib.mjs`) and `openApp` (`src/game.ts`) as `otto_ad`. The installer is opened only by *Install*, so it isn't an `open_app` word.
@@ -154,13 +156,15 @@ Story content lives in `content/<lang>/story/` (`dialogue.yaml`, `decisions.yaml
 
 ## M6 — Reflection
 
-- [ ] Design the reflection screen (a separate screen outside the laptop).
+Built on 8 Dec in `reflection.yaml` (not CSV); the unticked items below that mention CSV or "top 3 decisions" are superseded.
+
+- [x] Design the reflection screen (a separate screen outside the laptop).
 - [ ] Install csv-parse; load `reflection.csv` in the content build.
 - [ ] Checker: unknown ids, missing rows for options in the game, empty required cells.
 - [ ] Action ids, once the saved data is decided (the old `WILL_*` ids are gone).
 - [ ] Pick the rows: final option ids plus action ids, sorted by `priority` (ties in A→E order), top 3, or 2 when fewer exist.
 - [ ] Reflection content: decisions taken; values affected (dimensions and tier); one benefit and one risk; the three perspectives (person interacting, deceased person, company); "Before you played / In the game"; the open question with an optional answer box (500 characters at most, with a note asking for no names or personal details).
-- [ ] Reflection after the closing scene, replacing the placeholder end screen in `shutDown` (`src/main.ts`). (`showChapterEnd` / `ChapterSummary` are gone.)
+- [x] Reflection after the closing scene, replacing the placeholder end screen in `shutDown` (`src/main.ts`). (`showChapterEnd` / `ChapterSummary` are gone.)
 - [ ] Decide what `state.chatLog` is for beyond redrawing the chat on resume: today it is neither shown nor sent.
 - [ ] Check: playing the same route twice gives the same reflection.
 
@@ -168,10 +172,10 @@ Story content lives in `content/<lang>/story/` (`dialogue.yaml`, `decisions.yaml
 
 - [ ] Decide the record's fields (see "Still to design"), then update DESIGN §6.3 and the schema.
 - [ ] Adapter interface `send(record)` / `withdraw(code)`.
-- [ ] LocalAdapter: stores records in the browser, with a hidden researcher export (JSON/CSV) at `?export`.
-- [ ] Summary screen ("this is exactly what will be sent"); send the record once; then show the session code with a copy button.
+- [x] LocalAdapter: stores records in the browser, with a hidden researcher export (JSON/CSV) at `?export`.
+- [x] Summary screen ("this is exactly what will be sent"); send the record once; then show the session code with a copy button.
 - [ ] Shutting down early, or finishing the reflection, wipes names and progress and keeps only the session code and run counter.
-- [ ] Adapter for the chosen database (about half a day once the provider is chosen).
+- [x] Adapter for the chosen database (about half a day once the provider is chosen).
 - [ ] `db/schema.sql` (draft in DESIGN §6.4). Test: insert-only works; inserts with `Prefer: return=minimal` work without a select policy; a read with the public key is refused; `withdraw(code)` deletes the rows.
 - [ ] "Withdraw my answers" link on the start screen.
 - [ ] Add the database address to the CSP's `connect-src` (DESIGN §6.6).

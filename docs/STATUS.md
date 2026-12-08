@@ -1,6 +1,6 @@
 # The Icarus Dilemma — implementation status
 
-**Last updated:** 1 Dec 2026 (step 2 of [PLAN.md](PLAN.md), the main story, built on branch `step-2-main-story`, then changed after the team's feedback: lock screen layout, the will's wrong guess, the best-friend OTTO chat, click sounds and their mute button, flashback background pictures).
+**Last updated:** 8 Dec 2026 (horror direction and the first play-test fixes, branch `horror-direction`). What each session did is in [SESSION_LOG.md](SESSION_LOG.md).
 
 This file says what the prototype does today and where the code differs from the design. Everything left to do, including deadlines and open decisions, is in [TODO.md](TODO.md). Update both whenever a milestone moves.
 
@@ -12,8 +12,9 @@ This file says what the prototype does today and where the code differs from the
 |---|---|
 | [README.md](../README.md) | how to install, run, check and build |
 | [DESIGN.md](DESIGN.md) | the target design: story, themes A–E, file formats, state, reflection, database |
-| [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md) | every planning question with the team's answer: the first session (Q1–Q67) and the second (Q68–Q111), which moved the story to Inês's script and wins where they differ. Read the summary at the end. |
-| [STORY_CONFLICTS.md](STORY_CONFLICTS.md) | for Inês and Rui: where her script breaks a guide rule, and the new text needed |
+| [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md) | every planning question with the team's answer. The third session (8 Dec, horror) wins over the earlier ones. |
+| [SESSION_LOG.md](SESSION_LOG.md) | what each working session did and left open, newest first |
+| [STORY_CONFLICTS.md](STORY_CONFLICTS.md) | retired, history only |
 | [TODO.md](TODO.md) | everything left to do, by milestone (M0–M8), with deadlines and open decisions |
 | this file | what exists today and where it differs from the design |
 
@@ -22,9 +23,9 @@ This file says what the prototype does today and where the code differs from the
 | File | What it is |
 |---|---|
 | [IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf](IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf) | **The team guide** (in Portuguese): the research behind the game, the Spitale & Germani framework (9 dimensions, Tier 1/2), the story base, themes A–E, the rules the game must not break, and how the reflection works. **Research background only since 8 Dec 2026.** |
-| [IAS_Project_Proposal_English-1.pdf](IAS_Project_Proposal_English-1.pdf) | **The team's project proposal**, "Beyond the Self: Identity, Consent and Digital Afterlife": case study (Project December, *The Jessica Simulation*), team roles, first idea for the game, bibliography. Its horror atmosphere, endings and allow/restrict/suspend/retire choices were later replaced by the guide. |
+| [IAS_Project_Proposal_English-1.pdf](IAS_Project_Proposal_English-1.pdf) | **The team's project proposal**, "Beyond the Self: Identity, Consent and Digital Afterlife": case study (Project December, *The Jessica Simulation*), team roles, first idea for the game, bibliography. Its horror atmosphere, endings and allow/restrict/suspend/retire choices were replaced by the guide, and horror came back on 8 Dec. |
 | [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.pdf) | **The course assignment**, "The Icarus Dilemma: Progress beyond Responsibility": deliverables (a blog-article report and a hands-on activity), grading, and the course deadlines (listed in [TODO.md](TODO.md)). |
-| [prompt_for_building_os_interface.txt](prompt_for_building_os_interface.txt) | **The original build brief** for the web-desktop interface. Many of its features (terminal, drag-and-drop, forced cursor, six endings, horror effects) were dropped in the planning interview; see [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md). |
+| [prompt_for_building_os_interface.txt](prompt_for_building_os_interface.txt) | **The original build brief** for the web-desktop interface. Many of its features (terminal, drag-and-drop, forced cursor, six endings) were dropped in the planning interview; see [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md). |
 
 **The course:** *Artificial Intelligence and Society* (MSc in AI, University of Porto, 2026/2027). The game is the group's practical activity, about griefbots and the digital afterlife, based on Project December. Players are anonymous, and their answers are collected and analysed in December 2026.
 
@@ -55,6 +56,8 @@ npm run preview    # the built site at http://localhost:4173
 Updated 8 Dec 2026 (branch `horror-direction`). The flow, themes and endings are in [DESIGN.md](DESIGN.md) §0, and all are built. A run is saved at each decision, ad ignored and puzzle solved; a refresh restores it.
 
 **Checked in the browser (8 Dec):** scripted runs reached all three endings and the reflection, including four ads refused, folder access refused, a captcha cancelled and OTTO uninstalled, with no errors; `npm run build` passes. The scripts unlocked files and clicked through directly, so **nobody has yet played it by hand**: pacing, sounds, glitches, *Reduce flashing* and the *Uninstall* button in OTTO's header still need that.
+
+**After the first play-test (8 Dec):** six problems fixed (see [SESSION_LOG.md](SESSION_LOG.md)). Only the refuse-and-delete route was replayed afterwards.
 
 **Not done:** the Cloudflare functions are untested (until deployed, answers stay in the player's browser; open the game with `?export` to download them); English only; reflection rows not validated.
 

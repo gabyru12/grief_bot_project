@@ -2,7 +2,7 @@
 
 **Status:** approved; implementation in progress. This file describes the **target** game. What is built so far and where the code differs from this file are in [STATUS.md](STATUS.md); the milestones (M0–M8), known gaps and everything left to do are in [TODO.md](TODO.md).
 **Sources** (all in `docs/`):
-- the team guide *OTTO | Guia científico e requisitos do jogo*, [IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf](IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf). **Main source: it wins wherever the others disagree.** "Guide §N" in this file refers to its sections.
+- the team guide *OTTO | Guia científico e requisitos do jogo*, [IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf](IAS_OTTO_Guia_Cientifico_e_Requisitos_do_Jogo.pdf). **Research background only since 8 Dec 2026; no longer binding.** "Guide §N" in this file refers to its sections.
 - the team's project proposal, [IAS_Project_Proposal_English-1.pdf](IAS_Project_Proposal_English-1.pdf);
 - the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.pdf);
 - the original build brief, [prompt_for_building_os_interface.txt](prompt_for_building_os_interface.txt);
@@ -25,7 +25,9 @@ A short **horror** game. The player has the old laptop of a close friend who die
 | **D** Initiative | *Allow / Only when I open it / Never*; OTTO pushes the limit once. |
 | **E** Ending it | *Uninstall* is always in OTTO's window; it pleads, but uninstalling works. |
 
-**Endings:** (1) OTTO refused or removed; (2) kept, something held back; (3) fed everything (files distort, "I'm her" speech).
+**Endings:** (1) OTTO refused or removed: silence; if OTTO was never installed and every locked file was deleted, the friend as imagined says thank you; after uninstalling, OTTO leaves one last notification. (2) kept, something held back. (3) fed every locked file (files distort, "I'm her" speech). After a refusal OTTO sends nothing.
+
+**Reflection:** every choice is listed and compared with the survey; the three highest-priority choices give the values and points of view; only the tactics the player met are shown.
 
 **Horror toolkit:** glitches, changing files, OTTO acting on its own, synthesised sounds, lines the protagonist *imagines* the friend saying. No loud jumpscares, forced cursor or fake blue screen.
 
