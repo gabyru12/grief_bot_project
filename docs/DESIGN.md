@@ -364,7 +364,7 @@ The fields are a sketch: what is kept and sent is still to be decided (GRILL_ME 
 The reflection is its own screen, outside the laptop, shown after the closing scene. Its look is still to be designed; its content follows guide §15–16:
 
 1. Collect the player's **final** option ids plus the action ids (§3.8).
-2. Look up their rows in `reflection.csv`. Sort by `priority` (highest first), with ties in A→E order. Keep the **top 3**, or 2 when fewer exist (e.g. the refusal route: the ads refused plus the file decisions).
+2. Look up their rows in `reflection.csv`. Sort by `priority` (highest first), with ties in A→E order. Every choice is listed; the **top 3** fill in the rest of the page (changed after play-testing, 8 Dec).
 3. Show, in order:
    1. the decisions taken (`label`);
    2. the values affected (`dimensions` and `tier`);

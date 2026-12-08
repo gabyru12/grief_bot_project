@@ -384,6 +384,7 @@ export class Game {
   async requestUninstall(): Promise<void> {
     if (!this.state.ottoInstalled || this.dialogue.busy) return;
     playSound('heartbeat');
+    this.setFlag('otto_pleaded');
     await this.showDialogue('uninstall_plea');
     await this.askDecision('E');
   }

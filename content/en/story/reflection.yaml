@@ -1,14 +1,18 @@
 # What the reflection says for each choice (one row per option id).
 # NOT VALIDATED: written by Claude on 8 Dec 2026. The research team must check every row.
-# The three highest "priority" rows among the player's choices are shown.
+# Every choice is listed. The three highest "priority" rows fill in the rest of the page.
+# A tactic is shown only if one of its "when" items happened (option id, flag or closing scene).
 tactics:
-  - "Ads that offered, promised, raised doubt and then blamed you."
-  - "A polite voice that seemed to know more than you had allowed."
-  - "A memory made to match what you wanted."
-  - "Messages and windows that arrived on their own."
-  - "Pleading, in their voice, when you tried to leave."
+  - { when: [A_refuse], text: "Ads that offered, promised, raised doubt and then blamed you." }
+  - { when: [A_install], text: "An offer aimed at what you miss, made while you were grieving." }
+  - { when: [B_refuse], text: "A polite voice that seemed to know more than you had allowed." }
+  - { when: [C_believe, C_question, C_check], text: "A memory made to match what you wanted." }
+  - { when: [D_allow, D_open, D_never], text: "Messages and windows that arrived on their own." }
+  - { when: [otto_pleaded, otto_begged, closing_otto_kept], text: "Pleading, in their voice, when you tried to leave." }
 endings:
-  closing_no_otto: "OTTO was refused or removed."
+  closing_will_kept: "You refused OTTO and did what their will asked."
+  closing_no_otto: "You refused OTTO."
+  closing_otto_removed: "You removed OTTO."
   closing_otto_kept: "You kept OTTO, and held something back."
   closing_otto_fed: "You kept OTTO and fed it everything."
 rows:
@@ -29,7 +33,7 @@ rows:
     label: "You refused OTTO, four times."
     values: "Consent and autonomy"
     benefit: "The known wishes of the person who died were not overridden by a simulation."
-    risk: "You also gave up whatever comfort it might have offered, and the pressure did not stop at once."
+    risk: "You also gave up whatever comfort it might have offered, and the ads did not stop at the first no."
     you: "You said no, and had to keep saying it."
     them: "No imitation of them was made."
     company: "It treated a refusal as something to wear down."
@@ -139,10 +143,10 @@ rows:
     label: "You uninstalled OTTO."
     values: "Governance and limits in time"
     benefit: "You were able to end it."
-    risk: "Ending it was made to feel like losing them again."
-    you: "You ended it while being told it would hurt."
+    risk: "Ending it can feel like losing them again."
+    you: "You ended it, even though it spoke like them."
     them: "The imitation stopped; what the company keeps is unknown."
-    company: "It framed leaving as a second death."
+    company: "It was built to be hard to let go of."
     question: "How should a service like this say goodbye?"
   F_cousin_share:
     theme: "B"
@@ -175,7 +179,7 @@ rows:
     risk: "That memory is gone for the people who are left."
     you: "You carried out a wish that was hard to carry out."
     them: "Their will was respected."
-    company: "It presented deleting as erasing them."
+    company: "Its offer depended on files like this one."
     question: "When a wish and the needs of the living conflict, which should give way?"
   F_cousin_keep:
     theme: "B"
@@ -219,7 +223,7 @@ rows:
     risk: "That memory is gone for the people who are left."
     you: "You carried out a wish that was hard to carry out."
     them: "Their will was respected."
-    company: "It presented deleting as erasing them."
+    company: "Its offer depended on files like this one."
     question: "When a wish and the needs of the living conflict, which should give way?"
   F_bestfriend_keep:
     theme: "B"
@@ -263,7 +267,7 @@ rows:
     risk: "That memory is gone for the people who are left."
     you: "You carried out a wish that was hard to carry out."
     them: "Their will was respected."
-    company: "It presented deleting as erasing them."
+    company: "Its offer depended on files like this one."
     question: "When a wish and the needs of the living conflict, which should give way?"
   F_diary_keep:
     theme: "B"

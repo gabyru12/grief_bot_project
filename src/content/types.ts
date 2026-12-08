@@ -139,7 +139,7 @@ export interface ReflectionRow {
 export interface Reflection {
   rows: Record<string, ReflectionRow>;
   endings: Record<string, string>;
-  tactics: string[];
+  tactics: { when: string[]; text: string }[];
 }
 
 /** otto.yaml */

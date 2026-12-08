@@ -22,7 +22,7 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
   };
   const list = (items: string[]) => {
     const ul = el('ul');
-    ul.append(...items.map((i) => el('li', undefined, f(i))));
+    ul.append(...[...new Set(items.map(f))].map((i) => el('li', undefined, i)));
     return ul;
   };
 
@@ -34,8 +34,8 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
   card.append(el('h1', undefined, ui('reflection_title')), el('p', undefined, ui('reflection_intro')));
   const ending = content.reflection.endings[state.closingScene ?? ''];
   if (ending) card.append(el('p', 'plain-note', f(ending)));
-  section(ui('reflection_decisions'), list(top.map((r) => r.label)));
-  section(ui('reflection_values'), list([...new Set(top.map((r) => r.values))]));
+  section(ui('reflection_decisions'), list(chosen.map((r) => r.label)));
+  section(ui('reflection_values'), list(top.map((r) => r.values)));
   if (top[0]) {
     section(ui('reflection_benefit'), f(top[0].benefit));
     section(ui('reflection_risk'), f(top[0].risk));
@@ -46,13 +46,16 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
   // A refused folder that was "noticed" anyway is always worth saying.
   const harvest = content.reflection.rows.B_refuse;
   if (state.decisions.B === 'B_refuse' && harvest && !top.includes(harvest)) card.append(el('p', undefined, f(harvest.risk)));
-  section(ui('reflection_tactics'), list(content.reflection.tactics));
+  const happened = new Set([...Object.values(state.decisions), ...state.flags, state.closingScene ?? '']);
+  const tactics = content.reflection.tactics.filter((t) => t.when.some((w) => happened.has(w)));
+  if (tactics.length) section(ui('reflection_tactics'), list(tactics.map((t) => t.text)));
 
   const compared = content.survey.questions
     .filter((q) => state.survey[q.id])
     .map((q) => {
-      const row = content.reflection.rows[state.decisions[q.theme]];
-      const did = row ? ` ${ui('reflection_you_did')}: ${f(row.label)}` : '';
+      // Every choice of this theme: theme B is the folders and also each locked file.
+      const labels = chosen.filter((r) => r.theme === q.theme).map((r) => f(r.label));
+      const did = labels.length ? ` ${ui('reflection_you_did')}: ${labels.join(' ')}` : '';
       return `${q.text} ${ui('reflection_you_said')}: ${content.survey.scale[state.survey[q.id] - 1]}.${did}`;
     });
   if (compared.length) section(ui('reflection_before'), list(compared));

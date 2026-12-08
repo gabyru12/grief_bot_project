@@ -228,8 +228,23 @@
 
 # Closing scenes, over the black screen after Shut down.
 
-# Ending 1: OTTO refused or removed. Pressure, silence, one last notification.
+# Ending 1: OTTO refused or removed.
+# Refused, and every file deleted as the will asked: the friend, as you imagine them.
+- id: closing_will_kept
+  lines:
+    - "Silence."
+    - "{Friend.their} parents can have the laptop back now."
+    - { speaker: imagined, text: "Thank you. That was what I wanted." }
+    - { speaker: imagined, text: "I know it wasn't easy. You did right by me." }
+
+# Refused, but something is still on the laptop.
 - id: closing_no_otto
+  lines:
+    - "Silence."
+    - "{Friend.their} parents can have the laptop back now."
+
+# Installed, then uninstalled.
+- id: closing_otto_removed
   lines:
     - "Silence. Finally."
     - "{Friend.their} parents can have the laptop back now."

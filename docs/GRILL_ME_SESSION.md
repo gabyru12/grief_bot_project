@@ -671,6 +671,6 @@ The user confirmed the shared understanding on 1 Dec 2026.
 | Captchas | Three before the diary reaches OTTO, the last "Select YOURSELF" with flashes; *Cancel* on each keeps the file private. |
 | Her voice | What she seems to say is the protagonist's imagination (dialogue box, faded, "You imagine…"), shown when you give in; warm at first, then hurt. |
 | Shut down | OTTO begs once; the next click always shuts down. |
-| Endings | (1) refused or removed OTTO: pressure, silence, one last notification; (2) kept OTTO but held something back: it follows you; (3) fed it everything: files distort, "I'm her" speech. Each then the reflection. |
+| Endings | (1) refused or removed OTTO: silence (changed after play-testing, 8 Dec: no OTTO messages after a refusal; if every file was deleted, the friend as imagined says thank you; the “we saved your place” notification only after uninstalling); (2) kept OTTO but held something back: it follows you; (3) fed it everything: files distort, "I'm her" speech. Each then the reflection. |
 | Delivery | All built on 8 Dec on branch `horror-direction`, all text written by Claude in English for the team to edit; reflection rows marked not validated; Portuguese later. |
 | Saved data | Survey, decisions, ads ignored, minutes, ending, optional written answer. No names, pronouns or device details. May grow. |

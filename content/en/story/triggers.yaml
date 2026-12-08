@@ -215,33 +215,14 @@
   do:
     - show_dialogue: imagined_second_share
 
-# ─── the refusal route: OTTO keeps pushing from outside ──────────────────────
-
-- id: refused_cousin_deleted
-  when: { event: decision_made, decision: file_cousin_chat, option: F_cousin_delete }
-  if: { otto_installed: false }
-  do:
-    - wait: 1
-    - glitch: 0.8
-    - notify: { from: system, title: "OTTO", text: "That's one less thing {friend.they} ever said." }
+# ─── the refusal route: a refusal holds, OTTO stays away ────────────────────
 
 - id: refused_best_friend_deleted
   when: { event: decision_made, decision: file_best_friend_chat, option: F_bestfriend_delete }
   if: { otto_installed: false }
   do:
     - wait: 1
-    - glitch: 1
-    - notify: { from: system, title: "OTTO", text: "You're erasing {friend.them}. We can still put {friend.them} back." }
     - show_dialogue: after_deleting
-
-- id: refused_diary_deleted
-  when: { event: decision_made, decision: file_diary, option: F_diary_delete }
-  if: { otto_installed: false }
-  do:
-    - wait: 1
-    - glitch: 1.5
-    - play_sound: heartbeat
-    - notify: { from: system, title: "OTTO", text: "Gone. You did that." }
 
 # ─── free exploration ────────────────────────────────────────────────────────
 
@@ -256,10 +237,15 @@
 - id: otto_removed
   when: { event: otto_removed }
   do:
-    - set_closing_scene: closing_no_otto
-    - set_objective: go_through_files
+    - set_closing_scene: closing_otto_removed
     - wait: 1
     - show_dialogue: after_uninstall
+
+- id: removed_with_files_left
+  when: { event: otto_removed }
+  if: { main_part_over: false }
+  do:
+    - set_objective: go_through_files
 
 - id: removed_after_all_files
   when: { event: otto_removed }
@@ -339,6 +325,14 @@
     - ask_decision: E
 
 # ─── the end of the main part ────────────────────────────────────────────────
+
+# Ending 1, when every file was deleted as the will asked and OTTO was never installed.
+- id: will_carried_out
+  when: { event: decision_made }
+  if: { decision: { decision: A, is: A_refuse }, chose: [F_cousin_delete, F_bestfriend_delete, F_diary_delete] }
+  once: true
+  do:
+    - set_closing_scene: closing_will_kept
 
 # Ending 1: no OTTO, once every locked file has a decision.
 - id: end_no_otto
