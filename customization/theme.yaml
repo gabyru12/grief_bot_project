@@ -30,7 +30,7 @@ icons:
 portraits:
   silhouette: portraits/silhouette.svg
   she:
-    normal: portraits/female_happy.png     # there is no female_normal.png yet
+    normal: portraits/female_normal.png
     happy: portraits/female_happy.png
     annoyed: portraits/female_annoyed.png
   he:
