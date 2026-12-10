@@ -1,7 +1,8 @@
 // Cloudflare Worker: serves the built game from dist/ and handles /api/submit and /api/withdraw (worker/index.js).
 // Used by "npx wrangler deploy" (Workers Builds) and by the D1 commands in the README.
-// BEFORE DEPLOYING: (1) "name" must be exactly the Worker's name in the Cloudflare dashboard, or the git build fails;
-// (2) paste the database_id that "wrangler d1 create" prints.
+// "name" must stay exactly the Worker's name in the Cloudflare dashboard, or the git build fails. The database_id is
+// the EU database made with "wrangler d1 create". A new file in db/migrations/ must be applied with --remote BEFORE
+// the push that needs it (README, "The answers database").
 {
   "name": "grief-bot-project",
   "main": "worker/index.js",

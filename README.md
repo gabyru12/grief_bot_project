@@ -27,7 +27,7 @@ npm run export -- --remote   # pseudonymised CSVs of the collected answers into 
 - `content/en/ui.yaml` holds the interface words.
 - `content/settings.yaml` holds the data categories and the idle timer.
 - `customization/` holds the OS name, colours, icons, the OTTO logo, the lock-screen photo and the friend's flashback portraits (one per pronoun and mood). Flashback background pictures go in `customization/flashbacks/`: drop the image there and write `image: <file name>` in its entry in `content/en/story/dialogue.yaml`.
-- `wrangler.jsonc`, `worker/`, `shared/` and `db/` save the answers on Cloudflare (tested locally, not deployed yet): see "The answers database" below and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
+- `wrangler.jsonc`, `worker/`, `shared/` and `db/` save the answers on Cloudflare (the Worker is deployed; the database is set up with the steps below): see "The answers database" below and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 - `src/` holds the code. Writers and researchers never need to open it.
 
 ## The answers database (Cloudflare D1)
@@ -41,31 +41,28 @@ npm run build
 npm run test:db
 ```
 
-This applies the migration to a throw-away local database (`.wrangler-test/`, git-ignored), starts the Worker with `wrangler dev`, and checks that the game page is still served, records are stored and read back, replays share a participant, bad input is refused, free text is not logged, and withdrawal removes every row. Nothing leaves your computer.
+This applies the migrations to a throw-away local database (`.wrangler-test/`, git-ignored), starts the Worker with `wrangler dev`, and checks that the game page is still served, records (with and without the v2 fields) are stored and read back, replays share a participant, bad input is refused, free text is not logged, and withdrawal removes every row and says whether there was anything to delete. Nothing leaves your computer.
 
-### One-time Cloudflare setup (needs the team's Cloudflare account)
+### Cloudflare setup (already done)
 
-The game is hosted as a Cloudflare **Worker with static assets** (the dashboard says "Bindings cannot be added to a Worker that only has static assets", so the binding comes from `wrangler.jsonc`, not the dashboard). Do these in a terminal in this folder.
+The game is hosted as a Cloudflare **Worker with static assets** named `grief-bot-project` (the dashboard says "Bindings cannot be added to a Worker that only has static assets", so the binding comes from `wrangler.jsonc`, not the dashboard). Every push to `horror-direction` builds (`npm run build`) and deploys (`npx wrangler deploy`) it. The D1 database `icarus-dilemma` was made in the **EU jurisdiction** (`npx wrangler d1 create icarus-dilemma --jurisdiction=eu`; the jurisdiction cannot be added later), and its `database_id` is in `wrangler.jsonc`. It is an identifier, not a secret. Run the commands below in a terminal in this folder, after `npx wrangler login`.
 
-1. Log in: `npx wrangler login`
-2. Open `wrangler.jsonc` and set `name` to **exactly** the Worker's name in the dashboard (Workers & Pages → your project). If they differ, the git build fails.
-3. Create the database in the **EU jurisdiction** (it cannot be added later):
-   ```bash
-   npx wrangler d1 create icarus-dilemma --jurisdiction=eu
-   ```
-   It prints a `database_id`. Paste it in place of the zeros in `wrangler.jsonc`. It is an identifier, not a secret.
-4. Create the tables:
-   ```bash
-   npx wrangler d1 migrations apply icarus-dilemma --remote
-   ```
-5. In the dashboard, under the Worker's **Settings → Build**, check that the build command is `npm run build` and the deploy command is `npx wrangler deploy` (the default). Commit and push `wrangler.jsonc` and the code: the push deploys it.
-6. Try it: play to the end, send, and then check the row (below). Then use *Withdraw my answers* and check it is gone.
+### A new migration: apply it BEFORE the push
+
+A file in `db/migrations/` changes the tables, and the Worker code that needs it goes live with the push. So apply it to the real database first, from the branch that adds it:
+
+```bash
+npx wrangler d1 migrations list icarus-dilemma --remote    # what is not applied yet
+npx wrangler d1 migrations apply icarus-dilemma --remote   # applies only those, in order
+```
+
+`0002_record_v2.sql` only adds nullable columns, so the code already live keeps working after it. Then push or merge, and try it: play to the end, send, check the row, then use *Withdraw my answers* (it should say the answers were removed) and check it is gone.
 
 ```bash
 npx wrangler d1 execute icarus-dilemma --remote --command "SELECT COUNT(*) AS runs FROM runs"
 ```
 
-From now on `wrangler.jsonc` is the source of truth for the Worker's assets and bindings: change them there, not in the dashboard.
+From now on `wrangler.jsonc` is the source of truth for the Worker's assets and bindings: change them there, not in the dashboard. Before real players arrive, empty the test rows with `npx wrangler d1 execute icarus-dilemma --remote --command "DELETE FROM participants"` (the cascade removes the rest).
 
 ### During collection
 
