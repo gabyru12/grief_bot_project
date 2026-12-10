@@ -1,0 +1,3 @@
+# Every text file is stored and checked out with LF, on every OS (Windows clones otherwise get CRLF,
+# and each build then shows shared/allowlist.json as changed). Binary files are detected and left alone.
+* text=auto eol=lf
