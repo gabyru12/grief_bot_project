@@ -2,7 +2,32 @@
 
 What each working session did, newest first. Add an entry at the end of every session. Current state: [STATUS.md](STATUS.md). Everything left: [TODO.md](TODO.md).
 
-## 9 Dec 2026: the answers database (branch `horror-direction`, not committed)
+## 10 Dec 2026: data ready for collection (branch `andre/dados-sexta`, PR to `horror-direction`, not merged)
+
+**Fixed:**
+- **A route that never ended:** installing OTTO and then uninstalling it before every file was decided left the main part open for ever (`end_no_otto` needs `A_refuse`, and `removed_after_all_files` fires only when OTTO is removed). New trigger `removed_then_all_files` in `triggers.yaml` ends it after the last file decision; the closing scene is `closing_otto_removed` ("You removed OTTO."). Walked through by reading the triggers: install or refuse, uninstall before or after the files, every E answer, the panic and the automatic shut down all reach the end of the main part; no other open route found (a refresh in the middle of a sequence was not walked through).
+- **Withdrawal tells the truth:** the server answers `deleted: true/false` (`meta.changes`), and the end screen says removed, nothing to delete under this code (`withdraw_not_found`), or server unreachable (then nothing is removed, not even in the browser).
+
+**Added:**
+- **The run is not lost:** *Shut down* after the main part keeps the finished run (`icarus.pending.v1`) until the end screen is left, so a refresh or a closed tab opens the reflection again. Answers kept in the browser because the server was down are offered again when the game opens (`resend_*` in `ui.yaml`), and the accepted ones are removed. A run kept in the browser also uses up its run number, so a replay never reuses it.
+- **Record v2** (`db/migrations/0002_record_v2.sql`, nullable columns only): `minutes_main` (names screen to the end of the main part), `consent_version` (`c2`, from `ui.yaml`, stored with the consent answer) and `decisions.first_option_id`. Every decision now goes through `game.setDecision()`, which keeps the first option with `??=`. `shared/validate.js`, `worker/submit.js`, `npm run test:db` and `npm run export` know the new fields; a v1 record is still accepted.
+- `app_version` is the build time, `YYYY.MM.DD.HHmm` UTC (`define` in `vite.config.ts`), instead of the constant `1.0.0`.
+- `.gitattributes` (`* text=auto eol=lf`): the index was already all LF, so nothing was renormalised; the build no longer shows `shared/allowlist.json` as changed on Windows. The `allowScripts` block in `package.json` (added by André) is committed.
+- Docs: DATA_DICTIONARY, DESIGN §6, README (setup done; migrations before the push), STATUS, TODO, and this log (the 9 Dec entry was out of date).
+
+**Checked:** `npm run check`, `npm run build`, `npm run test:db` (42 checks, including the v2 fields read back, NULL for a v1 record, six new refusals, and `deleted` true then false). End to end on `wrangler dev` with a local D1 and migrations 0001 and 0002: the real `src/data/record.ts`, bundled for Node, sent a v2 record and a duplicate, kept a record in the browser with the server down and resent it, and withdrew (deleted, then not found, and failed with the server down): 22 checks.
+
+**Not checked:** nothing was clicked in a browser; the real database (no `--remote` command was run).
+
+**Hand checklist** (`npm run build`, then `npx wrangler dev`, after `npx wrangler d1 migrations apply icarus-dilemma --local`):
+1. Install OTTO, uninstall it before deciding all three files, then decide the rest: the closing scene "You removed OTTO.", then the reflection; Send stores the run.
+2. On the reflection (and on the "exactly what will be sent" screen), refresh: the reflection comes back; Send still works. After Send or Don't send, a refresh opens the game from the start.
+3. Play to the "exactly what will be sent" screen, stop `wrangler dev` with the page still open, and Send: it says the answers are only saved in this browser. Start `wrangler dev` again (same address, so the same browser storage) and reload: the game offers to send them; *Send them* says they were sent, and the row is in the database.
+4. Withdrawal, three cases. (a) Send, then *Withdraw my answers* → *Delete my answers*: "Your answers were removed.", and the rows are gone. (b) Send, then empty the table by hand (`npx wrangler d1 execute icarus-dilemma --local --command "DELETE FROM participants"`), then withdraw: "The server has no answers under this code, so there was nothing to delete." (c) Send, stop `wrangler dev`, then withdraw: "The server couldn't be reached, so nothing was deleted.", and the warning stays on screen.
+
+**Next:** apply 0001 (if needed) and 0002 to the real database, merge, smoke test on the site, `DELETE FROM participants` before the class.
+
+## 9 Dec 2026: the answers database (branch `horror-direction`, committed on 10 Dec as `d23d190`)
 
 **Decided** (`/grill-me`, fifth session in [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md)): D1 behind Pages Functions, five normalised tables, two fixed written-answer boxes, a per-browser code with replays flagged by `run`, withdrawal button with a two-step warning, retention until 31 Jan 2027, EU jurisdiction, allowlist validation, pseudonymised CSV export, drafted consent.
 
@@ -13,7 +38,7 @@ What each working session did, newest first. Add an entry at the end of every se
 - `scripts/test-db.mjs` (`npm run test:db`), `scripts/export-data.mjs` (`npm run export`), `wrangler` as a dev dependency.
 - Docs: new [DATA_DICTIONARY.md](DATA_DICTIONARY.md), DESIGN §6 rewritten, README "The answers database" (Cloudflare setup, collection, wipe), TODO and STATUS.
 
-**Hosting:** the dashboard showed the project is a Worker with static assets, so Pages Functions cannot run and a dashboard binding is impossible. After trying both, the user chose to **keep the Worker project**: the handlers live in `worker/`, and the root `wrangler.jsonc` binds D1 and sends only `/api/*` to the Worker. The Worker `name` there (`ai-e-sociedade`) is a guess and must match the dashboard.
+**Hosting:** the dashboard showed the project is a Worker with static assets, so Pages Functions cannot run and a dashboard binding is impossible. After trying both, the user chose to **keep the Worker project**: the handlers live in `worker/`, and the root `wrangler.jsonc` binds D1 and sends only `/api/*` to the Worker. The Worker `name` there (`ai-e-sociedade`) is a guess and must match the dashboard. *(10 Dec: set to `grief-bot-project` in `d23d190`, and the EU database exists.)*
 
 **Found:** the code made a new session code on every run, so replays could not be linked; it is now kept in the browser.
 
@@ -21,7 +46,7 @@ What each working session did, newest first. Add an entry at the end of every se
 
 **Not checked:** nothing is deployed, so the real Cloudflare database, the EU jurisdiction, the binding from `wrangler.jsonc`, the Worker name, `migrations apply --remote`, and `npm run export -- --remote` are untested; the browser → Function path was tested with HTTP calls, not by clicking Send against `wrangler dev`; a full hand play to the reflection with the new screens; the server-failure message on withdrawal.
 
-**Open:** consent wording and the two box questions need the team's review (and the lecturer's view on ethics approval); `question` in each row of `reflection.yaml` is now unused; if the first send fails (server down) a replay reuses `run = 1`; the 31 Jan 2027 date was proposed by Claude.
+**Open:** consent wording and the two box questions need the team's review (and the lecturer's view on ethics approval); `question` in each row of `reflection.yaml` is now unused; if the first send fails (server down) a replay reuses `run = 1` *(fixed 10 Dec)*; the 31 Jan 2027 date was proposed by Claude.
 
 ## 8 Dec 2026: second play-test of the new script (branch `horror-direction`, committed and pushed)
 

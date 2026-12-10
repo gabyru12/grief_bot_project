@@ -20,7 +20,9 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [ ] Play the new routes by hand (SESSION_LOG, 8 Dec, team script): finales, evidence guides, late install, refresh mid-finale
 - [ ] Check the Project December summary against Fagone's Chronicle article
 - [ ] Decide the objective: keep *Feed all her data to OTTO*, or the script's flickering *Delete her data*
-- [ ] Cloudflare (steps in the README, "The answers database"): set `name` in `wrangler.jsonc` to the dashboard's Worker name (decided 10 Dec: keep the Worker project), create the D1 database with `--jurisdiction=eu`, paste its id, apply `db/migrations/0001_init.sql`, push to deploy, play to the end, send, check the row, withdraw, check it is gone
+- [x] Cloudflare: `name` in `wrangler.jsonc` is the dashboard's Worker (`grief-bot-project`), the D1 database is made with `--jurisdiction=eu` and its id is in `wrangler.jsonc`, the site is deployed (`d23d190`)
+- [ ] Before merging `andre/dados-sexta`: apply the migrations to the real database (`npx wrangler d1 migrations apply icarus-dilemma --remote`: 0001 if not yet, and 0002); then merge, play to the end, send, check the row, withdraw, check it is gone; before the class, `DELETE FROM participants` (README)
+- [ ] Hand-check the end-of-run paths of 10 Dec (checklist in SESSION_LOG): early uninstall reaches the reflection, refresh on the reflection, server down then resend, withdrawal messages
 - [ ] After collection: `npm run export -- --remote`, read `feedback.csv`, wipe the database on or after 31 Jan 2027 (README)
 - [ ] Remove the unused `question` from each row of `reflection.yaml` and from `ReflectionRow` (the reflection's open question box is gone)
 - [ ] Portuguese translation
@@ -41,7 +43,7 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 
 - [x] Hosting: **Cloudflare** (chosen by the team).
 - [x] Story source: Inês's script on the `ines` branch; `main` stays the code base, and none of her code is used (GRILL_ME Q68–Q71).
-- [x] Database provider: Cloudflare D1 behind a Worker with static assets (the project is not a Pages project), EU jurisdiction (fifth session, 9 Dec; code written and tested locally, not deployed). DESIGN §6 is rewritten.
+- [x] Database provider: Cloudflare D1 behind a Worker with static assets (the project is not a Pages project), EU jurisdiction (fifth session, 9 Dec; deployed 10 Dec, record v2 waiting on `andre/dados-sexta`). DESIGN §6 is rewritten.
 - [ ] Ask the lecturer whether the public survey needs ethics approval.
 - [ ] Team review of the draft content-warning and consent texts (they are not legal advice).
 
@@ -184,6 +186,8 @@ Built on 8 Dec in `reflection.yaml` (not CSV); the unticked items below that men
 - [ ] Shutting down early, or finishing the reflection, wipes names and progress and keeps only the random code and run counter (the code and counter are kept; check that finishing wipes the names too).
 - [x] Adapter for the chosen database (about half a day once the provider is chosen).
 - [x] `db/migrations/0001_init.sql`; `npm run test:db` checks storing and reading back, replays, refused input, no free-text logging and withdrawal on a local D1 (the real database is untested).
+- [x] Record v2 (10 Dec, `0002_record_v2.sql`): `minutes_main`, `consent_version`, `first_option_id`; `app_version` from the build time; withdrawal answers `deleted: true/false`.
+- [x] A finished run is kept (`icarus.pending.v1`) until its end screen is left; answers kept in the browser are offered again when the game opens and use up their run number (10 Dec).
 - [x] "Withdraw my answers" button on the end screen, with a two-step warning (no link on the start screen).
 - [x] CSP unchanged: `connect-src 'self'`, because the browser calls only its own site (the Function talks to D1).
 - [ ] Check: the Network tab of `npm run preview` (or `wrangler dev`) shows one request, `api/submit`.

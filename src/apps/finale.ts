@@ -39,7 +39,7 @@ export async function offerMissing(game: Game): Promise<void> {
       return;
     }
     if (gone()) return;
-    game.state.decisions[decision.id] = SHARE[decision.id];
+    game.setDecision(decision.id, SHARE[decision.id]);
   }
   game.emit({ event: 'all_fed' });
 }
@@ -48,7 +48,7 @@ export async function offerMissing(game: Game): Promise<void> {
 function passCaptchas(game: Game): Promise<boolean> {
   game.setFlag('feeding_at_end'); // so the usual diary conversation doesn't start
   game.setFlag('captcha_pending');
-  game.state.decisions.file_diary = SHARE.file_diary;
+  game.setDecision('file_diary', SHARE.file_diary);
   return new Promise((resolve) => {
     const off = game.bus.on((e) => {
       const cancelled = e.event === 'decision_made' && e.decision === 'file_diary';

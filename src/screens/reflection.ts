@@ -3,7 +3,7 @@ import { el } from '../dom';
 import type { Content, ReflectionRow } from '../content/types';
 import { fill, uiText } from '../engine/text';
 import type { GameState } from '../engine/state';
-import { buildRecord, submitRecord, withdrawRecord } from '../data/record';
+import { buildRecord, clearPending, submitRecord, withdrawRecord } from '../data/record';
 import { storedAnswers } from './pre';
 
 const THEMES = 'ABCDE';
@@ -77,7 +77,9 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
   actions.append(button(ui('continue'), () => (storedAnswers()?.consent ? review() : finish(ui('not_sent'))), true));
   card.append(actions);
 
-  const finish = (message: string, code?: string, where?: 'server' | 'local') => {
+  const finish = (message: string, code?: string) => {
+    // The run is sent, kept in this browser or deliberately not sent: a refresh no longer needs to bring it back.
+    clearPending();
     card.replaceChildren(el('h1', undefined, ui('sent_title')), el('p', undefined, message));
     if (code) {
       card.append(el('pre', undefined, code));
@@ -91,24 +93,24 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
     if (code) {
       // Kept apart from "Start again", and it asks twice: it deletes what the developers need.
       const withdrawRow = el('div', 'plain-actions');
-      withdrawRow.append(button(ui('withdraw'), () => confirmWithdraw(message, code, where)));
+      withdrawRow.append(button(ui('withdraw'), () => confirmWithdraw(message, code)));
       card.append(withdrawRow);
     }
     screen.scrollTop = 0;
   };
 
-  const confirmWithdraw = (message: string, code: string, where?: 'server' | 'local') => {
+  const confirmWithdraw = (message: string, code: string) => {
     card.replaceChildren(el('h1', undefined, ui('withdraw_title')), el('p', undefined, ui('withdraw_warning')));
     const row = el('div', 'plain-actions');
-    const keep = button(ui('withdraw_keep'), () => finish(message, code, where), true);
+    const keep = button(ui('withdraw_keep'), () => finish(message, code), true);
     const remove = button(ui('withdraw_confirm'), () => {
       remove.disabled = true;
-      void withdrawRecord(code, where === 'server').then((done) => {
-        if (done) {
-          finish(ui('withdrawn'));
-        } else {
-          confirmWithdraw(message, code, where);
+      void withdrawRecord(code).then((result) => {
+        if (result === 'failed') {
+          confirmWithdraw(message, code);
           card.append(el('p', 'plain-error', ui('withdraw_failed')));
+        } else {
+          finish(ui(result === 'deleted' ? 'withdrawn' : 'withdraw_not_found'));
         }
       });
     });
@@ -119,12 +121,12 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
   };
 
   const review = () => {
-    const record = buildRecord(state, { theme_opinion: themeAnswer.value, game_feedback: gameAnswer.value });
+    const record = buildRecord(state, { theme_opinion: themeAnswer.value, game_feedback: gameAnswer.value }, storedAnswers()?.consent_version);
     card.replaceChildren(el('h1', undefined, ui('send_title')), el('pre', undefined, JSON.stringify(record, null, 2)));
     const row = el('div', 'plain-actions');
     const send = button(ui('send'), () => {
       send.disabled = true;
-      void submitRecord(record).then((where) => finish(ui(where === 'server' ? 'sent_ok' : 'sent_local'), record.session_code, where));
+      void submitRecord(record).then((where) => finish(ui(where === 'server' ? 'sent_ok' : 'sent_local'), record.session_code));
     });
     row.append(send, button(ui('dont_send'), () => finish(ui('not_sent'))));
     card.append(row);

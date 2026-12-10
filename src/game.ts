@@ -287,6 +287,21 @@ export class Game {
     return true;
   }
 
+  /**
+   * Records a choice. Every write to state.decisions goes through here: "decisions" keeps the last
+   * option (what the story and the reflection use), "decisionsFirst" the first one (both are sent).
+   */
+  setDecision(id: string, option: string): void {
+    this.state.decisions[id] = option;
+    this.state.decisionsFirst[id] ??= option;
+  }
+
+  /** The main part is over (developers' message, ending 2's panic or ending 3's own shut down). */
+  markMainPartOver(): void {
+    this.state.mainPartOver = true;
+    this.state.mainEndedAt ??= Date.now();
+  }
+
   /** True once every decision about a file (decisions.yaml entries with "file:") has been taken. */
   filesDecided(): boolean {
     return Object.values(this.content.decisions).every((d) => !d.file || this.state.decisions[d.id] !== undefined);
@@ -508,7 +523,7 @@ export class Game {
     const promise = this.dialogue
       .ask(request, (option) => {
         if (this.destroyed) return;
-        this.state.decisions[id] = option;
+        this.setDecision(id, option);
         onChosen?.(option);
         saveGame(this.state, event(option));
       })
@@ -524,7 +539,7 @@ export class Game {
   /** The developers' "game over" message, then the Shut down objective; free exploration follows. */
   async endMainPart(): Promise<void> {
     if (this.state.mainPartOver) return;
-    this.state.mainPartOver = true;
+    this.markMainPartOver();
     await this.showDialogue('game_over');
     this.setObjective('shut_down');
     this.checkpoint(null);
@@ -624,11 +639,11 @@ export class Game {
             await offerMissing(this);
             break;
           case 'panic':
-            this.state.mainPartOver = true; // Shut down now ends the game instead of leaving it
+            this.markMainPartOver(); // Shut down now ends the game instead of leaving it
             panic(this, value as string[]);
             break;
           case 'shut_down_now':
-            this.state.mainPartOver = true;
+            this.markMainPartOver();
             this.hooks.onShutDown();
             break;
           case 'end_main_part':

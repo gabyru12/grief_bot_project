@@ -7,6 +7,8 @@ type Ui = (key: string) => string;
 
 export interface Answers {
   consent: boolean;
+  /** "consent_version" in ui.yaml when the player agreed (missing in answers stored by older builds). */
+  consent_version?: string;
   survey: Record<string, number>;
 }
 
@@ -98,6 +100,9 @@ export function showIntroScreens(stage: HTMLElement, content: Content, ui: Ui, d
         return;
       }
       const answers: Answers = { consent: agreed, survey: Object.fromEntries(content.survey.questions.map((q) => [q.id, Number(data.get(q.id))])) };
+      // Read straight from the content: a missing key must not turn into the key's own name.
+      const version = content.ui.consent_version;
+      if (agreed && version) answers.consent_version = version;
       localStorage.setItem(ANSWERS_KEY, JSON.stringify(answers));
       screen.remove();
       done(answers);

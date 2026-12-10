@@ -261,6 +261,16 @@
     - wait: 2
     - end_main_part
 
+# Removed before every file was decided: the main part ends with the last file decision.
+# (Without this, end_no_otto never fires, because decision A is A_install, not A_refuse.)
+- id: removed_then_all_files
+  when: { event: decision_made }
+  if: { otto_installed: false, flag: otto_removed, files_decided: true, main_part_over: false }
+  once: true
+  do:
+    - wait: 2
+    - end_main_part
+
 - id: kept_by_choice
   when: { event: decision_made, decision: E, option: E_keep }
   do:

@@ -395,16 +395,16 @@ Draft texts for screens 2 and 3 will be written for the team to review. They are
 
 ### 6.1 Platform
 
-Cloudflare **D1** (SQLite), created with the **EU jurisdiction**, behind a **Worker** (`worker/`) at same-origin `/api/submit` and `/api/withdraw`, in front of the static files (`assets.run_worker_first: ["/api/*"]` in `wrangler.jsonc`). The game is hosted as a Worker with static assets, not a Pages project, so Pages Functions would not run. A Worker script is needed because D1 is reached only through a binding in server code, never from the browser. The browser calls only its own site, so the CSP stays `connect-src 'self'` and there is no CORS. KV (no SQL, awkward for the CSV analysis) and Durable Objects (built for per-object coordination) were rejected. If the server can't be reached, the record is kept in the browser (`?export` downloads it).
+Cloudflare **D1** (SQLite), created with the **EU jurisdiction**, behind a **Worker** (`worker/`) at same-origin `/api/submit` and `/api/withdraw`, in front of the static files (`assets.run_worker_first: ["/api/*"]` in `wrangler.jsonc`). The game is hosted as a Worker with static assets, not a Pages project, so Pages Functions would not run. A Worker script is needed because D1 is reached only through a binding in server code, never from the browser. The browser calls only its own site, so the CSP stays `connect-src 'self'` and there is no CORS. KV (no SQL, awkward for the CSV analysis) and Durable Objects (built for per-object coordination) were rejected. If the server can't be reached, the record is kept in the browser and offered again the next time the game opens (`?export` also downloads it). A finished run is kept from *Shut down* until its end screen is left, so a refresh or a closed tab brings the player back to the reflection instead of losing the run.
 
-### 6.2 Tables (`db/migrations/0001_init.sql`)
+### 6.2 Tables (`db/migrations/0001_init.sql` and `0002_record_v2.sql`)
 
 | Table | One row per | Holds |
 |---|---|---|
 | `participants` | browser | stable `id` (never reused) and the 12-character `session_code` |
-| `runs` | finished playthrough | `run` (1 = first sent from that browser), `lang`, `played_on`, `minutes`, `ads_ignored`, `ending`, `app_version` |
+| `runs` | finished playthrough | `run` (1 = first sent from that browser), `lang`, `played_on`, `minutes`, `minutes_main`, `ads_ignored`, `ending`, `app_version`, `consent_version` |
 | `survey_answers` | survey question, first run only | `question_id`, `value` 1–5 |
-| `decisions` | decision taken | `decision_id`, `option_id` |
+| `decisions` | decision taken | `decision_id`, `option_id` (last), `first_option_id` (first) |
 | `feedback` | written answer | `kind` (`theme_opinion` or `game_feedback`), `text` (1–500 characters) |
 
 Every table below `participants` has `ON DELETE CASCADE`, so deleting a participant is the withdrawal. D1 enforces foreign keys by default. A record is written in one `batch()` (one transaction): all of it or none.
@@ -421,7 +421,7 @@ One record per finished run, **after** the "this is exactly what will be sent" s
 
 - The only identifier is a random 12-character code made in the browser (`crypto.getRandomValues`) and kept in `localStorage` (`icarus.device.v1`) with the number of runs sent. It is not derived from the device or the IP address: clearing browser data, a private window or another browser makes a new player. The data is **pseudonymous**, not anonymous.
 - Every replay is sent with the same code and the next `run` number. The main analysis keeps `run = 1`. Replays skip consent and the survey.
-- **Withdraw my answers** (end screen, apart from "Start again") asks twice, with "Keep my answers" as the default, and then deletes every run under the code. The browser then starts over with a new code. It is impossible if the code is lost or after the final wipe.
+- **Withdraw my answers** (end screen, apart from "Start again") asks twice, with "Keep my answers" as the default, and then deletes every run under the code. The player is told which happened: deleted, nothing to delete under that code, or the server could not be reached (then nothing is deleted anywhere). After a reply from the server the browser starts over with a new code. It is impossible if the code is lost or after the final wipe.
 - No IP address, hash or cookie is stored: many players on one network count as separate people. The host's own request logs see IP addresses, and the consent text says so.
 
 ### 6.5 Validation and abuse

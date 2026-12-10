@@ -17,6 +17,15 @@ const CSP = [
   "form-action 'none'",
 ].join('; ');
 
+/**
+ * The build's version, sent with every record as app_version: when this build was made, "YYYY.MM.DD.HHmm" in UTC.
+ * Digits and dots only, as shared/validate.js expects. It tells apart records from different deployments (and test builds).
+ */
+function buildVersion(now = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${now.getUTCFullYear()}.${two(now.getUTCMonth() + 1)}.${two(now.getUTCDate())}.${two(now.getUTCHours())}${two(now.getUTCMinutes())}`;
+}
+
 /** Turns content/ and customization/ into public/generated/ on every start, build and edit. */
 function contentPlugin(): Plugin {
   let isBuild = false;
@@ -55,6 +64,7 @@ function contentPlugin(): Plugin {
 
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(buildVersion()) },
   plugins: [contentPlugin()],
   server: { port: 5173, strictPort: true },
 });

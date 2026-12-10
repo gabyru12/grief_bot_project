@@ -83,7 +83,7 @@ export async function runCaptchas(game: Game): Promise<void> {
     const go = await showCaptcha(game, captcha);
     if (generation !== game.generation) return;
     if (!go) {
-      game.state.decisions[DIARY_DECISION] = DIARY_PRIVATE;
+      game.setDecision(DIARY_DECISION, DIARY_PRIVATE);
       game.state.flags = game.state.flags.filter((f) => f !== 'captcha_pending');
       game.checkpoint({ event: 'decision_made', decision: DIARY_DECISION, option: DIARY_PRIVATE });
       return;
