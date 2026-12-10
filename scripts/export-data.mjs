@@ -34,25 +34,29 @@ const cell = (v) => {
 const csv = (columns, rows) => `﻿${[columns, ...rows.map((r) => columns.map((c) => r[c]))].map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
 
 const allow = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared', 'allowlist.json'), 'utf8'));
-const runs = query('SELECT id, participant_id AS participant, run, lang, played_on, minutes, ads_ignored, ending, app_version FROM runs ORDER BY participant_id, run');
+const runs = query('SELECT id, participant_id AS participant, run, lang, played_on, minutes, minutes_main, ads_ignored, ending, app_version, consent_version FROM runs ORDER BY participant_id, run');
 const survey = query('SELECT r.participant_id AS participant, r.run, s.question_id, s.value FROM survey_answers s JOIN runs r ON r.id = s.run_id ORDER BY r.participant_id, r.run, s.question_id');
-const decisions = query('SELECT r.participant_id AS participant, r.run, d.decision_id, d.option_id FROM decisions d JOIN runs r ON r.id = d.run_id ORDER BY r.participant_id, r.run, d.decision_id');
+const decisions = query('SELECT r.participant_id AS participant, r.run, d.decision_id, d.option_id, d.first_option_id FROM decisions d JOIN runs r ON r.id = d.run_id ORDER BY r.participant_id, r.run, d.decision_id');
 const feedback = query('SELECT r.participant_id AS participant, r.run, f.kind, f.text FROM feedback f JOIN runs r ON r.id = f.run_id ORDER BY r.participant_id, r.run, f.kind');
 
 const key = (x) => `${x.participant}/${x.run}`;
 const wide = runs.map(({ id, ...r }) => ({ ...r }));
 const byKey = new Map(wide.map((r) => [key(r), r]));
 for (const s of survey) byKey.get(key(s))[s.question_id] = s.value;
-for (const d of decisions) byKey.get(key(d))[d.decision_id] = d.option_id;
+// "first_<decision>": the first option chosen (it differs from the last one if the game or the player changed it; empty in records from before v2).
+for (const d of decisions) Object.assign(byKey.get(key(d)), { [d.decision_id]: d.option_id, [`first_${d.decision_id}`]: d.first_option_id });
 const decisionColumns = Object.keys(allow.decisions);
-const columns = ['participant', 'run', 'lang', 'played_on', 'minutes', 'ads_ignored', 'ending', 'app_version', ...allow.survey, ...decisionColumns];
+const columns = [
+  'participant', 'run', 'lang', 'played_on', 'minutes', 'minutes_main', 'ads_ignored', 'ending', 'app_version', 'consent_version',
+  ...allow.survey, ...decisionColumns, ...decisionColumns.map((id) => `first_${id}`),
+];
 
 const out = path.join(ROOT, 'exports');
 fs.mkdirSync(out, { recursive: true });
 const write = (name, text) => fs.writeFileSync(path.join(out, name), text);
 write('runs_wide.csv', csv(columns, wide));
 write('survey_answers.csv', csv(['participant', 'run', 'question_id', 'value'], survey));
-write('decisions.csv', csv(['participant', 'run', 'decision_id', 'option_id'], decisions));
+write('decisions.csv', csv(['participant', 'run', 'decision_id', 'option_id', 'first_option_id'], decisions));
 // The free text is kept in its own file, apart from the numbers.
 write('feedback.csv', csv(['participant', 'run', 'kind', 'text'], feedback));
 

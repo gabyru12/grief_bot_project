@@ -84,7 +84,7 @@ export class OttoSetup {
     const g = this.game;
     if (g.state.decisions.A) return;
     g.wm.close(AD_ID, true);
-    g.state.decisions.A = 'A_install';
+    g.setDecision('A', 'A_install');
     g.checkpoint({ event: 'decision_made', decision: 'A', option: 'A_install' });
   }
 
@@ -94,7 +94,7 @@ export class OttoSetup {
     g.wm.close(AD_ID, true);
     g.state.adsIgnored = index + 1;
     if (g.state.adsIgnored >= g.content.ads.length || g.filesDecided()) {
-      g.state.decisions.A = 'A_refuse';
+      g.setDecision('A', 'A_refuse');
       g.checkpoint({ event: 'decision_made', decision: 'A', option: 'A_refuse' });
     } else {
       g.checkpoint({ event: 'ad_ignored', ad: g.state.adsIgnored });

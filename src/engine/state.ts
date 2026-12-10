@@ -29,8 +29,10 @@ export interface GameState {
   /** How many OTTO ads the player has ignored (theme A). */
   adsIgnored: number;
   ottoInstalled: boolean;
-  /** Decision id → the option chosen. A is set by the ads (A_install / A_refuse). */
+  /** Decision id → the option chosen last. A is set by the ads (A_install / A_refuse). Write it with Game.setDecision. */
   decisions: Record<string, string>;
+  /** Decision id → the option chosen the first time (a captcha cancelled or a late "Yes" can change it later). */
+  decisionsFirst: Record<string, string>;
   /** OTTO's chat as shown, so a resumed run can redraw it. */
   chatLog: ChatLine[];
   chat: {
@@ -49,6 +51,8 @@ export interface GameState {
   closingScene: string | null;
   /** When the run began (ms). Only the minutes played are ever sent. */
   startedAt: number;
+  /** When the main part ended (ms), or null before. Only the minutes are ever sent. */
+  mainEndedAt: number | null;
 }
 
 /**
@@ -86,12 +90,14 @@ export function freshState(profile: Profile, session: Session): GameState {
     adsIgnored: 0,
     ottoInstalled: false,
     decisions: {},
+    decisionsFirst: {},
     chatLog: [],
     chat: { started: [], queue: [], active: null },
     firedTriggers: [],
     mainPartOver: false,
     closingScene: null,
     startedAt: Date.now(),
+    mainEndedAt: null,
   };
 }
 

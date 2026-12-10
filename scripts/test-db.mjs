@@ -21,6 +21,9 @@ if (!fs.existsSync(path.join(ROOT, 'dist', 'index.html'))) {
 const wrangler = (args) => execFileSync(process.execPath, [WRANGLER, ...args], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const sql = (command) => JSON.parse(wrangler(['d1', 'execute', 'icarus-dilemma', '--local', '--persist-to', STATE, '--json', '--command', command]))[0].results;
 const count = (table) => sql(`SELECT COUNT(*) AS n FROM ${table}`)[0].n;
+// Rows under one code only (the v2 record below adds a second participant).
+const runsOf = (code) => sql(`SELECT COUNT(*) AS n FROM runs r JOIN participants p ON p.id = r.participant_id WHERE p.session_code = '${code}'`)[0].n;
+const surveyOf = (code) => sql(`SELECT COUNT(*) AS n FROM survey_answers s JOIN runs r ON r.id = s.run_id JOIN participants p ON p.id = r.participant_id WHERE p.session_code = '${code}'`)[0].n;
 
 fs.rmSync(path.join(ROOT, STATE), { recursive: true, force: true });
 wrangler(['d1', 'migrations', 'apply', 'icarus-dilemma', '--local', '--persist-to', STATE]);
@@ -31,6 +34,10 @@ const decisions = Object.fromEntries(decisionIds.map((id) => [id, allow.decision
 const survey = Object.fromEntries(allow.survey.map((id, i) => [id, (i % 5) + 1]));
 const MARKER = 'MARKER-FREE-TEXT-7f3a9';
 const CODE = 'K7Q2M9XH4TPA';
+const CODE_V2 = 'V2RECQRD7TPA';
+// Record v2: one decision whose first option differs from the last one; the others have no first option (NULL).
+const changed = decisionIds.find((id) => allow.decisions[id].length > 1);
+const first = { [changed]: allow.decisions[changed][1] };
 const record = (over = {}) => ({
   session_code: CODE,
   run: 1,
@@ -90,16 +97,29 @@ try {
   check('every decision stored', sql('SELECT decision_id, option_id FROM decisions').length === decisionIds.length && sql('SELECT option_id FROM decisions WHERE decision_id = ?'.replace('?', `'${decisionIds[0]}'`))[0].option_id === decisions[decisionIds[0]]);
   const fb = Object.fromEntries(sql('SELECT kind, text FROM feedback').map((x) => [x.kind, x.text]));
   check('both written answers stored under their kind', fb.theme_opinion === `${MARKER} theme` && fb.game_feedback === `${MARKER} game`);
+  check('a record without the v2 fields stores them as NULL', run.minutes_main === null && run.consent_version === null && sql('SELECT COUNT(*) AS n FROM decisions WHERE first_option_id IS NOT NULL')[0].n === 0, JSON.stringify(run));
+
+  // 1b. Record v2: the time to the end of the main part, the consent version and the first choices.
+  r = await send('submit', record({ session_code: CODE_V2, minutes_main: 11, consent_version: 'c2', decisions_first: first }));
+  check('v2 record accepted', r.status === 200 && r.body?.ok === true, JSON.stringify(r));
+  const runV2 = sql(`SELECT r.* FROM runs r JOIN participants p ON p.id = r.participant_id WHERE p.session_code = '${CODE_V2}'`)[0];
+  check('v2: minutes_main and consent_version read back', runV2?.minutes_main === 11 && runV2?.consent_version === 'c2', JSON.stringify(runV2));
+  const firstBack = Object.fromEntries(sql(`SELECT decision_id, option_id, first_option_id FROM decisions WHERE run_id = ${runV2?.id}`).map((x) => [x.decision_id, [x.option_id, x.first_option_id]]));
+  check(
+    'v2: decisions_first read back next to the last option',
+    firstBack[changed]?.[0] === decisions[changed] && firstBack[changed]?.[1] === first[changed] && firstBack[decisionIds.find((id) => id !== changed)]?.[1] === null,
+    JSON.stringify(firstBack),
+  );
 
   // 2. A replay shares the participant, and has no survey rows.
   r = await send('submit', record({ run: 2, survey: {}, feedback: {} }));
   check('replay accepted', r.status === 200 && r.body?.ok === true, JSON.stringify(r));
-  check('replay shares the participant', count('participants') === 1 && count('runs') === 2);
-  check('replay has no survey rows', count('survey_answers') === allow.survey.length);
+  check('replay shares the participant', count('participants') === 2 && runsOf(CODE) === 2);
+  check('replay has no survey rows', surveyOf(CODE) === allow.survey.length);
 
   // 3. Sending the same run again changes nothing.
   r = await send('submit', record({ run: 2, survey: {}, feedback: {} }));
-  check('a repeated run is answered "duplicate" and adds nothing', r.status === 200 && r.body?.duplicate === true && count('runs') === 2, JSON.stringify(r));
+  check('a repeated run is answered "duplicate" and adds nothing', r.status === 200 && r.body?.duplicate === true && runsOf(CODE) === 2, JSON.stringify(r));
 
   // 4. Bad input is refused and nothing is stored.
   const before = [count('participants'), count('runs'), count('decisions'), count('feedback')].join();
@@ -114,6 +134,12 @@ try {
     ['text over 500 characters', record({ session_code: 'ABCDEFGHJKLM', feedback: { game_feedback: 'x'.repeat(501) } })],
     ['unknown feedback kind', record({ session_code: 'ABCDEFGHJKLM', feedback: { diary: 'hi' } })],
     ['run 0', record({ session_code: 'ABCDEFGHJKLM', run: 0 })],
+    ['minutes_main over 240', record({ session_code: 'ABCDEFGHJKLM', minutes_main: 241 })],
+    ['minutes_main not a whole number', record({ session_code: 'ABCDEFGHJKLM', minutes_main: 3.5 })],
+    ['consent_version with other characters', record({ session_code: 'ABCDEFGHJKLM', consent_version: 'C2 <b>' })],
+    ['decisions_first not an object', record({ session_code: 'ABCDEFGHJKLM', decisions_first: ['x'] })],
+    ['decisions_first with an unknown option', record({ session_code: 'ABCDEFGHJKLM', decisions_first: { [changed]: 'NOT_AN_OPTION' } })],
+    ['decisions_first for a decision not in "decisions"', record({ session_code: 'ABCDEFGHJKLM', decisions: { [changed]: decisions[changed] }, decisions_first: { [decisionIds.find((id) => id !== changed)]: allow.decisions[decisionIds.find((id) => id !== changed)][0] } })],
   ];
   for (const [name, body] of bad) {
     r = await send('submit', body);
@@ -130,11 +156,13 @@ try {
 
   // 6. Withdrawal removes everything under the code, in every table.
   const firstId = sql('SELECT id FROM participants')[0].id;
+  r = await send('withdraw', { session_code: CODE_V2 });
+  check('withdraw of the v2 code answers deleted: true', r.status === 200 && r.body?.ok === true && r.body?.deleted === true, JSON.stringify(r));
   r = await send('withdraw', { session_code: CODE });
-  check('withdraw accepted', r.status === 200 && r.body?.ok === true, JSON.stringify(r));
+  check('withdraw answers deleted: true', r.status === 200 && r.body?.ok === true && r.body?.deleted === true, JSON.stringify(r));
   check('withdraw removed every row in every table', ['participants', 'runs', 'survey_answers', 'decisions', 'feedback'].every((t) => count(t) === 0));
   r = await send('withdraw', { session_code: CODE });
-  check('withdrawing an unknown code answers the same', r.status === 200 && r.body?.ok === true);
+  check('withdrawing again answers deleted: false', r.status === 200 && r.body?.ok === true && r.body?.deleted === false, JSON.stringify(r));
   r = await send('withdraw', { session_code: 'bad' });
   check('withdraw refuses a malformed code', r.status === 400);
 

@@ -12,7 +12,8 @@ import { Game } from './game';
 import { showSetup } from './screens/setup';
 import { applyCalm, showIntroScreens } from './screens/pre';
 import { showReflection } from './screens/reflection';
-import { device, exportLocalRecords } from './data/record';
+import { device, exportLocalRecords, loadPending, localRecords, resendLocal, savePending } from './data/record';
+import { showPlain } from './screens/plain';
 
 let content: Content;
 let stage: HTMLElement;
@@ -44,10 +45,41 @@ async function main(): Promise<void> {
   applyCalm(stage);
   if (new URLSearchParams(window.location.search).has('export')) exportLocalRecords();
 
-  // A refresh brings the run back from its last save point.
+  // A refresh brings the run back from its last save point, or a finished run back to its end screen.
   const saved = loadGame();
+  const pending = saved ? null : loadPending();
   if (saved) startGame(saved.state, saved.resume);
+  else if (pending) showReflection(stage, content, pending, showSetupScreen);
+  else if (localRecords().length) showResendScreen();
   else showSetupScreen();
+}
+
+/** Answers from earlier games that never reached the server: offered once each time the game opens. */
+function showResendScreen(): void {
+  let busy = false;
+  showPlain(stage, {
+    title: ui('resend_title'),
+    lines: [ui('resend_text', { n: localRecords().length })],
+    buttons: [
+      {
+        label: ui('resend_send'),
+        primary: true,
+        onClick: (close) => {
+          if (busy) return;
+          busy = true;
+          void resendLocal().then(({ left }) => {
+            close();
+            showPlain(stage, {
+              title: ui('resend_title'),
+              lines: [ui(left ? 'resend_failed' : 'resend_ok')],
+              buttons: [{ label: ui('continue'), primary: true, onClick: showSetupScreen }],
+            });
+          });
+        },
+      },
+      { label: ui('resend_later'), onClick: showSetupScreen },
+    ],
+  });
 }
 
 /** The button in the top-right corner that turns the click sound off and on (only that sound). */
@@ -114,6 +146,8 @@ async function shutDown(state: GameState): Promise<void> {
   const finished = state.mainPartOver;
   game?.destroy();
   game = null;
+  // A finished run is kept until its end screen is left, so a refresh or a closed tab can't lose it.
+  if (finished) savePending(state);
   wipeProgress();
   stage.replaceChildren();
   const black = el('div', 'black-screen');

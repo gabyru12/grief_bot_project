@@ -4,7 +4,11 @@
 
 export const MAX_BODY_BYTES = 8192;
 export const MAX_TEXT = 500;
-const KEYS = ['session_code', 'run', 'lang', 'played_on', 'minutes', 'ads_ignored', 'ending', 'survey', 'decisions', 'feedback', 'app_version'];
+const KEYS = [
+  'session_code', 'run', 'lang', 'played_on', 'minutes', 'ads_ignored', 'ending', 'survey', 'decisions', 'feedback', 'app_version',
+  // Record v2 (db/migrations/0002_record_v2.sql). Optional, so a record from an older client is still accepted.
+  'minutes_main', 'consent_version', 'decisions_first',
+];
 const FEEDBACK_KINDS = ['theme_opinion', 'game_feedback'];
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -36,6 +40,18 @@ export function validateRecord(input, allow) {
   if (!isObject(input.decisions)) return { ok: false, error: 'decisions' };
   for (const [id, option] of Object.entries(input.decisions)) {
     if (!has(allow.decisions, id) || !allow.decisions[id].includes(option)) return { ok: false, error: 'decisions' };
+  }
+
+  if (has(input, 'minutes_main') && !isInt(input.minutes_main, 0, 240)) return { ok: false, error: 'minutes_main' };
+  if (has(input, 'consent_version') && (typeof input.consent_version !== 'string' || !/^[0-9a-z.-]{1,20}$/.test(input.consent_version))) {
+    return { ok: false, error: 'consent_version' };
+  }
+  if (has(input, 'decisions_first')) {
+    if (!isObject(input.decisions_first)) return { ok: false, error: 'decisions_first' };
+    // Only for decisions that are also in "decisions" (already checked against the allowlist above).
+    for (const [id, option] of Object.entries(input.decisions_first)) {
+      if (!has(input.decisions, id) || !allow.decisions[id].includes(option)) return { ok: false, error: 'decisions_first' };
+    }
   }
 
   if (!isObject(input.feedback)) return { ok: false, error: 'feedback' };

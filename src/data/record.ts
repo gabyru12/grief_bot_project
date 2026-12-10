@@ -10,22 +10,35 @@ export interface RunRecord {
   run: number;
   lang: string;
   played_on: string;
+  /** From the names screen to the summary screen. */
   minutes: number;
+  /** From the names screen to the end of the main part (left out if unknown). */
+  minutes_main?: number;
   survey: Record<string, number>;
+  /** The last option chosen for each decision. */
   decisions: Record<string, string>;
+  /** The first option chosen for each decision (the same as "decisions" unless it was changed later). */
+  decisions_first: Record<string, string>;
   ads_ignored: number;
   ending: string;
   feedback: Partial<Record<FeedbackKind, string>>;
+  /** When this build was made (vite.config.ts), "YYYY.MM.DD.HHmm" in UTC. */
   app_version: string;
+  /** The consent text the player agreed to ("consent_version" in ui.yaml), if known. */
+  consent_version?: string;
 }
 
 const LOCAL_KEY = 'icarus.records.v1';
 const DEVICE_KEY = 'icarus.device.v1';
+const PENDING_KEY = 'icarus.pending.v1';
+/** The validator refuses more (shared/validate.js), so a tab left open for days still sends. */
+const MAX_MINUTES = 240;
 
 /**
- * The random code that stands for this browser, and how many of its runs reached the server.
+ * The random code that stands for this browser, and how many of its run numbers are used up.
  * It is not made from the device, the IP address or anything else: clearing the browser's data makes a new one.
  * Every replay from this browser carries the same code and the next run number.
+ * "sent" counts runs sent to the server and runs kept in this browser to send later, so two records never share a number.
  */
 interface Device {
   code: string;
@@ -52,29 +65,44 @@ function saveDevice(d: Device): void {
   }
 }
 
-export function buildRecord(state: GameState, feedback: Partial<Record<FeedbackKind, string>>): RunRecord {
+/** Marks a run number as used, so the next run from this browser gets the next one. */
+function useRun(run: number): void {
+  const d = device();
+  saveDevice({ ...d, sent: Math.max(d.sent, run) });
+}
+
+const minutesSince = (from: number, to: number) => Math.min(MAX_MINUTES, Math.max(1, Math.round((to - from) / 60_000)));
+
+export function buildRecord(state: GameState, feedback: Partial<Record<FeedbackKind, string>>, consentVersion?: string): RunRecord {
   const clean: Partial<Record<FeedbackKind, string>> = {};
   for (const [kind, text] of Object.entries(feedback) as [FeedbackKind, string][]) {
     const t = text.trim().slice(0, 500);
     if (t) clean[kind] = t;
   }
-  return {
+  const record: RunRecord = {
     session_code: state.session.code,
     run: state.session.run,
     lang: state.session.lang,
     played_on: new Date().toISOString().slice(0, 10),
-    minutes: Math.max(1, Math.round((Date.now() - state.startedAt) / 60_000)),
+    minutes: minutesSince(state.startedAt, Date.now()),
     // The survey is asked once, so only the first run carries it.
     survey: state.session.run === 1 ? state.survey : {},
     decisions: state.decisions,
+    // Only decisions that are also in "decisions" (a save from an older build has no first choices).
+    decisions_first: Object.fromEntries(Object.entries(state.decisionsFirst ?? {}).filter(([id]) => id in state.decisions)),
     ads_ignored: state.adsIgnored,
     ending: state.closingScene ?? '',
     feedback: clean,
-    app_version: '1.0.0',
+    app_version: __APP_VERSION__,
   };
+  if (state.mainEndedAt) record.minutes_main = minutesSince(state.startedAt, state.mainEndedAt);
+  if (consentVersion) record.consent_version = consentVersion;
+  return record;
 }
 
-function localRecords(): RunRecord[] {
+// ─── records kept in this browser ───────────────────────────────────────────
+
+export function localRecords(): RunRecord[] {
   try {
     return JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '[]') as RunRecord[];
   } catch {
@@ -84,42 +112,92 @@ function localRecords(): RunRecord[] {
 
 function storeLocal(records: RunRecord[]): void {
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(records));
+    if (records.length) localStorage.setItem(LOCAL_KEY, JSON.stringify(records));
+    else localStorage.removeItem(LOCAL_KEY);
   } catch {
     // storage blocked: nothing to keep
   }
 }
 
-async function post(path: string, body: unknown): Promise<boolean> {
+// ─── a finished run whose end screen hasn't been left yet ────────────────────
+
+/** Kept from Shut down until the end screen is left, so a refresh or a closed tab can't lose the run. */
+export function savePending(state: GameState): void {
   try {
-    const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    // The static dev server answers unknown paths with the page itself, so check for our own reply.
-    return res.ok && ((await res.json()) as { ok?: boolean }).ok === true;
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ version: 1, state }));
   } catch {
-    return false;
+    // storage blocked: the run can only be sent in this page load
   }
 }
 
-/** Sends the record; if the server can't be reached, it is kept in this browser and the run number is not used up. */
-export async function submitRecord(record: RunRecord): Promise<'server' | 'local'> {
-  if (await post('api/submit', record)) {
-    const d = device();
-    saveDevice({ ...d, sent: Math.max(d.sent, record.run) });
-    return 'server';
+export function loadPending(): GameState | null {
+  try {
+    const data = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as { version?: number; state?: GameState } | null;
+    const s = data?.version === 1 ? data.state : null;
+    if (!s?.session?.code || !s.profile?.friend?.name || !s.mainPartOver) return null;
+    return { ...s, decisionsFirst: s.decisionsFirst ?? {}, mainEndedAt: s.mainEndedAt ?? null };
+  } catch {
+    return null;
   }
+}
+
+export function clearPending(): void {
+  try {
+    localStorage.removeItem(PENDING_KEY);
+  } catch {
+    // nothing stored
+  }
+}
+
+// ─── the server ─────────────────────────────────────────────────────────────
+
+/** POSTs to our own API. The reply's body, or null if there is no answer from our server. */
+async function post(path: string, body: unknown): Promise<{ ok?: boolean; deleted?: boolean } | null> {
+  try {
+    const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    // The static dev server answers unknown paths with the page itself, so check for our own reply.
+    const reply = (await res.json()) as { ok?: boolean; deleted?: boolean };
+    return res.ok && reply?.ok === true ? reply : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Sends the record; if the server can't be reached, it is kept in this browser to be offered again on the next visit. */
+export async function submitRecord(record: RunRecord): Promise<'server' | 'local'> {
+  // The run number is used either way, so a later run never collides with this one.
+  useRun(record.run);
+  if (await post('api/submit', record)) return 'server';
   storeLocal([...localRecords().filter((r) => !(r.session_code === record.session_code && r.run === record.run)), record]);
   return 'local';
 }
 
+/** Tries to send every record kept in this browser. Those the server accepts (or already had) are removed. */
+export async function resendLocal(): Promise<{ sent: number; left: number }> {
+  let left = localRecords();
+  let sent = 0;
+  for (const record of [...left]) {
+    if (!(await post('api/submit', record))) continue;
+    sent += 1;
+    left = left.filter((r) => r !== record);
+    storeLocal(left);
+  }
+  return { sent, left: left.length };
+}
+
 /**
- * Removes every answer sent under this browser's code (all its runs). On success the browser starts over with a
- * new code, so a later play counts as a first run again. Returns false if the server could not be reached.
+ * Removes every answer sent under this browser's code (all its runs), on the server and in this browser.
+ * "failed": the server could not be reached, and nothing was removed anywhere. Otherwise the browser starts over
+ * with a new code, so a later play counts as a first run again.
  */
-export async function withdrawRecord(code: string, onServer: boolean): Promise<boolean> {
-  storeLocal(localRecords().filter((r) => r.session_code !== code));
-  if (onServer && !(await post('api/withdraw', { session_code: code }))) return false;
+export async function withdrawRecord(code: string): Promise<'deleted' | 'not_found' | 'failed'> {
+  const reply = await post('api/withdraw', { session_code: code });
+  if (!reply) return 'failed';
+  const before = localRecords();
+  const kept = before.filter((r) => r.session_code !== code);
+  storeLocal(kept);
   saveDevice({ code: newSessionCode(), sent: 0 });
-  return true;
+  return reply.deleted || kept.length < before.length ? 'deleted' : 'not_found';
 }
 
 /** "?export" in the address: downloads the answers kept in this browser (for the researchers). */
