@@ -1,3 +1,6 @@
 node_modules/
 dist/
 public/generated/
+.wrangler/
+.wrangler-test/
+exports/

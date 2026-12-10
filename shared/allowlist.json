@@ -1,0 +1,58 @@
+{
+  "langs": [
+    "en"
+  ],
+  "survey": [
+    "S_A",
+    "S_B",
+    "S_C",
+    "S_D",
+    "S_E"
+  ],
+  "decisions": {
+    "A": [
+      "A_install",
+      "A_refuse"
+    ],
+    "B": [
+      "B_allow"
+    ],
+    "C": [
+      "C_believe",
+      "C_check"
+    ],
+    "D": [
+      "D_allow",
+      "D_never"
+    ],
+    "E": [
+      "E_keep",
+      "E_uninstall"
+    ],
+    "file_cousin_chat": [
+      "F_cousin_share",
+      "F_cousin_private",
+      "F_cousin_delete",
+      "F_cousin_keep"
+    ],
+    "file_best_friend_chat": [
+      "F_bestfriend_share",
+      "F_bestfriend_private",
+      "F_bestfriend_delete",
+      "F_bestfriend_keep"
+    ],
+    "file_diary": [
+      "F_diary_share",
+      "F_diary_private",
+      "F_diary_delete",
+      "F_diary_keep"
+    ]
+  },
+  "endings": [
+    "closing_will_kept",
+    "closing_no_otto",
+    "closing_otto_removed",
+    "closing_otto_kept",
+    "closing_otto_fed"
+  ]
+}

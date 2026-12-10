@@ -1,6 +1,6 @@
 # The Icarus Dilemma — TODO
 
-**Last updated:** 8 Dec 2026 (the team's new script and its second play-test).
+**Last updated:** 9 Dec 2026 (the answers database).
 
 Everything left to do for the project, in one list. Tick a box when the item is done. [STATUS.md](STATUS.md) describes what is built and where the code differs from the design; [DESIGN.md](DESIGN.md) describes the target game. The milestone labels (M0–M8) are the ones the other documents refer to.
 
@@ -14,12 +14,15 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [x] Content warning, consent, survey, reflection, answer summary, local saving and `?export`
 - [ ] Team plays all routes by hand and edits the text (first play-test: refuse route, fixed 8 Dec)
 - [ ] Replay the install and uninstall routes after the play-test fixes
-- [ ] Consent text: add that the provider sees the IP address and that answers can be withdrawn by code
+- [x] Consent text redrafted (9 Dec): random code, pseudonymous, host sees the IP, EU storage, kept until 31 Jan 2027, withdrawal button. **Awaiting team review.**
+- [ ] Team reviews the consent text and the two written-answer questions in `content/en/ui.yaml` (`feedback_theme_question`, `feedback_game_question`)
 - [ ] Research team validates `content/en/story/reflection.yaml` and the survey
 - [ ] Play the new routes by hand (SESSION_LOG, 8 Dec, team script): finales, evidence guides, late install, refresh mid-finale
 - [ ] Check the Project December summary against Fagone's Chronicle article
 - [ ] Decide the objective: keep *Feed all her data to OTTO*, or the script's flickering *Delete her data*
-- [ ] Cloudflare: create the D1 database from `db/schema.sql`, bind it as `DB`, deploy, test sending and withdrawing
+- [ ] Cloudflare (steps in the README, "The answers database"): set `name` in `wrangler.jsonc` to the dashboard's Worker name (decided 10 Dec: keep the Worker project), create the D1 database with `--jurisdiction=eu`, paste its id, apply `db/migrations/0001_init.sql`, push to deploy, play to the end, send, check the row, withdraw, check it is gone
+- [ ] After collection: `npm run export -- --remote`, read `feedback.csv`, wipe the database on or after 31 Jan 2027 (README)
+- [ ] Remove the unused `question` from each row of `reflection.yaml` and from `ReflectionRow` (the reflection's open question box is gone)
 - [ ] Portuguese translation
 - [ ] Blog article (by 20 Dec): explain the horror direction and why a refusal still holds
 
@@ -38,7 +41,7 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 
 - [x] Hosting: **Cloudflare** (chosen by the team).
 - [x] Story source: Inês's script on the `ines` branch; `main` stays the code base, and none of her code is used (GRILL_ME Q68–Q71).
-- [x] Database provider: Cloudflare D1 behind Pages Functions (code written, not deployed). DESIGN §6 still describes Supabase.
+- [x] Database provider: Cloudflare D1 behind a Worker with static assets (the project is not a Pages project), EU jurisdiction (fifth session, 9 Dec; code written and tested locally, not deployed). DESIGN §6 is rewritten.
 - [ ] Ask the lecturer whether the public survey needs ethics approval.
 - [ ] Team review of the draft content-warning and consent texts (they are not legal advice).
 
@@ -174,17 +177,16 @@ Built on 8 Dec in `reflection.yaml` (not CSV); the unticked items below that men
 
 ## M7 — Data
 
-- [ ] Decide the record's fields (see "Still to design"), then update DESIGN §6.3 and the schema.
-- [ ] Adapter interface `send(record)` / `withdraw(code)`.
+- [x] Record's fields decided (fifth session) and DESIGN §6, the schema and [DATA_DICTIONARY.md](DATA_DICTIONARY.md) written.
+- [x] `submitRecord(record)` / `withdrawRecord(code)` in `src/data/record.ts` (the interface was not needed).
 - [x] LocalAdapter: stores records in the browser, with a hidden researcher export (JSON/CSV) at `?export`.
 - [x] Summary screen ("this is exactly what will be sent"); send the record once; then show the session code with a copy button.
-- [ ] Shutting down early, or finishing the reflection, wipes names and progress and keeps only the session code and run counter.
+- [ ] Shutting down early, or finishing the reflection, wipes names and progress and keeps only the random code and run counter (the code and counter are kept; check that finishing wipes the names too).
 - [x] Adapter for the chosen database (about half a day once the provider is chosen).
-- [ ] `db/schema.sql` (draft in DESIGN §6.4). Test: insert-only works; inserts with `Prefer: return=minimal` work without a select policy; a read with the public key is refused; `withdraw(code)` deletes the rows.
-- [ ] "Withdraw my answers" link on the start screen.
-- [ ] Add the database address to the CSP's `connect-src` (DESIGN §6.6).
-- [ ] If Supabase: create the project just before launch, since free projects pause after 7 days of low activity.
-- [ ] Check: the Network tab of `npm run preview` shows one request only.
+- [x] `db/migrations/0001_init.sql`; `npm run test:db` checks storing and reading back, replays, refused input, no free-text logging and withdrawal on a local D1 (the real database is untested).
+- [x] "Withdraw my answers" button on the end screen, with a two-step warning (no link on the start screen).
+- [x] CSP unchanged: `connect-src 'self'`, because the browser calls only its own site (the Function talks to D1).
+- [ ] Check: the Network tab of `npm run preview` (or `wrangler dev`) shows one request, `api/submit`.
 
 ## M8 — Guides, Portuguese and deployment
 
@@ -201,7 +203,7 @@ Built on 8 Dec in `reflection.yaml` (not CSV); the unticked items below that men
 See DESIGN §6.7.
 
 - [ ] Collect answers through December.
-- [ ] Export the table as CSV; keep `run = 1` for the main analysis.
+- [ ] `npm run export -- --remote`; keep `run = 1` for the main analysis.
 - [ ] Counts and percentages per option (A–E and each file decision).
 - [ ] Survey answer distributions, and cross-tables of survey answer by final choice for the same theme (descriptive only).
 - [ ] Compare the refusal and OTTO routes (installs, and after how many ads).

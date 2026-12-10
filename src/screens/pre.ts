@@ -60,7 +60,7 @@ export function showIntroScreens(stage: HTMLElement, content: Content, ui: Ui, d
     };
     showPlain(stage, {
       title: ui('consent_title'),
-      lines: [ui('consent_text'), ui('consent_age')],
+      lines: ['consent_intro', 'consent_code', 'consent_not_saved', 'consent_where', 'consent_withdraw', 'consent_free_text', 'consent_age'].map(ui),
       buttons: [
         { label: ui('agree'), onClick: answer(true) },
         { label: ui('disagree'), onClick: answer(false) },

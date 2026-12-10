@@ -57,9 +57,16 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
     });
   if (compared.length) section(ui('reflection_before'), list(compared));
 
-  const answer = el('textarea');
-  answer.maxLength = 500;
-  section(ui('reflection_question'), f(top[0]?.question ?? ''), answer, el('p', 'plain-note', ui('reflection_answer_note')));
+  // Two optional written answers, the same questions for every player.
+  const box = () => {
+    const t = el('textarea');
+    t.maxLength = 500;
+    return t;
+  };
+  const themeAnswer = box();
+  const gameAnswer = box();
+  section(ui('feedback_theme_question'), themeAnswer, el('p', 'plain-note', ui('feedback_note')));
+  section(ui('feedback_game_question'), gameAnswer, el('p', 'plain-note', ui('feedback_note')));
 
   const actions = el('div', 'plain-actions');
   const button = (label: string, onClick: () => void, primary = false) => {
@@ -70,28 +77,54 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
   actions.append(button(ui('continue'), () => (storedAnswers()?.consent ? review() : finish(ui('not_sent'))), true));
   card.append(actions);
 
-  const finish = (message: string, code?: string) => {
+  const finish = (message: string, code?: string, where?: 'server' | 'local') => {
     card.replaceChildren(el('h1', undefined, ui('sent_title')), el('p', undefined, message));
-    const row = el('div', 'plain-actions');
     if (code) {
       card.append(el('pre', undefined, code));
-      row.append(
-        button(ui('copy'), () => void navigator.clipboard?.writeText(code)),
-        button(ui('withdraw'), () => void withdrawRecord(code).then(() => finish(ui('withdrawn')))),
-      );
+      const copyRow = el('div', 'plain-actions');
+      copyRow.append(button(ui('copy'), () => void navigator.clipboard?.writeText(code)));
+      card.append(copyRow);
     }
+    const row = el('div', 'plain-actions');
     row.append(button(ui('start_again'), onAgain, true));
     card.append(row);
+    if (code) {
+      // Kept apart from "Start again", and it asks twice: it deletes what the developers need.
+      const withdrawRow = el('div', 'plain-actions');
+      withdrawRow.append(button(ui('withdraw'), () => confirmWithdraw(message, code, where)));
+      card.append(withdrawRow);
+    }
+    screen.scrollTop = 0;
+  };
+
+  const confirmWithdraw = (message: string, code: string, where?: 'server' | 'local') => {
+    card.replaceChildren(el('h1', undefined, ui('withdraw_title')), el('p', undefined, ui('withdraw_warning')));
+    const row = el('div', 'plain-actions');
+    const keep = button(ui('withdraw_keep'), () => finish(message, code, where), true);
+    const remove = button(ui('withdraw_confirm'), () => {
+      remove.disabled = true;
+      void withdrawRecord(code, where === 'server').then((done) => {
+        if (done) {
+          finish(ui('withdrawn'));
+        } else {
+          confirmWithdraw(message, code, where);
+          card.append(el('p', 'plain-error', ui('withdraw_failed')));
+        }
+      });
+    });
+    row.append(keep, remove);
+    card.append(row);
+    keep.focus();
     screen.scrollTop = 0;
   };
 
   const review = () => {
-    const record = buildRecord(state, answer.value.trim());
+    const record = buildRecord(state, { theme_opinion: themeAnswer.value, game_feedback: gameAnswer.value });
     card.replaceChildren(el('h1', undefined, ui('send_title')), el('pre', undefined, JSON.stringify(record, null, 2)));
     const row = el('div', 'plain-actions');
     const send = button(ui('send'), () => {
       send.disabled = true;
-      void submitRecord(record).then((where) => finish(ui(where === 'server' ? 'sent_ok' : 'sent_local'), record.session_code));
+      void submitRecord(record).then((where) => finish(ui(where === 'server' ? 'sent_ok' : 'sent_local'), record.session_code, where));
     });
     row.append(send, button(ui('dont_send'), () => finish(ui('not_sent'))));
     card.append(row);

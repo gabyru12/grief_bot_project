@@ -35,7 +35,7 @@ A short **horror** game. The player has the old laptop of a close friend who die
 
 **Flow:** content warning → consent → 5 survey questions → names → lock screen → will → ads → files and themes → *Shut down* → closing scene → reflection → "this is what will be sent" → session code.
 
-Sections below that describe a realistic tone, guide rules, `reflection.csv` or Supabase are out of date: the reflection is in `story/reflection.yaml`, the survey in `story/survey.yaml`, the captchas in `story/captchas.yaml`, and the database is Cloudflare D1 (`functions/`, `db/schema.sql`).
+Sections below that describe a realistic tone, guide rules, `reflection.csv` or Supabase are out of date: the reflection is in `story/reflection.yaml`, the survey in `story/survey.yaml`, the captchas in `story/captchas.yaml`, and the database is Cloudflare D1 (`worker/`, `db/migrations/`; see §6).
 
 ---
 
@@ -391,119 +391,54 @@ Draft texts for screens 2 and 3 will be written for the team to review. They are
 
 ## 6. Feedback database
 
-**Update (1 Dec 2026):** the team will probably use a **Cloudflare** database instead (likely D1 behind Pages Functions), since hosting is on Cloudflare. This section still describes Supabase and is rewritten in step 5 of [PLAN.md](PLAN.md).
+**Decided 9 Dec 2026** (fifth session in [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md)). Field-by-field sources: [DATA_DICTIONARY.md](DATA_DICTIONARY.md). Setup: the README.
 
-### 6.1 Adapter: the provider decision can wait
+### 6.1 Platform
 
-The game talks to one small interface, `send(record)` / `withdraw(code)`. Two implementations are planned:
-- **LocalAdapter** (available from the start) stores records in the browser and has a hidden researcher export (JSON/CSV, via `?export`). It is used for testing until the provider is chosen.
-- **The chosen database adapter**, about half a day of work once the provider is decided.
+Cloudflare **D1** (SQLite), created with the **EU jurisdiction**, behind a **Worker** (`worker/`) at same-origin `/api/submit` and `/api/withdraw`, in front of the static files (`assets.run_worker_first: ["/api/*"]` in `wrangler.jsonc`). The game is hosted as a Worker with static assets, not a Pages project, so Pages Functions would not run. A Worker script is needed because D1 is reached only through a binding in server code, never from the browser. The browser calls only its own site, so the CSP stays `connect-src 'self'` and there is no CORS. KV (no SQL, awkward for the CSV analysis) and Durable Objects (built for per-object coordination) were rejected. If the server can't be reached, the record is kept in the browser (`?export` downloads it).
 
-**Decision needed by the end of week 1 (≈ 21 Nov).**
+### 6.2 Tables (`db/migrations/0001_init.sql`)
 
-### 6.2 Options
-
-| | Supabase *(recommended)* | Firebase Firestore |
+| Table | One row per | Holds |
 |---|---|---|
-| Free | yes; projects pause after 7 days of low activity ([docs](https://supabase.com/docs/guides/platform/free-project-pausing)) | yes (Spark plan) |
-| Client can write but not read | Row-Level Security: insert-only policy, no select policy | Security rules: `allow create` with validation, deny read |
-| Withdrawal by code | a database function `withdraw(code)` deletes the matching rows | the document id is the code, and the rules allow delete of that one id |
-| Export | CSV from the dashboard table view | console export is less direct; a small script is needed |
-| Region | EU (Frankfurt) chosen at creation | chosen at creation |
-| Extra library in the game | none: plain `fetch` to its REST API | none if REST is used |
+| `participants` | browser | stable `id` (never reused) and the 12-character `session_code` |
+| `runs` | finished playthrough | `run` (1 = first sent from that browser), `lang`, `played_on`, `minutes`, `ads_ignored`, `ending`, `app_version` |
+| `survey_answers` | survey question, first run only | `question_id`, `value` 1–5 |
+| `decisions` | decision taken | `decision_id`, `option_id` |
+| `feedback` | written answer | `kind` (`theme_opinion` or `game_feedback`), `text` (1–500 characters) |
 
-**Recommendation: Supabase in the EU region.** Because of the pausing rule, create the project just before launch. During December collection, steady traffic keeps it active.
+Every table below `participants` has `ON DELETE CASCADE`, so deleting a participant is the withdrawal. D1 enforces foreign keys by default. A record is written in one `batch()` (one transaction): all of it or none.
 
-### 6.3 What is stored (one row per completed playthrough)
+### 6.3 What is sent
 
-**To be revised:** what is saved and sent is still to be decided (GRILL_ME Q92). The example below predates the second planning session: its B lists, C–E values and `will` field will change.
+One record per finished run, **after** the "this is exactly what will be sent" screen. Quitting early sends nothing. Names, pronouns, IP address, device details and exact times are never sent or stored.
 
-```json
-{
-  "session_code": "K7Q2M9XH4TPA",
-  "run": 1,
-  "lang": "en",
-  "played_on": "2026-12-03",
-  "minutes": 14,
-  "survey": { "S_A": 4, "S_B": 5, "S_C": 3, "S_D": 2, "S_E": 4 },
-  "decisions": {
-    "A": { "first": "A_install",  "final": "A_install" },
-    "B": { "first": ["B_photos","B_chats"], "final": ["B_photos"] },
-    "C": { "first": "C_verify",   "final": "C_verify" },
-    "D": { "first": "D_allow",    "final": "D_limit" },
-    "E": { "first": "E_terminate","final": "E_terminate" },
-    "will": "after_install"
-  },
-  "free_text": "optional, max 500 characters",
-  "app_version": "1.0.0"
-}
-```
+- **Survey:** the five questions of `survey.yaml`, asked once, so only `run = 1` carries them.
+- **Decisions:** `state.decisions`, ids from `decisions.yaml` (A is set by the ads).
+- **Written answers, both optional, 500 characters at most, kept apart in `feedback`:** *"What do you think about griefbots?"* (the same for every player) and *"Anything you want to tell the developers about the game?"*. The reflection's old "question to take with you" box was removed.
 
-**Never sent:** names, pronouns, browser or device details, or exact times. The record is sent **once**, after a summary screen ("this is exactly what will be sent"). Quitting earlier sends nothing.
+### 6.4 Identity, replays and withdrawal
 
-### 6.4 Security rules (Supabase draft, to be tested in M7)
+- The only identifier is a random 12-character code made in the browser (`crypto.getRandomValues`) and kept in `localStorage` (`icarus.device.v1`) with the number of runs sent. It is not derived from the device or the IP address: clearing browser data, a private window or another browser makes a new player. The data is **pseudonymous**, not anonymous.
+- Every replay is sent with the same code and the next `run` number. The main analysis keeps `run = 1`. Replays skip consent and the survey.
+- **Withdraw my answers** (end screen, apart from "Start again") asks twice, with "Keep my answers" as the default, and then deletes every run under the code. The browser then starts over with a new code. It is impossible if the code is lost or after the final wipe.
+- No IP address, hash or cookie is stored: many players on one network count as separate people. The host's own request logs see IP addresses, and the consent text says so.
 
-```sql
-create table public.responses (
-  id           bigint generated always as identity primary key,
-  session_code text not null check (session_code ~ '^[A-HJ-NP-Z2-9]{12}$'),
-  run          smallint not null check (run between 1 and 20),
-  lang         text not null check (lang in ('en','pt')),
-  played_on    date not null default current_date,
-  minutes      smallint check (minutes between 0 and 240),
-  survey       jsonb not null,
-  decisions    jsonb not null,
-  free_text    text check (char_length(free_text) <= 500),
-  app_version  text check (char_length(app_version) <= 20),
-  unique (session_code, run)
-);
-alter table public.responses enable row level security;
+### 6.5 Validation and abuse
 
--- the public (anon) key may only INSERT; with no select/update/delete policy it cannot read or change rows
-create policy insert_only on public.responses for insert to anon with check (true);
+`shared/validate.js` checks every field; `shared/allowlist.json` (survey ids, decision and option ids, endings, languages) is generated from `content/` by `npm run content` and committed. Anything not on it, any unknown field, a body over 8 KB, a text over 500 characters or a malformed code is refused with a short error code. The Function never logs request bodies or free text. A repeated run answers `duplicate` and changes nothing. The endpoint is public, so well-formed fake answers are possible; a CAPTCHA was not chosen because it loads a third-party script. At analysis time, drop implausible rows (for example `minutes`).
 
--- withdrawal: deletes every run for that code, returns how many rows were removed
-create function public.withdraw(code text) returns integer
-language plpgsql security definer set search_path = public as $$
-declare n integer;
-begin
-  delete from public.responses where session_code = code;
-  get diagnostics n = row_count;
-  return n;
-end $$;
-revoke all on function public.withdraw(text) from public;
-grant execute on function public.withdraw(text) to anon;
-```
+### 6.6 Retention
 
-The game sends inserts with `Prefer: return=minimal`, so it never asks to read back what it wrote.
-
-### 6.5 Security caveats of writing from the browser
-
-- The public key is **visible to anyone** who opens the page source. That's by design: it only allows what the rules allow (insert, and withdraw-by-code).
-- **Spam is possible:** anyone can post fake rows. Mitigations:
-  - strict column checks and size limits;
-  - a unique `(session_code, run)`;
-  - an `app_version` check;
-  - during analysis, dropping rows with impossible combinations or implausible `minutes`;
-  - pausing collection if abuse appears.
-
-  A CAPTCHA was not chosen because it would load a third-party script.
-- **Withdrawal:** codes are 12 characters from a 32-character alphabet (about 60 bits), made with `crypto.getRandomValues`, so guessing someone else's code is not practical.
-- **IP address:** the provider, like any server, sees the participant's IP address and may log it. The consent text says so. The game never stores it in the table.
-
-### 6.6 "No other network requests", enforced
-
-`index.html` carries a Content-Security-Policy that allows scripts, styles and media only from the site itself, and network calls only to the database address (e.g. `connect-src 'self' https://<project>.supabase.co`). Anything else, such as an accidental CDN font, is blocked by the browser and shows in the console. Check it in the browser's Network tab.
+Collected through December 2026 and kept until **31 January 2027** (a date proposed in the session and accepted). Then export once (`npm run export`, codes already replaced by participant numbers), wipe the database, and keep only the exported files after reading the free text for names. The consent text says all of this.
 
 ### 6.7 Analysis for the class discussion
 
-1. Export the table as CSV and keep `run = 1` for the main analysis.
-2. Use counts and percentages per option (A–E and each file decision; the exact list follows the record once it is decided).
-3. Show survey answer distributions, and cross-tables of survey answer by final choice for the same theme. These are exploratory and descriptive only; no "consistency score".
-4. Compare the OTTO route with the refusal route (how many players installed, and after how many ads).
-5. Code the free-text answers by theme by hand.
-
-A spreadsheet pivot table is enough. A short Python or R notebook is optional.
+1. `npm run export -- --remote` writes pseudonymised CSVs to `exports/` (git-ignored): `runs_wide.csv` (one row per run, survey and decisions as columns), `survey_answers.csv`, `decisions.csv` and, apart, `feedback.csv`. Replays share their participant's number.
+2. Keep `run = 1` for the main analysis.
+3. Counts and percentages per option (A–E and each file decision); survey distributions and cross-tables by final choice for the same theme (descriptive only, no consistency score).
+4. Compare the OTTO route with the refusal route (installs, and after how many ads).
+5. Code the free text by theme by hand. A spreadsheet pivot is enough.
 
 ---
 
@@ -541,10 +476,10 @@ Each new asset added later goes into this table with its source and licence.
 
 ## 9. What I could not verify / assumptions
 
-- The Supabase SQL in §6.4 is a draft; insert-only and withdrawal will be tested in M7. Whether `return=minimal` inserts work with no select policy is believed but not yet tested.
-- I haven't checked Supabase's per-IP rate limits on its free tier; §6.5 does not rely on them.
+- The D1 write path is tested locally only (`npm run test:db`); the deployed Worker, the EU jurisdiction, the binding from `wrangler.jsonc` and the Worker name matching the dashboard have not been tested.
+- There is no rate limiting beyond validation and size limits (§6.5).
 - WebGPU support across browsers (§7) has not been checked.
 - Assumed: a 5-point agree/disagree scale, worded by the research team; players get no personal data download (researchers export instead). Themes C, D and E are not designed yet (GRILL_ME Q83–Q85), so nothing here assumes how they work.
 
 **Sources checked (Nov 2026):**
-- [Supabase: project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
+- [Cloudflare D1: data location](https://developers.cloudflare.com/d1/configuration/data-location/) and [foreign keys](https://developers.cloudflare.com/d1/sql-api/foreign-keys/)

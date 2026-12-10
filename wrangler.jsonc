@@ -1,0 +1,22 @@
+// Cloudflare Worker: serves the built game from dist/ and handles /api/submit and /api/withdraw (worker/index.js).
+// Used by "npx wrangler deploy" (Workers Builds) and by the D1 commands in the README.
+// BEFORE DEPLOYING: (1) "name" must be exactly the Worker's name in the Cloudflare dashboard, or the git build fails;
+// (2) paste the database_id that "wrangler d1 create" prints.
+{
+  "name": "grief-bot-project",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "icarus-dilemma",
+      "database_id": "799b4e66-e22c-4fb1-ae3c-8dc423480928",
+      "migrations_dir": "db/migrations"
+    }
+  ]
+}

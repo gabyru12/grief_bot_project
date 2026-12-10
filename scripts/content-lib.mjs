@@ -113,6 +113,7 @@ export async function buildContent({ write = true, quiet = false } = {}) {
   }
 
   if (write) {
+    await writeAllowlist(langs, problems);
     await fs.cp(CUSTOM_DIR, path.join(OUT_DIR, 'customization'), {
       recursive: true,
       filter: (src) => !src.toLowerCase().endsWith('.yaml'),
@@ -122,6 +123,34 @@ export async function buildContent({ write = true, quiet = false } = {}) {
 
   if (!quiet) printReport(problems);
   return { problems, errors: problems.filter((p) => p.level === 'error') };
+}
+
+/**
+ * shared/allowlist.json: the ids the database accepts (survey questions, decisions and their options,
+ * endings, languages), read from the English content. The Cloudflare Function rejects anything else.
+ * It is committed, so deploying never depends on a build step having run first.
+ */
+async function writeAllowlist(langs, problems) {
+  const read = async (file) => (existsSync(file) ? parseYaml(await fs.readFile(file, 'utf8')) : null);
+  const story = (name) => path.join(CONTENT_DIR, 'en', 'story', name);
+  const survey = (await read(story('survey.yaml'))) ?? { questions: [] };
+  const decisions = (await read(story('decisions.yaml'))) ?? [];
+  const reflection = (await read(story('reflection.yaml'))) ?? { endings: {} };
+  const allow = {
+    langs,
+    survey: survey.questions.map((q) => q.id),
+    decisions: {
+      ...BUILT_IN_DECISIONS,
+      ...Object.fromEntries(
+        decisions.map((d) => [d.id, [...(d.options ?? []), ...(d.if_otto ?? []), ...(d.if_no_otto ?? [])].map((o) => o.id).filter((id, i, all) => all.indexOf(id) === i)]),
+      ),
+    },
+    endings: Object.keys(reflection.endings ?? {}),
+  };
+  if (!problems.some((p) => p.level === 'error')) {
+    await fs.mkdir(path.join(ROOT, 'shared'), { recursive: true });
+    await fs.writeFile(path.join(ROOT, 'shared', 'allowlist.json'), `${JSON.stringify(allow, null, 2)}\n`);
+  }
 }
 
 // ─── one language ───────────────────────────────────────────────────────────

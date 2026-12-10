@@ -1,6 +1,6 @@
 # The Icarus Dilemma — implementation status
 
-**Last updated:** 8 Dec 2026 (second play-test of the team's new script, branch `horror-direction`, pushed to GitHub). What each session did is in [SESSION_LOG.md](SESSION_LOG.md).
+**Last updated:** 9 Dec 2026 (the answers database, branch `horror-direction`, not yet committed). What each session did is in [SESSION_LOG.md](SESSION_LOG.md).
 
 This file says what the prototype does today and where the code differs from the design. Everything left to do, including deadlines and open decisions, is in [TODO.md](TODO.md). Update both whenever a milestone moves.
 
@@ -41,13 +41,15 @@ npm run dev        # http://localhost:5173, reloads when content/ or customizati
 npm run check      # content problems in plain English (also runs on every dev start and build)
 npm run build      # type-check + static site in dist/
 npm run preview    # the built site at http://localhost:4173
+npm run test:db    # local check of the answers database (build first)
+npm run export -- --remote   # pseudonymised CSVs of the collected answers
 ```
 
 - `.claude/launch.json` defines preview servers for Claude Code's browser pane: `game-dev` (5173), `game-dev-alt` (5174, or the next free port, for when 5173 is taken by another session) and `game-preview-build` (4173).
 - Built with Node 25.6.1, npm 11.10.0, Git 2.47.1 on Windows 11.
 - `dist/`, `node_modules/` and `public/generated/` are build output and are git-ignored. Never edit `public/generated/` by hand: `scripts/content-lib.mjs` rewrites it from `content/` and `customization/`.
 - The CSP tag is added only to the built site (`vite.config.ts` replaces `<!--CSP-->` in `index.html`). Check "no other network requests" with `npm run preview` and the browser's Network tab, not with the dev server.
-- No automated tests yet (deferred by the team). Changes have been verified by playing in the browser.
+- No automated game tests yet (deferred by the team). Changes have been verified by playing in the browser. The answers database has its own scripted check, `npm run test:db`.
 
 ---
 
@@ -61,7 +63,9 @@ Updated 8 Dec 2026 (branch `horror-direction`). The flow, themes and endings are
 
 **After the second play-test (8 Dec):** ads, folder access, theme D, the uninstall plea and flashback portraits changed (see [SESSION_LOG.md](SESSION_LOG.md)).
 
-**Not done:** the Cloudflare functions are untested (until deployed, answers stay in the player's browser; open the game with `?export` to download them); English only; reflection rows not validated.
+**After the answers database (9 Dec):** the end screen has two optional written boxes (a fixed question about griefbots, and one for the developers) in place of the reflection's open question; the record sent has the new shape (`run`, `feedback`, survey on the first run only); every browser keeps one random code, so replays are sent as `run` 2, 3…; *Withdraw my answers* asks twice; the consent text is a new draft. Details: [DATA_DICTIONARY.md](DATA_DICTIONARY.md), DESIGN §6, the README. `npm run test:db` passes 29 checks on a local D1; `npm run export` writes pseudonymised CSVs.
+
+**Not done:** the Cloudflare database is not created or deployed (steps in the README), so until then answers stay in the player's browser (`?export` downloads them); English only; reflection rows not validated; the consent text and the two box questions await the team's review.
 
 ---
 
@@ -69,4 +73,5 @@ Updated 8 Dec 2026 (branch `horror-direction`). The flow, themes and endings are
 
 - The reflection is YAML (`reflection.yaml`), not CSV.
 - DESIGN sections after §0 predate the horror direction.
-- The run counter was dropped from the saved record.
+- The run counter was dropped from the saved record on 8 Dec and came back on 9 Dec, with a per-browser code (DESIGN §6.4).
+- DESIGN §6 now describes D1; the `question` field in `reflection.yaml` rows is unused.

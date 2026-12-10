@@ -691,3 +691,25 @@ The user confirmed the shared understanding on 1 Dec 2026.
 | Endings | 1: the script's four closing thoughts. 2 and 3: as in the script. |
 
 Changed after playing it (same day): ads follow every file decision; folder access is required (*Allow* only, replacing "Access refused" above); D is *Allow* / *Don't allow*; the uninstall plea is in OTTO's chat; flashbacks show a centred portrait by pronoun and mood.
+
+
+---
+
+# Fifth session: the answers database (9 Dec 2026)
+
+**Wins over the earlier sessions where they differ (Q18, Q37, Q66, Q67 and DESIGN §6's Supabase draft).** Asked one question at a time; every row is the user's answer.
+
+| Q | Decision |
+|---|---|
+| Platform | Cloudflare D1 behind Pages Functions, same-origin `/api/*`. No other domain, no CORS, CSP `connect-src 'self'`. KV and Durable Objects rejected. |
+| Tables | Normalised: `participants`, `runs`, `survey_answers`, `decisions`, `feedback`; one `batch()`; `ON DELETE CASCADE`. |
+| Free text | Two optional boxes, 500 characters each, stored by `kind`: `theme_opinion` (a **fixed** question, "What do you think about griefbots?", the same for every player) and `game_feedback` (to the developers, about the game). The reflection's old "question to take with you" box is **removed completely**. |
+| Identity | The browser-stored random `session_code` is the only identifier; no IP address, hash or cookie is stored (the user first asked for an IP or cookie to stop repeat players, then chose the per-computer code so that many players on one network stay separate people). Data is pseudonymous, not anonymous. |
+| Replays | Every replay is sent with the same code and a `run` number; `run = 1` is the main analysis. |
+| Withdrawal | The button stays (briefly dropped, then restored), with a two-step warning ("Keep my answers" is the default) that says it deletes the data the developers need. It deletes all runs under the code. |
+| Retention | Kept until 31 January 2027 (a date proposed by Claude, accepted), then exported with codes replaced by participant numbers, the database wiped, and the consent text says so. |
+| Region | D1 with the EU jurisdiction (optional, but keeps the consent text short and true). |
+| Validation | Only ids that exist in the content files (an allowlist generated at build time), plus pattern, range and length limits and an 8 KB cap; bodies and free text never logged; no CAPTCHA. |
+| Export | A script writing pseudonymised CSVs (stable participant number stored in the database), free text in its own file; the wipe is documented after the last export. |
+| Consent | Redrafted with these points, marked as awaiting team review. |
+| Testing | Claude tests locally with wrangler and a script; the team runs the remote setup itself. |

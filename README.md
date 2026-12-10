@@ -16,6 +16,8 @@ npm run dev        # play at http://localhost:5173 (reloads when content changes
 npm run check      # report problems in content/ in plain English
 npm run build      # build the static site into dist/
 npm run preview    # play the built site at http://localhost:4173
+npm run test:db    # check the answers database locally (run npm run build first)
+npm run export -- --remote   # pseudonymised CSVs of the collected answers into exports/
 ```
 
 ## Where things are
@@ -25,5 +27,56 @@ npm run preview    # play the built site at http://localhost:4173
 - `content/en/ui.yaml` holds the interface words.
 - `content/settings.yaml` holds the data categories and the idle timer.
 - `customization/` holds the OS name, colours, icons, the OTTO logo, the lock-screen photo and the friend's flashback portraits (one per pronoun and mood). Flashback background pictures go in `customization/flashbacks/`: drop the image there and write `image: <file name>` in its entry in `content/en/story/dialogue.yaml`.
-- `functions/` and `db/schema.sql` save the answers on Cloudflare (not deployed or tested yet).
+- `wrangler.jsonc`, `worker/`, `shared/` and `db/` save the answers on Cloudflare (tested locally, not deployed yet): see "The answers database" below and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 - `src/` holds the code. Writers and researchers never need to open it.
+
+## The answers database (Cloudflare D1)
+
+Players' answers go to a Cloudflare **D1** database through a small Worker (`worker/index.js`, with `submit.js` and `withdraw.js`) that sits in front of the game's static files. The game calls only its own site (`/api/submit`, `/api/withdraw`), so no CORS and no change to the CSP. [`wrangler.jsonc`](wrangler.jsonc) declares the Worker, the `dist/` assets and the database binding. What is stored, and why: [docs/DESIGN.md §6](docs/DESIGN.md) and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md). **There are no environment variables or secrets to set**: the only configuration is `wrangler.jsonc`.
+
+### Check it on your computer first
+
+```bash
+npm run build
+npm run test:db
+```
+
+This applies the migration to a throw-away local database (`.wrangler-test/`, git-ignored), starts the Worker with `wrangler dev`, and checks that the game page is still served, records are stored and read back, replays share a participant, bad input is refused, free text is not logged, and withdrawal removes every row. Nothing leaves your computer.
+
+### One-time Cloudflare setup (needs the team's Cloudflare account)
+
+The game is hosted as a Cloudflare **Worker with static assets** (the dashboard says "Bindings cannot be added to a Worker that only has static assets", so the binding comes from `wrangler.jsonc`, not the dashboard). Do these in a terminal in this folder.
+
+1. Log in: `npx wrangler login`
+2. Open `wrangler.jsonc` and set `name` to **exactly** the Worker's name in the dashboard (Workers & Pages → your project). If they differ, the git build fails.
+3. Create the database in the **EU jurisdiction** (it cannot be added later):
+   ```bash
+   npx wrangler d1 create icarus-dilemma --jurisdiction=eu
+   ```
+   It prints a `database_id`. Paste it in place of the zeros in `wrangler.jsonc`. It is an identifier, not a secret.
+4. Create the tables:
+   ```bash
+   npx wrangler d1 migrations apply icarus-dilemma --remote
+   ```
+5. In the dashboard, under the Worker's **Settings → Build**, check that the build command is `npm run build` and the deploy command is `npx wrangler deploy` (the default). Commit and push `wrangler.jsonc` and the code: the push deploys it.
+6. Try it: play to the end, send, and then check the row (below). Then use *Withdraw my answers* and check it is gone.
+
+```bash
+npx wrangler d1 execute icarus-dilemma --remote --command "SELECT COUNT(*) AS runs FROM runs"
+```
+
+From now on `wrangler.jsonc` is the source of truth for the Worker's assets and bindings: change them there, not in the dashboard.
+
+### During collection
+
+- Export for analysis (read-only; codes are replaced by participant numbers): `npm run export -- --remote`. The files go to `exports/` (git-ignored). `feedback.csv` is players' free text: read it before sharing.
+- A player who deletes their answers does so with the button on the end screen. If someone writes to you with their code instead, run `DELETE FROM participants WHERE session_code = '<code>'` with `wrangler d1 execute` as above; the cascade removes the rest.
+
+### After the retention date (31 January 2027)
+
+1. Run the export one last time and read `feedback.csv` for names or personal details.
+2. Wipe everything: `npx wrangler d1 execute icarus-dilemma --remote --command "DELETE FROM participants"`
+3. Delete the database in the dashboard if you do not need it, and tell the team the exported files are the only copy.
+4. Update the consent text if you keep collecting after that date.
+
+The consent text (`consent_*` in `content/en/ui.yaml`) is a draft that promises exactly this: stored in the EU, kept until 31 January 2027, then exported without the code and wiped. It is not legal advice and is awaiting the team's review.

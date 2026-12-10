@@ -4,7 +4,7 @@ import type { Content } from './content/types';
 import { el, sleep } from './dom';
 import type { GameEvent } from './engine/bus';
 import { uiText } from './engine/text';
-import { freshState, loadGame, newSessionCode, wipeProgress, type GameState } from './engine/state';
+import { freshState, loadGame, wipeProgress, type GameState } from './engine/state';
 import { createStage } from './os/stage';
 import { areClicksMuted, enableClickSounds, setClicksMuted, unlockAudio } from './os/sound';
 import { DialogueBox, dialogueHost } from './os/dialogue';
@@ -12,7 +12,7 @@ import { Game } from './game';
 import { showSetup } from './screens/setup';
 import { applyCalm, showIntroScreens } from './screens/pre';
 import { showReflection } from './screens/reflection';
-import { exportLocalRecords } from './data/record';
+import { device, exportLocalRecords } from './data/record';
 
 let content: Content;
 let stage: HTMLElement;
@@ -88,7 +88,8 @@ function showSetupScreen(): void {
   stage.replaceChildren();
   showIntroScreens(stage, content, ui, (answers) => {
     showSetup(stage, ui, (profile) => {
-      const state = freshState(profile, { code: newSessionCode(), run: 1, lang: content.lang });
+      const known = device();
+      const state = freshState(profile, { code: known.code, run: known.sent + 1, lang: content.lang });
       state.survey = answers.survey;
       startGame(state, { event: 'game_started' });
     });
