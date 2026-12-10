@@ -18,11 +18,12 @@ npm run build      # build the static site into dist/
 npm run preview    # play the built site at http://localhost:4173
 npm run test:db    # check the answers database locally (run npm run build first)
 npm run export -- --remote   # pseudonymised CSVs of the collected answers into exports/
+npm run stats -- --remote    # the results for the class discussion, as plain text (first runs only)
 ```
 
 ## Where things are
 
-- `content/en/disk/` holds the friend's laptop. Real folders and files appear as the in-game folders and files. "PDF" documents are written in Markdown as `name.pdf.md`. An optional `_meta.yaml` in a folder sets special file properties.
+- `content/en/disk/` holds the friend's laptop. Real folders and files appear as the in-game folders and files. "PDF" documents are written in Markdown as `name.pdf.md`. In a `.txt` file, a puzzle answer written `**like this**` is shown highlighted. An optional `_meta.yaml` in a folder sets special file properties.
 - `content/en/story/` holds the story: `dialogue.yaml` (thoughts, flashbacks, developers' messages), `decisions.yaml`, `ads.yaml`, `otto.yaml` (OTTO's chats), `objectives.yaml`, `triggers.yaml`, `survey.yaml`, `reflection.yaml` (the final page) and `captchas.yaml`. Each file starts with a comment explaining its format.
 - `content/en/ui.yaml` holds the interface words.
 - `content/settings.yaml` holds the data categories and the idle timer.
@@ -66,6 +67,7 @@ From now on `wrangler.jsonc` is the source of truth for the Worker's assets and 
 
 ### During collection
 
+- Results for the class, on screen (read-only, first runs only): `npm run stats -- --remote`. With fewer than 5 participants it shows only counts.
 - Export for analysis (read-only; codes are replaced by participant numbers): `npm run export -- --remote`. The files go to `exports/` (git-ignored). `feedback.csv` is players' free text: read it before sharing.
 - A player who deletes their answers does so with the button on the end screen. If someone writes to you with their code instead, run `DELETE FROM participants WHERE session_code = '<code>'` with `wrangler d1 execute` as above; the cascade removes the rest.
 

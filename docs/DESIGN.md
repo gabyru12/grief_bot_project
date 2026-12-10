@@ -140,6 +140,8 @@ What you see is what the player sees. Supported file types:
 
 Media limits: MP3 for audio and MP4 (H.264 video, AAC audio) for video, at most about 10 MB per file.
 
+**Puzzle answers in `.txt` files** are written `**like this**` and shown with a quiet highlight (`<mark class="clue">`); the rest of the file is shown as plain text. A pair never spans lines. `npm run check` warns when a lock's code is not marked in any `.txt` file (a marked date `YYYY-MM-DD` also counts as `ddmm`, `mmdd` and the longer forms), and refuses a `find_evidence` passage that runs into a marked clue.
+
 Optional `_meta.yaml` inside any folder:
 
 ```yaml
@@ -224,12 +226,12 @@ That small vocabulary covers the story. Anything bigger (lockscreen, password bo
     - { speaker: friend, text: "Hey! Did you just snap a photo of me thinking I wouldn't notice?" }
     - { speaker: player, text: "It was just a candid photo. You looked at peace." }
 
-- id: game_over
+- id: ended_early
   speaker: developers                    # "From the developers", its own colour
-  lines: [ "The game is now over. Please shut down the computer." ]
+  lines: [ "You ended the game early, so nothing was saved." ]
 ```
 
-The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`, `imagined`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`). The closing scene played after Shut down at the end is the entry named by the last `set_closing_scene` action (each route sets its own), or `closing_scene` if none was set. Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, each with `normal`, `happy` and `annoyed`, and the `silhouette` fallback); a friend's line picks one with `mood:`. They stand in the middle of the screen. **Background pictures:** an entry with `image: <file name>` shows that picture from `customization/flashbacks/` behind the dialogue box while the entry plays (whole, over a blurred copy of itself, sepia in flashbacks). Writers drop the file in that folder and write only its name; `npm run check` reports a name with no matching file and lists the files there.
+The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`, `imagined`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`; since 10 Dec a thought of the protagonist, no longer a developers' message; while the objective is `shut_down` the taskbar's Shut down button pulses, or stays highlighted with *Reduce flashing*). The closing scene played after Shut down at the end is the entry named by the last `set_closing_scene` action (each route sets its own), or `closing_scene` if none was set. Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, each with `normal`, `happy` and `annoyed`, and the `silhouette` fallback); a friend's line picks one with `mood:`. They stand in the middle of the screen. **Background pictures:** an entry with `image: <file name>` shows that picture from `customization/flashbacks/` behind the dialogue box while the entry plays (whole, over a blurred copy of itself, sepia in flashbacks). Writers drop the file in that folder and write only its name; `npm run check` reports a name with no matching file and lists the files there.
 
 ### 3.5 OTTO conversations: `story/otto.yaml`
 
@@ -439,6 +441,8 @@ Collected through December 2026 and kept until **31 January 2027** (a date propo
 3. Counts and percentages per option (A–E and each file decision); survey distributions and cross-tables by final choice for the same theme (descriptive only, no consistency score).
 4. Compare the OTTO route with the refusal route (installs, and after how many ads).
 5. Code the free text by theme by hand. A spreadsheet pivot is enough.
+
+For the class itself, `npm run stats -- --remote` prints these results for first runs as plain text for a projected screen: participants, A and the ads ignored before installing, each file's fate by route, C, D, E, the endings, who changed their mind (first option ≠ last), the survey average by the choice of the same theme, and the median `minutes` and `minutes_main`. With fewer than 5 participants it prints only counts.
 
 ---
 

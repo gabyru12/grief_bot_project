@@ -23,6 +23,10 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [x] Cloudflare: `name` in `wrangler.jsonc` is the dashboard's Worker (`grief-bot-project`), the D1 database is made with `--jurisdiction=eu` and its id is in `wrangler.jsonc`, the site is deployed (`d23d190`)
 - [ ] Before merging `andre/dados-sexta`: apply the migrations to the real database (`npx wrangler d1 migrations apply icarus-dilemma --remote`: 0001 if not yet, and 0002); then merge, play to the end, send, check the row, withdraw, check it is gone; before the class, `DELETE FROM participants` (README)
 - [ ] Hand-check the end-of-run paths of 10 Dec (checklist in SESSION_LOG): early uninstall reaches the reflection, refresh on the reflection, server down then resend, withdrawal messages
+- [x] `npm run stats` for the class discussion (10 Dec, branch `andre/conteudo-sexta`)
+- [x] Puzzle answers highlighted in the `.txt` files (`**…**`), with checks; the `game_over` message is a thought of the protagonist and the Shut down button pulses at the end (10 Dec, branch `andre/conteudo-sexta`)
+- [ ] Hand-check the 10 Dec content changes (checklist in SESSION_LOG): the four highlights, the end message and the pulse with and without *Reduce flashing*, a flashback with each "she" portrait
+- [ ] Rui's rhythm game in ending 2: decide whether the player plays (the protagonist says "No" in `ending_kept`), replace the music *Hero* (third-party song and lyrics), redraw the Windows-style icons in the miss frames, fix the monster's empty miss frame, and respect *Reduce flashing*; plan in SESSION_LOG (10 Dec). Not before Friday.
 - [ ] After collection: `npm run export -- --remote`, read `feedback.csv`, wipe the database on or after 31 Jan 2027 (README)
 - [ ] Remove the unused `question` from each row of `reflection.yaml` and from `ReflectionRow` (the reflection's open question box is gone)
 - [ ] Portuguese translation
@@ -71,7 +75,8 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [ ] More of OTTO's minor comments for free exploration (today one: the playlist; the Sintra photo stays silent on purpose), as `file_opened` + `first: true` triggers.
 - [ ] Confirm the source and licence of Inês's images now in the game (`customization/lockscreen.jpg`, `customization/portraits/female_happy.png`). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
 - [x] Friend portraits for flashbacks by pronoun and mood.
-- [ ] Draw `female_normal.png` (the happy one stands in), and record the source and licence of the new portraits.
+- [x] `female_normal.png`, with new `female_happy.png` and `female_annoyed.png`, drawn by Inês (10 Dec, 736×1308 like the other sets)
+- [ ] Record the source and licence of the portraits
 - [ ] Flashback background pictures (the team will send them): put each in `customization/flashbacks/` and add `image: <file name>` to its entry in `story/dialogue.yaml`. Add each to the table in DESIGN §8 with its source and licence.
 - [ ] The confused thought after the will's wrong guess (`will_guess_wrong` in `story/dialogue.yaml`) is placeholder text: Inês's script has no line for it.
 - [ ] Research rows for `reflection.csv` (André Góis, Rafael Balinha). The placeholder rows are **not** scientifically validated.
