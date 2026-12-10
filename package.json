@@ -10,7 +10,8 @@
     "check": "node scripts/check-content.mjs",
     "content": "node scripts/build-content.mjs",
     "test:db": "node scripts/test-db.mjs",
-    "export": "node scripts/export-data.mjs"
+    "export": "node scripts/export-data.mjs",
+    "stats": "node scripts/stats.mjs"
   },
   "devDependencies": {
     "js-yaml": "^5.5.0",

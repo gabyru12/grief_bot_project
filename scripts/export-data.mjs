@@ -3,27 +3,11 @@
 // replays share their participant's number and carry their own "run" (run = 1 is the main analysis).
 // Read-only: it only runs SELECT queries, with your own Cloudflare login (wrangler). Use --local [--persist-to dir]
 // to export a local test database instead.
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ROOT, d1Query } from './d1.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const WRANGLER = path.join(ROOT, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
-const args = process.argv.slice(2);
-const flag = (name) => args.includes(name);
-const value = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
-
-if (flag('--local') === flag('--remote')) {
-  console.error('Say where to read from: npm run export -- --remote   (or --local [--persist-to <dir>] for a test database)');
-  process.exit(1);
-}
-
-const query = (command) => {
-  const run = ['d1', 'execute', 'icarus-dilemma', flag('--remote') ? '--remote' : '--local', '--json', '--command', command];
-  if (value('--persist-to')) run.push('--persist-to', value('--persist-to'));
-  return JSON.parse(execFileSync(process.execPath, [WRANGLER, ...run], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] }))[0].results;
-};
+const query = d1Query(process.argv.slice(2), 'Say where to read from: npm run export -- --remote   (or --local [--persist-to <dir>] for a test database)');
 
 /** One CSV cell. A text starting with = + - @ would run as a formula in a spreadsheet, so it gets a leading apostrophe. */
 const cell = (v) => {
