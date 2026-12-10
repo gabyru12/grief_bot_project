@@ -72,7 +72,7 @@ const MAX_ADS = 4;
 // Ids the game itself uses, so they must exist in the story files.
 const REQUIRED_DIALOGUE = {
   ended_early: 'the developers\' message shown when the player shuts down before the end',
-  game_over: 'the developers\' message shown by "end_main_part"',
+  game_over: 'the protagonist\'s thought shown by "end_main_part" (time to shut down)',
 };
 const REQUIRED_OBJECTIVES = {
   shut_down: 'the objective set by "end_main_part"',
@@ -212,6 +212,7 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
   validateStory({ lang, disk, ...story, report });
   normaliseDialogue(dialogue);
   checkAllTokens({ lang, ui, disk, story: { ...story, lockscreen }, report });
+  checkLockClues({ lang, disk, report });
 
   return { lang, ui, settings, theme, disk, lockscreen, ...story, captchas, survey, reflection };
 }
@@ -541,7 +542,14 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
         const { file, highlight } = line.find_evidence ?? {};
         const node = typeof file === 'string' ? disk[file.normalize('NFC')] : undefined;
         if (!node) report('error', where, `"find_evidence" points to "${file}", which does not exist.`);
-        else if (!highlight || !(node.text ?? node.html ?? '').replaceAll('&#39;', "'").includes(highlight)) report('error', where, `"find_evidence": the text "${highlight}" is not in ${file}.`);
+        else {
+          const body = (node.text ?? node.html ?? '').replaceAll('&#39;', "'");
+          if (!highlight || !stripClues(body).includes(highlight)) report('error', where, `"find_evidence": the text "${highlight}" is not in ${file}.`);
+          // The game highlights inside one piece of text, and a **clue** splits the text into pieces.
+          else if (node.text !== undefined && !body.split(CLUE).some((piece) => piece.includes(highlight))) {
+            report('error', where, `"find_evidence": the text "${highlight}" runs into a **highlighted clue** in ${file}, so the game can't highlight it. Choose a passage that is all inside or all outside the clue.`);
+          }
+        }
         continue;
       }
       if (line && typeof line === 'object' && 'show_dialogue' in line) {
@@ -662,6 +670,40 @@ function readLock(raw, where, report) {
   if (!raw.prompt) report('error', where, 'It has no "prompt" (what the password box says, e.g. "My favourite album!").');
   if (!raw.hint) report('warning', where, 'It has no "hint" (the thought shown after 2 wrong attempts).');
   return { codes, prompt: String(raw.prompt ?? ''), hint: raw.hint ? String(raw.hint) : null };
+}
+
+/** A puzzle answer in a .txt file, written **like this** (the same pattern as markClues in src/engine/text.ts). */
+const CLUE = /\*\*([^*\n]+?)\*\*/;
+const stripClues = (text) => text.replace(new RegExp(CLUE, 'g'), '$1');
+
+/**
+ * Every lock's code should be marked as a clue (**…**) in some .txt file, or players may get stuck.
+ * A marked date (YYYY-MM-DD) also counts in the usual short forms: ddmm, mmdd, ddmmyyyy, ddmmyy, mmddyyyy, mmddyy.
+ * The lock screen is not checked: its code is in a photo.
+ */
+function checkLockClues({ lang, disk, report }) {
+  const marked = new Set();
+  for (const node of Object.values(disk)) {
+    if (node.type !== 'file' || node.text === undefined) continue;
+    for (const [, clue] of node.text.matchAll(new RegExp(CLUE, 'g'))) {
+      marked.add(normaliseCode(clue));
+      const date = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(clue);
+      if (date) {
+        const [, y, m, d] = date;
+        for (const form of [d + m, m + d, d + m + y, d + m + y.slice(2), m + d + y, m + d + y.slice(2)]) marked.add(form);
+      }
+    }
+  }
+  for (const node of Object.values(disk)) {
+    if (node.type !== 'file' || !node.locked) continue;
+    if (!node.locked.codes.some((code) => marked.has(normaliseCode(code)))) {
+      report(
+        'warning',
+        `content/${lang}/disk/${node.path}`,
+        `It is locked with "${node.locked.codes.join('" / "')}", but no .txt file marks that answer as a clue (**like this**), so players may not spot it.`,
+      );
+    }
+  }
 }
 
 /** The same rule as the game (normaliseCode in src/engine/text.ts): case, accents, spaces and punctuation don't count. */

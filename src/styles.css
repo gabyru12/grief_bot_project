@@ -240,6 +240,10 @@ button { font: inherit; color: inherit; }
 /* Memories: a gentle faded look for the friend's own material (no effects, no judgement). */
 .viewer-text.memory { background: #f4ead6; }
 .viewer-text.memory pre { color: #4f3e28; }
+/* A puzzle answer written **like this** in a .txt file: a quiet tint, not the bright evidence yellow. Text colour is kept. */
+mark.clue { background: rgba(63, 111, 115, 0.16); color: inherit; border-bottom: 1px solid rgba(63, 111, 115, 0.6); border-radius: 2px; padding: 0 1px; }
+.viewer-text.memory mark.clue { background: rgba(140, 98, 40, 0.16); border-bottom-color: rgba(140, 98, 40, 0.6); }
+.viewer-text.corrupted mark.clue { background: rgba(255, 154, 154, 0.14); border-bottom-color: rgba(255, 154, 154, 0.5); }
 .viewer-image.memory img { filter: sepia(0.55) contrast(0.95) brightness(1.03); }
 .doc-page.memory { background: #f6eedd; }
 
@@ -320,6 +324,14 @@ button { font: inherit; color: inherit; }
 
 /* ── Shut down (taskbar) ───────────────────────────────────────────────────── */
 .shutdown-btn { display: flex; align-items: center; gap: 6px; height: 28px; font-weight: bold; }
+/* While the objective is "shut_down" (the end of the main part): a slow glow, the colour of the objective note. */
+.shutdown-btn.cue { animation: shutdown-cue 1.8s ease-in-out infinite; }
+@keyframes shutdown-cue {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 225, 90, 0); }
+  50% { box-shadow: 0 0 10px 4px rgba(251, 225, 90, 0.95); }
+}
+/* Reduce flashing: no pulse, only a steady highlight. */
+.calm .shutdown-btn.cue { animation: none; box-shadow: 0 0 0 3px rgba(251, 225, 90, 0.95); }
 
 /* ── objective note (top-left corner) ──────────────────────────────────────── */
 .objective {

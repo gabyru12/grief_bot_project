@@ -7,8 +7,17 @@ const PRONOUN_WORDS: Record<Pronouns, Record<string, string>> = {
 };
 const VARIANT_INDEX: Record<Pronouns, number> = { she: 0, he: 1, they: 2 };
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/**
+ * A puzzle answer in a .txt file is written **like this**: it is shown highlighted (`<mark class="clue">`).
+ * Works on text that is already escaped HTML. A pair never spans lines; a lone "**" stays as it is.
+ * scripts/content-lib.mjs uses the same pattern (CLUE) to check the files.
+ */
+export function markClues(html: string): string {
+  return html.replace(/\*\*([^*\n]+?)\*\*/g, '<mark class="clue">$1</mark>');
 }
 
 /**
@@ -26,7 +35,8 @@ export function fill(text: string, profile: Profile, options: { html?: boolean }
       return (parts[VARIANT_INDEX[person.pronouns]] ?? parts[0]).trim();
     }
     const k = (key ?? '').toLowerCase();
-    if (k === 'name') return options.html ? escapeHtml(person.name) : person.name;
+    // In HTML, a name's asterisks are written as &#42; so a typed "**" never becomes a clue highlight (markClues).
+    if (k === 'name') return options.html ? escapeHtml(person.name).replace(/\*/g, '&#42;') : person.name;
     let word = PRONOUN_WORDS[person.pronouns][k];
     if (!word) return whole;
     if (who[0] !== who[0].toLowerCase()) word = word[0].toUpperCase() + word.slice(1);

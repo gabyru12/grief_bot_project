@@ -1,6 +1,6 @@
 Things I don't want to forget
 
-- Biscoito's vet appointment: Thursday, 10:30
+- **Biscoito**'s vet appointment: Thursday, 10:30
 - Return Marta's charger
 - Water the plants on the balcony
 - Ask {player.name} about the Beat Garden update
