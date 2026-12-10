@@ -317,6 +317,7 @@ export class Game {
     if (this.state.objective === id) return;
     this.state.objective = id;
     this.renderObjective(true);
+    renderTaskbar(this, this.taskbarEl); // the Shut down button pulses while the objective is "shut_down"
     if (this.content.objectives[id].glitch) {
       glitch(this.stage, 1.2);
       playSound('glitch');

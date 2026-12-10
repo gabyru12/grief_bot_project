@@ -151,10 +151,9 @@
 # ─── the end ─────────────────────────────────────────────────────────────────
 
 - id: game_over
-  speaker: developers
   lines:
-    - "The game is now over. Please shut down the computer."
-    - "You can still look around before you do."
+    - "That's everything I had to do here. I should shut it down."
+    - "I can still look around a little before I do."
 
 - id: ended_early
   speaker: developers
