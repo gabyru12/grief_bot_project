@@ -31,7 +31,7 @@ What the research database stores, field by field, and where each value comes fr
 | Field | Meaning | Source |
 |---|---|---|
 | `run_id` | Link to `runs`. | Database. |
-| `question_id` | `S_A`, `S_B`, `S_C`, `S_D`, `S_E`: one question per theme A–E. | `story/survey.yaml`. Asked on the screen in `src/screens/pre.ts`. |
+| `question_id` | `S_A`, `S_B`, `S_C`, `S_E`: one question per theme (A, B, C, E). `S_D` existed until 11 Dec 2026 and is now refused, with theme D. | `story/survey.yaml`. Asked on the screen in `src/screens/pre.ts`. |
 | `value` | 1 = Strongly disagree … 5 = Strongly agree (the position in `scale` in `survey.yaml`). | The player. |
 
 Replays skip the survey, so only `run = 1` has these rows.
@@ -41,11 +41,11 @@ Replays skip the survey, so only `run = 1` has these rows.
 | Field | Meaning | Source |
 |---|---|---|
 | `run_id` | Link to `runs`. | Database. |
-| `decision_id` | One of: `A` (the ads), `B`, `C`, `D`, `E`, `file_cousin_chat`, `file_best_friend_chat`, `file_diary`. | `story/decisions.yaml`; `A` is decided by the ads (`BUILT_IN_DECISIONS` in `scripts/content-lib.mjs`). Only decisions the player actually met have a row. |
+| `decision_id` | One of: `A` (the ads), `B`, `C`, `E`, `file_cousin_chat`, `file_best_friend_chat`, `file_diary`. `D` existed until 11 Dec 2026 (theme D was removed); the server now refuses it, and the game leaves it out of a record from a save made before. | `story/decisions.yaml`; `A` is decided by the ads (`BUILT_IN_DECISIONS` in `scripts/content-lib.mjs`). Only decisions the player actually met have a row. |
 | `option_id` | The option in force at the end (the last one chosen). | `story/decisions.yaml`. |
 | `first_option_id` | The first option chosen. It differs from `option_id` when it changed later: a file kept private and then given to OTTO in ending 2's last offer (`src/apps/finale.ts`), or the diary shared and then kept private by cancelling a captcha (`src/apps/horror.ts`). NULL in records from before v2. | `state.decisionsFirst`, filled once per decision by `setDecision()` in `src/game.ts`. |
 
-Option ids by decision: `A_install`, `A_refuse`; `B_allow`; `C_believe`, `C_check`; `D_allow`, `D_never`; `E_keep`, `E_uninstall`; for each file, `F_<file>_share`, `_private`, `_delete` (with OTTO) and `_keep`, `_delete` (without OTTO), where `<file>` is `cousin`, `bestfriend` or `diary`.
+Option ids by decision: `A_install`, `A_refuse`; `B_allow`; `C_believe`, `C_check`; `E_keep`, `E_uninstall`; for each file, `F_<file>_share`, `_private`, `_delete` (with OTTO) and `_keep`, `_delete` (without OTTO), where `<file>` is `cousin`, `bestfriend` or `diary`.
 
 ## `feedback`: the two optional written answers
 

@@ -6,7 +6,6 @@
     "S_A",
     "S_B",
     "S_C",
-    "S_D",
     "S_E"
   ],
   "decisions": {
@@ -20,10 +19,6 @@
     "C": [
       "C_believe",
       "C_check"
-    ],
-    "D": [
-      "D_allow",
-      "D_never"
     ],
     "E": [
       "E_keep",

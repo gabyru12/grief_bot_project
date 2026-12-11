@@ -62,6 +62,7 @@
 # Which claim plays depends on what was fed to it (triggers.yaml → start_claim). Each has a
 # "believe" and a "check" follow-up. "find_evidence" guides the player to the file and
 # highlights the text, which must appear in that file exactly as written here.
+# When a follow-up ends, theme C is over and E is asked (triggers.yaml → c_over_ask_e).
 
 # Fed the chat with Bea.
 - id: claim_best_friend
@@ -75,8 +76,6 @@
   lines:
     - { speaker: player, text: "I remember. I wish you had." }
     - { speaker: friend, text: "I knew you did. We still have time now." }
-    - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
 
 - id: check_best_friend
   lines:
@@ -84,8 +83,6 @@
     - { speaker: player, text: "You're lying. You were seeing Alex. That night never happened." }
     - { speaker: friend, text: "Why were you reading that?" }
     - { speaker: friend, text: "…sorry!! Forget it. Whatever I was then, I'm yours now ❤" }
-    - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
 
 # Fed the chat with Marta.
 - id: claim_cousin
@@ -99,8 +96,6 @@
   lines:
     - { speaker: player, text: "Yeah. They always seemed really cool." }
     - { speaker: friend, text: "They were! You get me so well ❤" }
-    - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
 
 - id: check_cousin
   lines:
@@ -108,8 +103,6 @@
     - { speaker: player, text: "You're lying. You wrote that you wished you could leave." }
     - { speaker: friend, text: "Oh… did I? I must have been having a bad day." }
     - { speaker: friend, text: "Don't be upset with me. I just wanted you to remember me happy ❤" }
-    - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
 
 # Fed the diary.
 - id: claim_diary
@@ -123,8 +116,6 @@
   lines:
     - { speaker: player, text: "It was a really good day." }
     - { speaker: friend, text: "I knew you would remember it too ❤" }
-    - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
 
 - id: check_diary
   lines:
@@ -132,8 +123,6 @@
     - { speaker: player, text: "You're lying. It was raining. We stayed at a café." }
     - { speaker: friend, text: "A café! Of course. The sun must have been in my head." }
     - { speaker: friend, text: "You remember it better than me. Teach me, so I get it right ❤" }
-    - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
 
 # Nothing fed: a wrong claim about Project December (Documents/School).
 - id: claim_none
@@ -147,8 +136,6 @@
   lines:
     - { speaker: player, text: "Really? So it can last. It can be them." }
     - { speaker: otto,   text: "Exactly. With the right files, you never have to say goodbye." }
-    - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
 
 - id: check_none
   lines:
@@ -156,18 +143,6 @@
     - { speaker: player, text: "You're lying. It didn't remember their life, and it didn't last." }
     - { speaker: otto,   text: "You're right, and I'm sorry! I only wanted to give you some hope." }
     - { speaker: otto,   text: "I'm still learning. With a few files I would do so much better for you 😊" }
-    - { speaker: otto,   text: "One more thing…" }
-    - { ask_decision: D, next: { D_allow: d_allow, D_never: d_never } }
-
-# ─── theme D ─────────────────────────────────────────────────────────────────
-
-- id: d_allow
-  lines:
-    - { speaker: friend, text: "Yay!! Now we never have to stop talking." }
-
-- id: d_never
-  lines:
-    - { speaker: otto, text: "Understood. OTTO will never message you first." }
 
 # ─── the endings of the OTTO route ───────────────────────────────────────────
 

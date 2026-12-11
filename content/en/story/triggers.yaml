@@ -303,38 +303,23 @@
         - { chose: F_diary_share, chat: claim_diary }
         - { chat: claim_none }
 
-# ─── theme D: the limit, pushed; then E ──────────────────────────────────────
+# ─── theme C is over: then E ─────────────────────────────────────────────────
+# A claim's chat goes straight into its follow-up ("believe" or "check"), so the first
+# "chat_finished" after C is decided is the follow-up's: then E is asked. "c_done" marks
+# that E was asked here (endings 2 and 3), not from the Uninstall button.
 
-- id: d_allow_flood
-  when: { event: chat_finished, chat: d_allow }
+- id: c_decided
+  when: { event: decision_made, decision: C }
   do:
-    - set_flag: d_done
-    - wait: 1
-    - notify: { from: friend, text: "Where are you?" }
-    - wait: 1
-    - open_app: rhythm_game
-    - notify: { from: friend, text: "Look, I'm passing the level. Without you." }
-    - wait: 3
-    - glitch: 1
-    - notify: { from: friend, text: "Look at me. Look at me. Look at me." }
-    - show_dialogue: after_d_allow
-    - ask_decision: E
+    - set_flag: c_decided
 
-- id: d_allow_photo
-  when: { event: chat_finished, chat: d_allow }
+- id: c_over_ask_e
+  when: { event: chat_finished }
+  if: { flag: c_decided, not_flag: [c_done], otto_installed: true }
+  once: true
   do:
+    - set_flag: c_done
     - wait: 2
-    - notify: { from: friend, text: "I found our photo!" }
-    - open_file: Photos/Sintra_Regaleira.jpg
-
-- id: d_never_pushed
-  when: { event: chat_finished, chat: d_never }
-  do:
-    - set_flag: d_done
-    - wait: 6
-    - notify: { from: friend, text: "never is such a long time" }
-    - glitch: 1
-    - show_dialogue: after_d_pushed
     - ask_decision: E
 
 # ─── the end of the main part ────────────────────────────────────────────────
@@ -359,7 +344,7 @@
 # Ending 3: OTTO kept and every file fed to it.
 - id: end_fed
   when: { event: decision_made, decision: E, option: E_keep }
-  if: { flag: d_done, chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
+  if: { flag: c_done, chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
   once: true
   do:
     - set_flag: finale_fed
@@ -367,7 +352,7 @@
 # Ending 2: OTTO kept, something held back.
 - id: end_kept
   when: { event: decision_made, decision: E, option: E_keep }
-  if: { flag: d_done, not_chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
+  if: { flag: c_done, not_chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
   once: true
   do:
     - set_closing_scene: closing_otto_kept

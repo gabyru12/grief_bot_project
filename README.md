@@ -2,7 +2,7 @@
 
 A short browser game about griefbots, made for the course *Artificial Intelligence and Society*. The design is in [docs/DESIGN.md](docs/DESIGN.md).
 
-**Current state (8 Dec 2026):** a horror game with all five themes, three endings, the survey and the reflection, in English, updated to the team's new script. The text and reflection rows still need the team's review, and the database is not deployed. See [docs/STATUS.md](docs/STATUS.md) and [docs/TODO.md](docs/TODO.md).
+**Current state (8 Dec 2026):** a horror game with four themes (theme D was removed on 11 Dec), three endings, the survey and the reflection, in English, updated to the team's new script. The text and reflection rows still need the team's review, and the database is not deployed. See [docs/STATUS.md](docs/STATUS.md) and [docs/TODO.md](docs/TODO.md).
 
 **Docs:** [DESIGN.md](docs/DESIGN.md) (the target game), [STATUS.md](docs/STATUS.md) (what is built), [SESSION_LOG.md](docs/SESSION_LOG.md) (what each session did), [TODO.md](docs/TODO.md) (what is left, by milestone, with deadlines), [PLAN.md](docs/PLAN.md) (the 5-step implementation plan and its progress), [GRILL_ME_SESSION.md](docs/GRILL_ME_SESSION.md) (every planning decision, question by question).
 

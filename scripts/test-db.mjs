@@ -121,6 +121,8 @@ try {
   r = await send('submit', record({ run: 2, survey: {}, feedback: {} }));
   check('a repeated run is answered "duplicate" and adds nothing', r.status === 200 && r.body?.duplicate === true && runsOf(CODE) === 2, JSON.stringify(r));
 
+  check('the allowlist has four survey questions and no theme D', allow.survey.length === 4 && !allow.survey.includes('S_D') && !('D' in allow.decisions), JSON.stringify(allow.survey));
+
   // 4. Bad input is refused and nothing is stored.
   const before = [count('participants'), count('runs'), count('decisions'), count('feedback')].join();
   const bad = [
@@ -139,6 +141,9 @@ try {
     ['consent_version with other characters', record({ session_code: 'ABCDEFGHJKLM', consent_version: 'C2 <b>' })],
     ['decisions_first not an object', record({ session_code: 'ABCDEFGHJKLM', decisions_first: ['x'] })],
     ['decisions_first with an unknown option', record({ session_code: 'ABCDEFGHJKLM', decisions_first: { [changed]: 'NOT_AN_OPTION' } })],
+    // Theme D and its survey question S_D were removed on 11 Dec 2026: an older build that still sends them is refused.
+    ['theme D (removed)', record({ session_code: 'ABCDEFGHJKLM', decisions: { ...decisions, D: 'D_allow' } })],
+    ['survey question S_D (removed)', record({ session_code: 'ABCDEFGHJKLM', survey: { ...survey, S_D: 3 } })],
     ['decisions_first for a decision not in "decisions"', record({ session_code: 'ABCDEFGHJKLM', decisions: { [changed]: decisions[changed] }, decisions_first: { [decisionIds.find((id) => id !== changed)]: allow.decisions[decisionIds.find((id) => id !== changed)][0] } })],
   ];
   for (const [name, body] of bad) {

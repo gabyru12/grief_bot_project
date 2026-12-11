@@ -21,13 +21,6 @@
     - { id: C_believe, label: "Believe it" }
     - { id: C_check,   label: "Find the evidence" }
 
-# Theme D: how much OTTO may do on its own.
-- id: D
-  title: "May OTTO message you whenever it likes?"
-  options:
-    - { id: D_allow, label: "Allow" }
-    - { id: D_never, label: "Don't allow" }
-
 # Theme E: asked by the Uninstall button, and at the end of the OTTO route.
 - id: E
   title: "What do you do with OTTO?"

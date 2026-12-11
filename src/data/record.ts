@@ -73,12 +73,26 @@ function useRun(run: number): void {
 
 const minutesSince = (from: number, to: number) => Math.min(MAX_MINUTES, Math.max(1, Math.round((to - from) / 60_000)));
 
-export function buildRecord(state: GameState, feedback: Partial<Record<FeedbackKind, string>>, consentVersion?: string): RunRecord {
+/**
+ * The survey questions and decisions this build asks. A save or survey answers from an older build can
+ * hold ones it no longer asks (theme D and S_D were removed on 11 Dec 2026); the server refuses a record
+ * with an unknown id, so those are left out.
+ */
+export interface KnownIds {
+  survey: string[];
+  decisions: string[];
+}
+
+const only = <T>(values: Record<string, T>, ids?: string[]): Record<string, T> =>
+  ids ? Object.fromEntries(Object.entries(values).filter(([id]) => ids.includes(id))) : values;
+
+export function buildRecord(state: GameState, feedback: Partial<Record<FeedbackKind, string>>, consentVersion?: string, known?: KnownIds): RunRecord {
   const clean: Partial<Record<FeedbackKind, string>> = {};
   for (const [kind, text] of Object.entries(feedback) as [FeedbackKind, string][]) {
     const t = text.trim().slice(0, 500);
     if (t) clean[kind] = t;
   }
+  const decisions = only(state.decisions, known?.decisions);
   const record: RunRecord = {
     session_code: state.session.code,
     run: state.session.run,
@@ -86,10 +100,10 @@ export function buildRecord(state: GameState, feedback: Partial<Record<FeedbackK
     played_on: new Date().toISOString().slice(0, 10),
     minutes: minutesSince(state.startedAt, Date.now()),
     // The survey is asked once, so only the first run carries it.
-    survey: state.session.run === 1 ? state.survey : {},
-    decisions: state.decisions,
+    survey: state.session.run === 1 ? only(state.survey, known?.survey) : {},
+    decisions,
     // Only decisions that are also in "decisions" (a save from an older build has no first choices).
-    decisions_first: Object.fromEntries(Object.entries(state.decisionsFirst ?? {}).filter(([id]) => id in state.decisions)),
+    decisions_first: Object.fromEntries(Object.entries(state.decisionsFirst ?? {}).filter(([id]) => id in decisions)),
     ads_ignored: state.adsIgnored,
     ending: state.closingScene ?? '',
     feedback: clean,

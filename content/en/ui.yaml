@@ -90,8 +90,8 @@ consent_free_text: "Please don't write names or personal details in the written 
 consent_age: "Choose Agree only if you are 18 or older. If you choose Don't agree, nothing is sent."
 agree: "Agree"
 disagree: "Don't agree"
-survey_title: "Five quick questions"
-survey_missing: "Please answer all five."
+survey_title: "Four quick questions"
+survey_missing: "Please answer all four."
 
 reflection_title: "Outside the story"
 reflection_intro: "OTTO is invented, and it is not a ghost or a conscious mind. It is a product, and each of its tactics is a design choice someone could make. How strongly real services behave like this is not something this game can tell you."

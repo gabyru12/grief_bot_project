@@ -22,8 +22,9 @@ A short **horror** game. The player has the old laptop of a close friend who die
 | **A** Start or not | Four ads (offer, promise, doubt, guilt); one after the will, then one after each file decision. Ignoring the last one, or any once every file is decided, is final. |
 | **B** Data use | Folder access is required (only *Allow*). Each unlocked file: *Share / Keep private / Delete*. OTTO announces one captcha before the diary and three appear; *Cancel* keeps it private. |
 | **C** False claims | OTTO states something false that matches what it was fed (or about Project December): *Believe it / Find the evidence*, guided by highlights. |
-| **D** Initiative | *Allow / Don't allow*; OTTO pushes the limit once. |
-| **E** Ending it | *Uninstall* is always in OTTO's window; it pleads in its chat, but uninstalling works. |
+| **E** Ending it | *Uninstall* is always in OTTO's window; it pleads in its chat, but uninstalling works. When C's follow-up chat ends, OTTO asks *Keep OTTO / Uninstall anyway*. |
+
+There are **four themes** since 11 Dec 2026: theme D (*may OTTO message you whenever it likes?*) and its survey question were removed by the story team, so C leads straight to E. The letters are kept, so there is no D.
 
 **Endings:** (1) OTTO refused or removed: silence; if never installed and every locked file was deleted, the protagonist's closing thoughts. (2) kept, something held back: OTTO invites you to the rhythm game, then asks for the missing files; refusing (or having deleted one) starts a panic until you shut down. (3) every locked file fed: OTTO's speech, photos and accusations, and the laptop shuts itself down. After a refusal OTTO sends nothing, apart from the later ads.
 
@@ -75,7 +76,7 @@ ai_e_sociedade/
 │  │  │  └─ …  (+ optional _meta.yaml in any folder)
 │  │  ├─ story/               ← ALL story text and decisions; nothing story-related lives in src/
 │  │  │  ├─ dialogue.yaml     ← dialogue-box lines: thoughts, flashbacks, developers' messages, closing scenes
-│  │  │  ├─ decisions.yaml    ← every decision box (themes A–E, each unlocked file): options, consequences
+│  │  │  ├─ decisions.yaml    ← every decision box (themes A, B, C, E, each unlocked file): options, consequences
 │  │  │  ├─ ads.yaml          ← the four OTTO ads
 │  │  │  ├─ otto.yaml         ← OTTO's chats: both openings (access given / refused), one conversation per file
 │  │  │  ├─ objectives.yaml   ← the objective note's texts
@@ -295,7 +296,7 @@ This is edited in Excel or Google Sheets and saved as CSV (UTF-8). There is **on
 | Column | Meaning | Example |
 |---|---|---|
 | `option_id` | must match an option in `decisions.yaml`, or an action id below | `F_cousin_share` |
-| `theme` | A–E | `B` |
+| `theme` | A, B, C or E | `B` |
 | `label` | how the choice is named in the reflection | "You shared the chat history" |
 | `dimensions` | framework dimensions (Spitale & Germani), separated by `;` | `Consentimento; Fontes de dados` |
 | `tier` | `1`, `2` or `1;2` | `1;2` |
@@ -321,7 +322,7 @@ The checker reports unknown ids, missing rows for options in the game, and empty
 state = {
   session:  { code: "K7Q2M9XH4TPA", run: 1, lang: "en", startedAt },
   profile:  { player: { name, pronouns }, friend: { name, pronouns } },  // LOCAL ONLY, never sent
-  survey:   { S_A: 4, S_B: 5, S_C: 3, S_D: 2, S_E: 4 },
+  survey:   { S_A: 4, S_B: 5, S_C: 3, S_E: 4 },
   objective: "go_through_files",
   flags:    ["will_read"],
   opened:   ["Documents/Important Stuff/Digital_Will_Consent.pdf", …],
@@ -413,7 +414,7 @@ Every table below `participants` has `ON DELETE CASCADE`, so deleting a particip
 
 One record per finished run, **after** the "this is exactly what will be sent" screen. Quitting early sends nothing. Names, pronouns, IP address, device details and exact times are never sent or stored.
 
-- **Survey:** the five questions of `survey.yaml`, asked once, so only `run = 1` carries them.
+- **Survey:** the four questions of `survey.yaml`, asked once, so only `run = 1` carries them.
 - **Decisions:** `state.decisions`, ids from `decisions.yaml` (A is set by the ads).
 - **Written answers, both optional, 500 characters at most, kept apart in `feedback`:** *"What do you think about griefbots?"* (the same for every player) and *"Anything you want to tell the developers about the game?"*. The reflection's old "question to take with you" box was removed.
 
@@ -436,7 +437,7 @@ Collected through December 2026 and kept until **31 January 2027** (a date propo
 
 1. `npm run export -- --remote` writes pseudonymised CSVs to `exports/` (git-ignored): `runs_wide.csv` (one row per run, survey and decisions as columns), `survey_answers.csv`, `decisions.csv` and, apart, `feedback.csv`. Replays share their participant's number.
 2. Keep `run = 1` for the main analysis.
-3. Counts and percentages per option (A–E and each file decision); survey distributions and cross-tables by final choice for the same theme (descriptive only, no consistency score).
+3. Counts and percentages per option (A, B, C, E and each file decision); survey distributions and cross-tables by final choice for the same theme (descriptive only, no consistency score).
 4. Compare the OTTO route with the refusal route (installs, and after how many ads).
 5. Code the free text by theme by hand. A spreadsheet pivot is enough.
 

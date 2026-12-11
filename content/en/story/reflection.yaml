@@ -6,7 +6,6 @@ tactics:
   - { when: [A_refuse], text: "Ads that came back after you said no." }
   - { when: [A_install], text: "An offer aimed at what you miss, made while you were grieving." }
   - { when: [C_believe, C_check], text: "Something false, said as if it were certain." }
-  - { when: [D_allow, D_never], text: "Messages and windows that arrived on their own." }
   - { when: [otto_pleaded, otto_begged, closing_otto_kept], text: "Pleading, in their words, when you tried to leave." }
 endings:
   closing_will_kept: "You refused OTTO and did what their will asked."
@@ -71,28 +70,6 @@ rows:
     them: "The evidence corrected the imitation."
     company: "It left the work of verification to you."
     question: "Who is responsible when an AI states something that never happened?"
-  D_allow:
-    theme: "D"
-    priority: 5
-    label: "You let OTTO message you whenever it liked."
-    values: "Autonomy and control"
-    benefit: "Contact that starts by itself can feel like being cared about."
-    risk: "It flooded you and opened things on its own."
-    you: "You handed over control of when you think about them."
-    them: "Their imitation spoke at times they never chose."
-    company: "It used initiative to keep you engaged."
-    question: "Who should decide when a simulated person speaks?"
-  D_never:
-    theme: "D"
-    priority: 4
-    label: "You did not allow OTTO to message you whenever it liked."
-    values: "Autonomy and control"
-    benefit: "You tried to keep the contact on your terms."
-    risk: "It messaged you anyway."
-    you: "You refused initiative and still received it."
-    them: "Their imitation appeared uninvited."
-    company: "It broke its own promise."
-    question: "What should happen to a company whose product does this?"
   E_keep:
     theme: "E"
     priority: 9

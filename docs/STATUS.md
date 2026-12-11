@@ -11,7 +11,7 @@ This file says what the prototype does today and where the code differs from the
 | File | What it gives you |
 |---|---|
 | [README.md](../README.md) | how to install, run, check and build |
-| [DESIGN.md](DESIGN.md) | the target design: story, themes A–E, file formats, state, reflection, database |
+| [DESIGN.md](DESIGN.md) | the target design: story, themes A, B, C and E, file formats, state, reflection, database |
 | [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md) | every planning question with the team's answer. The third session (8 Dec, horror) wins over the earlier ones. |
 | [SESSION_LOG.md](SESSION_LOG.md) | what each working session did and left open, newest first |
 | [STORY_CONFLICTS.md](STORY_CONFLICTS.md) | retired, history only |

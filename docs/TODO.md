@@ -55,7 +55,7 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 **Still to design (left open in the second session; bring these up again):**
 
 - [x] **Theme C** (identity and memories): a separate OTTO conversation, still to be thought out (Q83).
-- [x] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84).
+- [x] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84). **Removed on 11 Dec** (the story team's decision), with its survey question `S_D`: C leads straight to E.
 - [x] **Theme E** (continue or end), including Inês's Uninstall button. On the OTTO route the game ends only after E (Q85, Q97).
 - [ ] **Resemblance meter** ("how well OTTO knows them"), and whether the low / medium / high level stays (Q82).
 - [x] **What is saved and sent** to the database: ads ignored, each file's fate, and so on (Q92). This also fixes the reflection's action ids and DESIGN §4.1 and §6.3.
@@ -83,7 +83,7 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [ ] Flashback background pictures (the team will send them): put each in `customization/flashbacks/` and add `image: <file name>` to its entry in `story/dialogue.yaml`. Add each to the table in DESIGN §8 with its source and licence.
 - [ ] The confused thought after the will's wrong guess (`will_guess_wrong` in `story/dialogue.yaml`) is placeholder text: Inês's script has no line for it.
 - [ ] Research rows for `reflection.csv` (André Góis, Rafael Balinha). The placeholder rows are **not** scientifically validated.
-- [ ] Wording of the 5 survey questions, one per theme, on a 5-point agree/disagree scale (Rui).
+- [ ] Wording of the 4 survey questions, one per theme, on a 5-point agree/disagree scale (Rui).
 - [ ] Media for the friend's disk: photos (including the friend holding the album), voice notes (MP3), video (MP4, H.264/AAC), at most about 10 MB each, no real people. Add each new asset to the table in DESIGN §8 with its source and licence.
 
 ---

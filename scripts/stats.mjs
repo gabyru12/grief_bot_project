@@ -76,7 +76,7 @@ for (const [route, label] of [['A_install', 'With OTTO installed (A_install)'], 
   }
 }
 
-for (const id of ['C', 'D', 'E']) {
+for (const id of ['C', 'E'].filter((id) => allow.decisions[id])) {
   const met = withA.filter((c) => c[id]);
   heading(`${id}  (${met.length} reached it)`);
   const byOption = count(met, (c) => c[id]);

@@ -121,7 +121,9 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
   };
 
   const review = () => {
-    const record = buildRecord(state, { theme_opinion: themeAnswer.value, game_feedback: gameAnswer.value }, storedAnswers()?.consent_version);
+    // "A" is decided by the ads, so it is not in decisions.yaml (BUILT_IN_DECISIONS in scripts/content-lib.mjs).
+    const known = { survey: content.survey.questions.map((q) => q.id), decisions: ['A', ...Object.keys(content.decisions)] };
+    const record = buildRecord(state, { theme_opinion: themeAnswer.value, game_feedback: gameAnswer.value }, storedAnswers()?.consent_version, known);
     card.replaceChildren(el('h1', undefined, ui('send_title')), el('pre', undefined, JSON.stringify(record, null, 2)));
     const row = el('div', 'plain-actions');
     const send = button(ui('send'), () => {
