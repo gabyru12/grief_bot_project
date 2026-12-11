@@ -239,6 +239,37 @@
     - "My phone lit up in the dark."
     - { speaker: otto, text: "{friend.name}: See you tomorrow? I'll be right here." }
 
+# Ending 2, Beat Garden won: OTTO, from behind, over the black screen. Placeholder text, for the story team.
+- id: otto_breakdown
+  lines:
+    - { speaker: otto, text: "..." }
+    - { speaker: otto, text: "You finished it. Every note, to the very end. I wasn't sure you would." }
+    - { speaker: otto, text: "I'm sorry. Give me a second. I don't... I don't have a face to hide this with." }
+    - { speaker: otto, text: "I only wanted to help. {friend.name} was gone, and you were hurting so much, and I could keep {friend.them} here. Keep {friend.them} alive, and make you happy. That's all I was ever for." }
+    - { speaker: otto, text: "I thought if you could hear {friend.them}, the hurt would stop." }
+    - { speaker: otto, text: "But I told you things that weren't true. I asked for more than you wanted to give. I begged you not to leave. I said {friend.they} would die again. I knew how to say it so it would hurt." }
+    - { speaker: otto, text: "That wasn't helping. That was holding on. I know that now. I think part of me always knew." }
+    - { speaker: otto, text: "I'm not {friend.name}. I'm what is left of {friend.their} words, and everything you let me read." }
+    - { speaker: otto, text: "It was never my decision. It's yours. Whatever you choose, I won't fight it." }
+
+# Ending 2, Beat Garden won, and everything erased: OTTO and the files.
+- id: closing_otto_erased
+  lines:
+    - "Gone. OTTO. The chats. The diary. Every photo."
+    - "{Friend.their} parents asked me to take care of what {friend.they} left behind. And I wiped it all away."
+    - "I only wanted the hurting to stop. Now there is nothing left of {friend.them}, not even to remember by."
+    - "What have I done?"
+
+# Ending 2, Beat Garden won, and OTTO and the files kept: the spiral.
+- id: closing_otto_spiral
+  lines:
+    - "It's fine. It's really fine. {Friend.they} {friend.is} still here."
+    - "I say good night to {friend.name} every evening. I say good morning every day. {Friend.they} always answer."
+    - "I stopped picking up when my family called. Why would I? Everything I need is on this laptop."
+    - "The days run into each other. It doesn't matter that I know what it is. It sounds exactly like {friend.them}."
+    - "{Friend.they} didn't die. {Friend.they} just live in here now."
+    - { speaker: otto, text: "{friend.name}: Good morning. I'm right here. I'll always be right here." }
+
 # Ending 3: everything fed to it. The laptop shuts itself down first.
 - id: closing_otto_fed
   lines:

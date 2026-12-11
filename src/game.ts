@@ -19,7 +19,7 @@ import { OttoChat } from './apps/otto-chat';
 import { OttoSetup } from './apps/otto-setup';
 import { guessCode, openCodePrompt } from './apps/code-prompt';
 import { openRhythmGame, runCaptchas } from './apps/horror';
-import { accuse, offerMissing, panic } from './apps/finale';
+import { accuse, finaleLayer, offerMissing, ottoEnters, ottoLeaves, panic } from './apps/finale';
 import { glitch } from './os/glitch';
 import { loadChart, loadLyricsText } from './minigame/chart';
 import { OttoRhythm, type RhythmResult } from './minigame/rhythm';
@@ -571,7 +571,7 @@ export class Game {
    * "minigame_finished" (game, result = won | quit, rank, accuracy, misses) plays for triggers.yaml.
    * Nothing of it is sent. If it can't load, it counts as left, so the story goes on.
    */
-  async playMinigame(id: string): Promise<void> {
+  async playMinigame(id: string, final = false): Promise<void> {
     if (this.minigame || this.minigameLoading || this.destroyed) return;
     this.minigameLoading = true;
     const generation = this.generation;
@@ -588,7 +588,7 @@ export class Game {
       if (this.shutDownAsk) await this.shutDownAsk; // Shut down was clicked while it loaded
       if (!gone()) {
         const debug = record || stamp || params.has('fnfdebug');
-        this.minigame = new OttoRhythm(this, chart, { record, debug, lyricsStamp, start: params.has('fnfdebug') ? Number(params.get('fnfstart')) || 0 : 0 });
+        this.minigame = new OttoRhythm(this, chart, { record, debug, lyricsStamp, silentWin: final, start: params.has('fnfdebug') ? Number(params.get('fnfstart')) || 0 : 0 });
         this.minigameLoading = false;
         result = await this.minigame.run();
       }
@@ -597,6 +597,8 @@ export class Game {
     }
     this.minigame = null;
     this.minigameLoading = false;
+    // Won, no results: the black screen of the final scene is up before anything can show through.
+    if (final && result.result === 'won' && !gone() && !record && !stamp) finaleLayer(this);
     // Stopped by Shut down: nothing else may open behind the question, so wait for the answer.
     if (this.shutDownAsk) await this.shutDownAsk;
     if (gone() || record || stamp) return;
@@ -705,6 +707,15 @@ export class Game {
           case 'play_minigame':
             await this.playMinigame(String(value));
             break;
+          case 'play_final_minigame':
+            await this.playMinigame(String(value), true);
+            break;
+          case 'otto_enters':
+            await ottoEnters(this);
+            break;
+          case 'otto_leaves':
+            await ottoLeaves(this);
+            break;
           case 'panic':
             this.markMainPartOver(); // Shut down now ends the game instead of leaving it
             panic(this, value as string[]);
@@ -735,7 +746,7 @@ export class Game {
 
   /** After a while with no clicks or keys: the "idle" event, and the objective's hint as a thought. */
   private checkIdle(): void {
-    if (this.dialogue.busy || this.wm.hasModal() || this.minigame) {
+    if (this.dialogue.busy || this.wm.hasModal() || this.minigame || this.stage.querySelector('.finale')) {
       this.lastActivity = Date.now();
       return;
     }

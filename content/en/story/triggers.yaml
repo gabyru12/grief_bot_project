@@ -12,7 +12,9 @@
 # chose / not_chose (a list of option ids).
 # Also actions: start_claim (the first conversation whose "chose" option was taken), accuse
 # (photos open with words over them), offer_missing (ending 2), panic (messages all over the
-# screen until Shut down), shut_down_now (the laptop turns itself off) and play_minigame (Beat Garden,
+# screen until Shut down), shut_down_now (the laptop turns itself off), otto_enters / otto_leaves (the final scene's
+# OTTO, from behind, fades in or out), play_final_minigame (play_minigame, but winning shows no results: the screen fades
+# to black for the final scene) and play_minigame (Beat Garden,
 # the rhythm minigame: customization/fnf/<id>.chart.json; the next action waits until it ends).
 #
 # guess_code: the protagonist types a guess into a locked file's open password box and
@@ -370,19 +372,60 @@
   do:
     - set_flag: beat_garden_opened
     - wait: 1
-    - play_minigame: hero
+    - play_final_minigame: hero
 
 - id: end_kept_play_refused
   when: { event: chat_finished, chat: ending_kept_refuse }
   do:
     - set_flag: beat_garden_opened
     - wait: 1
-    - play_minigame: hero
+    - play_final_minigame: hero
 
-# However the song ends (finished, lost and left, or left with Q; or stopped by a Shut down that was then
-# cancelled), OTTO asks for the missing files. Nothing of the minigame is recorded.
+# Won: no score, no results. The screen fades to black, OTTO (from behind) fades in, has his breakdown,
+# and the player decides G. Each answer ends the game on the spot: nothing else can be done.
+- id: end_kept_won
+  when: { event: minigame_finished, game: hero, result: won }
+  if: { flag: beat_garden_opened }
+  once: true
+  do:
+    - otto_enters
+    - show_dialogue: otto_breakdown
+    - ask_decision: G
+
+# G_erase: OTTO and every file are erased. OTTO fades away; the closing scene is the player's regret.
+- id: end_erase
+  when: { event: decision_made, decision: G, option: G_erase }
+  do:
+    - delete_file: Documents/Chats/chat_cousin.txt
+    - delete_file: Documents/Chats/chat_best_friend.txt
+    - delete_file: Documents/Personal/diary.txt
+    - otto_leaves
+    - set_closing_scene: closing_otto_erased
+    - shut_down_now
+
+# G_keep: OTTO and the files stay as they are. The player's spiral is the closing scene.
+- id: end_spiral
+  when: { event: decision_made, decision: G, option: G_keep }
+  do:
+    - set_closing_scene: closing_otto_spiral
+    - wait: 1
+    - shut_down_now
+
+# G_will: the same ending as refusing OTTO and respecting the will (ending 1).
+- id: end_will_after_otto
+  when: { event: decision_made, decision: G, option: G_will }
+  do:
+    - delete_file: Documents/Chats/chat_cousin.txt
+    - delete_file: Documents/Chats/chat_best_friend.txt
+    - delete_file: Documents/Personal/diary.txt
+    - otto_leaves
+    - set_closing_scene: closing_will_kept
+    - shut_down_now
+
+# Not won (lost and left, or left with Q; or stopped by a Shut down that was then cancelled):
+# OTTO asks for the missing files, as before. Nothing of the minigame is recorded.
 - id: end_kept_after_game
-  when: { event: minigame_finished, game: hero }
+  when: { event: minigame_finished, game: hero, result: quit }
   if: { flag: beat_garden_opened }
   do:
     - offer_missing

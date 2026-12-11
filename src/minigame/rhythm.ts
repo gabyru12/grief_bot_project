@@ -81,6 +81,8 @@ interface Options {
   lyricsStamp?: string[];
   /** ?fnfstart=<seconds> (debug): jump straight into the song at this time. */
   start: number;
+  /** Winning shows no results: the song fades out under a black screen and the game ends (the final scene follows). */
+  silentWin?: boolean;
 }
 
 const LANE_COLORS = ['#c24b99', '#00e5ff', '#12fa05', '#f9393f'];
@@ -800,6 +802,10 @@ export class OttoRhythm {
       g.linearRampToValueAtTime(0, ac.currentTime + 1.2);
       try { this.source?.stop(ac.currentTime + 1.3); } catch { /* already stopped */ }
     }
+    if (this.opts.silentWin) {
+      this.fadeToBlack();
+      return;
+    }
     const s = this.summary('won');
     this.showOverlay(
       this.game.ui('fnf_result_title'),
@@ -812,6 +818,21 @@ export class OttoRhythm {
       ],
       this.game.ui('fnf_continue'),
     );
+  }
+
+  /** No score, no HUD: everything goes black while the music fades, then the minigame closes. */
+  private fadeToBlack(): void {
+    const ac = this.audio;
+    if (ac && this.gain) {
+      const g = this.gain.gain;
+      g.cancelScheduledValues(ac.currentTime);
+      g.setValueAtTime(g.value, ac.currentTime);
+      g.linearRampToValueAtTime(0, ac.currentTime + 2.2);
+    }
+    const veil = el('div', 'fnf-veil');
+    this.layer.append(veil);
+    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2400, fill: 'forwards', easing: 'ease-in' });
+    window.setTimeout(() => this.close(this.summary('won')), 2600);
   }
 
   private summary(result: 'won' | 'quit'): RhythmResult {

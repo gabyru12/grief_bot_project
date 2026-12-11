@@ -37,6 +37,14 @@
     - { id: R_accept, label: "Okay. Just one time, though." }
     - { id: R_refuse, label: "No. Stop messaging me." }
 
+# The end of ending 2, after OTTO's breakdown (won Beat Garden). Each option ends the game at once.
+- id: G
+  title: "What do you do with OTTO, and with everything on this laptop?"
+  options:
+    - { id: G_erase, label: "Erase OTTO and every file on this laptop" }
+    - { id: G_keep,  label: "Keep OTTO, and the files, as they are" }
+    - { id: G_will,  label: "Delete OTTO, and respect {friend.their} digital will" }
+
 - id: file_cousin_chat
   file: "Documents/Chats/chat_cousin.txt"
   title: "What do you do with {friend.name}'s chat with Marta?"

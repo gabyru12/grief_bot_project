@@ -17,6 +17,8 @@ endings:
   closing_otto_removed: "You removed OTTO."
   closing_otto_kept: "You kept OTTO, and held something back."
   closing_otto_fed: "You kept OTTO and fed it everything."
+  closing_otto_erased: "You erased OTTO and every file, in one go."
+  closing_otto_spiral: "You kept OTTO and the files, and began to live in the conversation."
 rows:
   A_install:
     theme: "A"
@@ -126,6 +128,39 @@ rows:
     company: "It was built so that leaving felt like a loss it was causing you, not a normal thing to do."
     research: "Hollanek and Nowaczyk-Basinska (2024) argue that a service like this needs a planned and respectful way to retire the imitation."
     question: "How should a service like this say goodbye?"
+  G_erase:
+    theme: "E"
+    priority: 9
+    label: "You erased OTTO and every file."
+    values: "Governance and limits in time: who decides when it ends"
+    benefit: "It ended cleanly: OTTO could not keep anything of what it had read."
+    risk: "The files were the only thing left of {friend.them}, and they went too, including what the will never asked to delete."
+    you: "You ended it all at once, after OTTO said it was sorry and left the choice to you."
+    them: "{Friend.their} words and photos are gone, and so is OTTO's imitation of {friend.them}."
+    company: "It asked for the files, and in the end handed the decision to you, after it had pushed hard."
+    question: "Is erasing everything the same as respecting someone's wishes?"
+  G_keep:
+    theme: "E"
+    priority: 9
+    label: "You kept OTTO and the files as they were."
+    values: "Governance and limits in time: who decides when it ends"
+    benefit: "The conversation, and whatever comfort it brings, goes on."
+    risk: "It was OTTO's apology that came before this, and still you stayed. The imitation can become a replacement for the person, and for the people still alive."
+    you: "You chose to stay in the conversation, knowing what OTTO had done to keep you there."
+    them: "The imitation of {friend.them} carries on, and {friend.they} had no say in it."
+    company: "It has what it wanted: a user who does not leave."
+    question: "When does comfort become a way of not letting go?"
+  G_will:
+    theme: "E"
+    priority: 9
+    label: "You deleted OTTO and respected the digital will."
+    values: "Consent and autonomy: whether a dead person's wishes still decide"
+    benefit: "What {friend.they} asked for was done, even after OTTO was installed."
+    risk: "Doing it meant losing the imitation of {friend.them} a second time."
+    you: "You carried out the will, after hearing OTTO apologise."
+    them: "{Friend.their} wishes were followed in the end, though not at first."
+    company: "It had already read what {friend.they} wanted kept private."
+    question: "Can a wish be honoured after it has already been broken?"
   F_cousin_share:
     theme: "B"
     priority: 3

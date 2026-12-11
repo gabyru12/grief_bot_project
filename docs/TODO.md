@@ -57,6 +57,7 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 - [x] **Theme C** (identity and memories): a separate OTTO conversation, still to be thought out (Q83).
 - [x] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84). **Removed on 11 Dec** (the story team's decision), with its survey question `S_D`: C leads straight to E.
 - [x] Ending 2's invitation is a decision box (`R`, 11 Dec): *Okay. Just one time, though.* / *No. Stop messaging me.*; the rhythm game opens either way (the exception to "a refusal holds", DESIGN §0). Dev shortcut: `?ending2` (`npm run dev` only).
+- [x] Winning Beat Garden ends the game: no results, OTTO's breakdown, decision `G` with three immediate endings (11 Dec). [ ] The story team rewrites `otto_breakdown`, `closing_otto_erased`, `closing_otto_spiral` and the `G_*` reflection rows; play all three endings by hand.
 - [x] **Beat Garden** in ending 2 (11 Dec): Rui's rhythm minigame (`src/minigame/`), 60.7–99.1 s of *Hero* with the monster sheets; finishing, losing and leaving all lead to OTTO asking for the missing files. Shut down and *Reduce flashing* work during it (DESIGN §3.3).
   - [ ] Play it by hand (checklist in SESSION_LOG, 11 Dec): only scripted headless runs so far.
   - [x] Origin of `Hero.mp3`: Rui's own work (the user, 11 Dec). Record it in DESIGN §8.

@@ -2,6 +2,13 @@
 
 What each working session did, newest first. Add an entry at the end of every session. Current state: [STATUS.md](STATUS.md). Everything left: [TODO.md](TODO.md).
 
+## 11 Dec 2026 (late night): winning Beat Garden ends the game with three endings (branch `with_otto_intro`, nothing committed)
+
+- **Winning Beat Garden** now shows no score or results: the HUD is covered, the music fades and the screen goes black (`silentWin` in `rhythm.ts`, `play_final_minigame` in `triggers.yaml`). OTTO's **back sprite** fades in slowly on the black screen (`finale.ts`: `finaleLayer`, `ottoEnters`, `ottoLeaves`; CSS `.finale`; actions `otto_enters` / `otto_leaves`), trembles, and gives his breakdown (`otto_breakdown` in `dialogue.yaml`: he wanted to keep the friend alive and the player happy, and knows it was not right). The black layer covers the taskbar, so nothing else can be done.
+- **Decision G** (`decisions.yaml`), each answer ends the game at once (OTTO fades out, `shut_down_now`, the closing scene, the reflection): **G_erase** erases OTTO and the files, closing scene `closing_otto_erased` (the player's regret); **G_keep** keeps both, `closing_otto_spiral` (the player in a fake reality); **G_will** deletes OTTO and respects the will, the same `closing_will_kept` as refusing OTTO. New reflection endings and rows for G; `shared/allowlist.json` regenerated.
+- Losing or leaving Beat Garden still leads to OTTO asking for the missing files (`end_kept_after_game`, now only for `result: quit`). All the new text is placeholder, for the story team.
+- Checked: `npm run check`, `npm run build`, and in the browser (`?ending2`, a simulated win and decision G_erase: black layer, OTTO faded in, fade out, closing scene). **Not checked:** a real win of the song by hand, the breakdown dialogue and the G box on screen, G_keep and G_will, the three pronouns. Run `npm run test:db` before deploying (the allowlist changed).
+
 ## 11 Dec 2026 (night): results analysis page, survey reworded, reflection made specific (branch `with_otto_intro`, nothing committed)
 
 Agreed with the user in a planning interview (the "grilling" skill) before anything was changed. `content/en/story/intro.yaml` has the user's own uncommitted edit: it was not touched and must be kept when anything is committed.

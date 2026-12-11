@@ -746,6 +746,13 @@ mark.evidence { background: #ffe14d; color: #111; padding: 1px 2px; }
 .fnf-pop-sick { color: #5fe8ff; } .fnf-pop-good { color: #7dff63; } .fnf-pop-bad { color: #ffb347; } .fnf-pop-meh { color: #ff6b6b; }
 
 .fnf-black { background: #000; pointer-events: none; }
+.fnf-veil { position: absolute; inset: 0; z-index: 50; background: #000; opacity: 0; }
+
+/* ── ending 2's final scene: black screen, OTTO from behind (src/apps/finale.ts). Below the dialogue box (480), above the taskbar. ── */
+.finale { position: absolute; inset: 0; z-index: 470; background: #000; }
+.finale-otto { position: absolute; left: 50%; top: 40px; width: 219px; height: 460px; margin-left: -109px; opacity: 0; }
+.finale-otto.trembling { animation: finale-tremble 0.14s infinite alternate; }
+@keyframes finale-tremble { from { transform: translate(-2px, 1px); } to { transform: translate(2px, -1px); } }
 .fnf-flash { background: #fff; opacity: 0; pointer-events: none; }
 .fnf-line { position: absolute; left: 0; right: 0; top: 46%; text-align: center; color: #fff; font: 28px/1.4 var(--plain-font, sans-serif); letter-spacing: 1px; transition: opacity 0.6s; pointer-events: none; }
 .fnf-overlay { display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.72); }
