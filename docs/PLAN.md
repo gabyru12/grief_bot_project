@@ -53,7 +53,7 @@ The plan for building the design settled in the second planning session ([GRILL_
 
 ## Step 4: The screens around the game and the reflection
 
-- Before the laptop: language, content warning, research consent (18+, *Agree* / *Don't agree*), the 5 survey questions, names and pronouns. Replays skip consent and the survey. Remove the "prototype" note.
+- Before the laptop: language, content warning, research consent (18+, *Agree* / *Don't agree*), the survey questions (5 then; 4 since theme D was removed), names and pronouns. Replays skip consent and the survey. Remove the "prototype" note.
 - Reflection screen, outside the laptop, after the closing scene; propose a look and let the user approve it. Content per DESIGN §4.3: `reflection.csv` (install csv-parse) and its loader and checker, row picking, decisions taken, values affected, one benefit and one risk, the three perspectives, "Before you played / In the game", the open question with the answer box. Placeholder rows marked as not validated.
 
 **User checks:** both routes end on a reflection that matches the choices, and the same route gives the same reflection.

@@ -2,7 +2,7 @@
 
 A short browser game about griefbots, made for the course *Artificial Intelligence and Society*. The design is in [docs/DESIGN.md](docs/DESIGN.md).
 
-**Current state (8 Dec 2026):** a horror game with all five themes, three endings, the survey and the reflection, in English, updated to the team's new script. The text and reflection rows still need the team's review, and the database is not deployed. See [docs/STATUS.md](docs/STATUS.md) and [docs/TODO.md](docs/TODO.md).
+**Current state (8 Dec 2026):** a horror game with four themes (theme D was removed on 11 Dec), three endings, the survey and the reflection, in English, updated to the team's new script. The text and reflection rows still need the team's review, and the database is not deployed. See [docs/STATUS.md](docs/STATUS.md) and [docs/TODO.md](docs/TODO.md).
 
 **Docs:** [DESIGN.md](docs/DESIGN.md) (the target game), [STATUS.md](docs/STATUS.md) (what is built), [SESSION_LOG.md](docs/SESSION_LOG.md) (what each session did), [TODO.md](docs/TODO.md) (what is left, by milestone, with deadlines), [PLAN.md](docs/PLAN.md) (the 5-step implementation plan and its progress), [GRILL_ME_SESSION.md](docs/GRILL_ME_SESSION.md) (every planning decision, question by question).
 
@@ -18,7 +18,10 @@ npm run build      # build the static site into dist/
 npm run preview    # play the built site at http://localhost:4173
 npm run test:db    # check the answers database locally (run npm run build first)
 npm run export -- --remote   # pseudonymised CSVs of the collected answers into exports/
+npm run stats -- --remote    # the results for the class discussion, as plain text (first runs only)
 ```
+
+Shortcuts for testing, in `npm run dev` only (the built site ignores them): `?ending2` (or `?ending2=he`, `=she`, `=they`) starts a run at the end of theme C with OTTO kept, just before ending 2; `?ads` starts a run just before OTTO's first ad (Visit Site → website → installer → introduction); `?skipintro` skips OTTO's introduction; `?fnf` starts Beat Garden, the rhythm minigame, as soon as the laptop boots.
 
 ## Where things are
 
@@ -26,7 +29,7 @@ npm run export -- --remote   # pseudonymised CSVs of the collected answers into 
 - `content/en/story/` holds the story: `dialogue.yaml` (thoughts, flashbacks, developers' messages), `decisions.yaml`, `ads.yaml`, `otto.yaml` (OTTO's chats), `objectives.yaml`, `triggers.yaml`, `survey.yaml`, `reflection.yaml` (the final page) and `captchas.yaml`. Each file starts with a comment explaining its format.
 - `content/en/ui.yaml` holds the interface words.
 - `content/settings.yaml` holds the data categories and the idle timer.
-- `customization/` holds the OS name, colours, icons, the OTTO logo, the lock-screen photo and the friend's flashback portraits (one per pronoun and mood). Flashback background pictures go in `customization/flashbacks/`: drop the image there and write `image: <file name>` in its entry in `content/en/story/dialogue.yaml`.
+- `customization/` holds the OS name, colours, icons, the OTTO logo, the lock-screen photo and the friend's flashback portraits (one per pronoun and mood). Flashback background pictures go in `customization/flashbacks/`: drop the image there and write `image: <file name>` in its entry in `content/en/story/dialogue.yaml`. Captcha pictures go in `customization/captchas/` (`image: <file name>` in `content/en/story/captchas.yaml`); the game cuts each one into the nine squares. Beat Garden, the rhythm minigame of ending 2 (Rui's), reads its song from `customization/fnf/` (`hero.chart.json`: the notes, the looks and the part played, `from`–`until`) and its sprite sheets from `customization/sprites/song_sprites/`.
 - `wrangler.jsonc`, `worker/`, `shared/` and `db/` save the answers on Cloudflare (the Worker is deployed; the database is set up with the steps below): see "The answers database" below and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 - `src/` holds the code. Writers and researchers never need to open it.
 
@@ -66,6 +69,7 @@ From now on `wrangler.jsonc` is the source of truth for the Worker's assets and 
 
 ### During collection
 
+- Results for the class, on screen (read-only, first runs only): `npm run stats -- --remote`. With fewer than 5 participants it shows only counts.
 - Export for analysis (read-only; codes are replaced by participant numbers): `npm run export -- --remote`. The files go to `exports/` (git-ignored). `feedback.csv` is players' free text: read it before sharing.
 - A player who deletes their answers does so with the button on the end screen. If someone writes to you with their code instead, run `DELETE FROM participants WHERE session_code = '<code>'` with `wrangler d1 execute` as above; the cascade removes the rest.
 

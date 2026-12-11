@@ -4,6 +4,8 @@ import { playSound } from '../os/sound';
 import { STAGE_W } from '../os/stage';
 import type { Game } from '../game';
 import { glitch } from '../os/glitch';
+import { OttoIntro } from '../cutscene/otto-intro';
+import { openOttoSite, SITE_ID } from './otto-site';
 
 const AD_ID = 'otto_ad';
 const INSTALLER_ID = 'otto_installer';
@@ -15,12 +17,15 @@ const DONE_MS = 1200;
 /**
  * Themes A and B, coded (all text comes from ads.yaml, decisions.yaml and ui.yaml):
  *
- * - The ads: one at a time. "Install" and "Ignore" look the same and are never disabled.
+ * - The ads: one at a time. "Visit Site" and "Ignore" look the same and are never disabled.
  *   The first comes after the will; each later one after a file is decided. Ignoring the last
  *   ad, or any ad once every file is decided, is decision A → A_refuse.
- * - Install is decision A → A_install. It opens the installer, which asks decision B once
- *   (Photos, Notes and Music as one group) in the dialogue box. Either answer installs OTTO
- *   ("otto_installed"); triggers.yaml picks the opening conversation from B.
+ * - "Visit Site" hides the ad and opens OTTO's website (otto-site.ts), a window that must be answered.
+ *   Its Install button is decision A → A_install. Leaving the site (Not now, or closing it) counts
+ *   as ignoring the ad. Install opens the installer, which asks decision B once (Photos, Notes and
+ *   Music as one group) in the dialogue box. Either answer plays OTTO's introduction (cutscene),
+ *   which can be skipped as far as its questions, and then installs OTTO ("otto_installed");
+ *   triggers.yaml picks the opening conversation from B.
  *
  * After a refresh, the saved event plays again, so a due ad or the installer comes back.
  */
@@ -57,11 +62,11 @@ export class OttoSetup {
     if (ad.title) root.append(el('h2', 'otto-ad-title', g.fill(ad.title)));
     root.append(el('p', 'otto-ad-text', g.fill(ad.text)));
     const buttons = el('div', 'otto-ad-buttons');
-    const install = el('button', 'otto-ad-btn', g.fill(ad.install));
+    const visit = el('button', 'otto-ad-btn', g.fill(ad.visit));
     const ignore = el('button', 'otto-ad-btn', g.fill(ad.ignore));
-    install.addEventListener('click', () => this.install());
+    visit.addEventListener('click', () => this.visit(index));
     ignore.addEventListener('click', () => this.ignore(index));
-    buttons.append(install, ignore);
+    buttons.append(visit, ignore);
     root.append(buttons);
 
     g.wm.open({
@@ -80,10 +85,20 @@ export class OttoSetup {
     if (ad.glitch) glitch(root, 1.5);
   }
 
+  /** "Visit Site": the ad goes away and OTTO's website must be answered. Closing it is ignoring the ad. */
+  private visit(index: number): void {
+    const g = this.game;
+    if (g.state.decisions.A || g.wm.has(SITE_ID)) return;
+    g.wm.close(AD_ID, true);
+    openOttoSite(g, {
+      onInstall: () => this.install(),
+      onLeave: () => this.ignore(index),
+    });
+  }
+
   private install(): void {
     const g = this.game;
     if (g.state.decisions.A) return;
-    g.wm.close(AD_ID, true);
     g.setDecision('A', 'A_install');
     g.checkpoint({ event: 'decision_made', decision: 'A', option: 'A_install' });
   }
@@ -116,7 +131,7 @@ export class OttoSetup {
       await g.dialogue.whenIdle();
       await sleep(1000);
     } while (g.dialogue.busy);
-    if (generation !== g.generation || g.state.decisions.A || g.wm.has(AD_ID)) return;
+    if (generation !== g.generation || g.state.decisions.A || g.wm.has(AD_ID) || g.wm.has(SITE_ID)) return;
     this.showAd(Math.min(g.state.adsIgnored, g.content.ads.length - 1));
   }
 
@@ -179,6 +194,8 @@ export class OttoSetup {
       await sleep(0); // after the writers' triggers for decision B, as when the installer is open
     }
     if (generation !== g.generation || g.state.ottoInstalled) return;
-    g.markOttoInstalled();
+    // OTTO's introduction (a cutscene), then he is installed (it calls markOttoInstalled itself)
+    if (new URLSearchParams(window.location.search).has('skipintro')) g.markOttoInstalled();
+    else await new OttoIntro(g, g.content.intro).run();
   }
 }

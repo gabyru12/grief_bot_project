@@ -13,8 +13,9 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [x] Horror features, themes C, D, E, three endings, captchas, imagined lines
 - [x] Content warning, consent, survey, reflection, answer summary, local saving and `?export`
 - [ ] Team plays all routes by hand and edits the text (first play-test: refuse route, fixed 8 Dec)
-- [ ] Replay the install and uninstall routes after the play-test fixes
+- [ ] Replay the install and uninstall routes after the play-test fixes, now through *Visit Site*, the website, the introduction (with and without Skip) and the new "believe" lines
 - [x] Consent text redrafted (9 Dec): random code, pseudonymous, host sees the IP, EU storage, kept until 31 Jan 2027, withdrawal button. **Awaiting team review.**
+- [x] Consent `c3` (10 Dec, the lecturer's feedback): the code and withdrawal paragraphs reworded (`consent_code`, `consent_withdraw` in `ui.yaml`). **Awaiting André Góis's review.**
 - [ ] Team reviews the consent text and the two written-answer questions in `content/en/ui.yaml` (`feedback_theme_question`, `feedback_game_question`)
 - [ ] Research team validates `content/en/story/reflection.yaml` and the survey
 - [ ] Play the new routes by hand (SESSION_LOG, 8 Dec, team script): finales, evidence guides, late install, refresh mid-finale
@@ -23,6 +24,10 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [x] Cloudflare: `name` in `wrangler.jsonc` is the dashboard's Worker (`grief-bot-project`), the D1 database is made with `--jurisdiction=eu` and its id is in `wrangler.jsonc`, the site is deployed (`d23d190`)
 - [ ] Before merging `andre/dados-sexta`: apply the migrations to the real database (`npx wrangler d1 migrations apply icarus-dilemma --remote`: 0001 if not yet, and 0002); then merge, play to the end, send, check the row, withdraw, check it is gone; before the class, `DELETE FROM participants` (README)
 - [ ] Hand-check the end-of-run paths of 10 Dec (checklist in SESSION_LOG): early uninstall reaches the reflection, refresh on the reflection, server down then resend, withdrawal messages
+- [x] `npm run stats` for the class discussion (10 Dec, branch `andre/conteudo-sexta`)
+- [x] The `game_over` message is a thought of the protagonist and the Shut down button pulses at the end (10 Dec, branch `andre/conteudo-sexta`). The puzzle-answer highlights added the same day were removed on 11 Dec: the lecturer prefers players to read the texts.
+- [ ] Hand-check the 10 Dec content changes (checklist in SESSION_LOG): the four highlights, the end message and the pulse with and without *Reduce flashing*, a flashback with each "she" portrait
+- [ ] Rui's rhythm game in ending 2: decide whether the player plays (the protagonist says "No" in `ending_kept`), replace the music *Hero* (third-party song and lyrics), redraw the Windows-style icons in the miss frames, fix the monster's empty miss frame, and respect *Reduce flashing*; plan in SESSION_LOG (10 Dec). Not before Friday.
 - [ ] After collection: `npm run export -- --remote`, read `feedback.csv`, wipe the database on or after 31 Jan 2027 (README)
 - [ ] Remove the unused `question` from each row of `reflection.yaml` and from `ReflectionRow` (the reflection's open question box is gone)
 - [ ] Portuguese translation
@@ -50,7 +55,14 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 **Still to design (left open in the second session; bring these up again):**
 
 - [x] **Theme C** (identity and memories): a separate OTTO conversation, still to be thought out (Q83).
-- [x] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84).
+- [x] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84). **Removed on 11 Dec** (the story team's decision), with its survey question `S_D`: C leads straight to E.
+- [x] Ending 2's invitation is a decision box (`R`, 11 Dec): *Okay. Just one time, though.* / *No. Stop messaging me.*; the rhythm game opens either way (the exception to "a refusal holds", DESIGN §0). Dev shortcut: `?ending2` (`npm run dev` only).
+- [x] **Beat Garden** in ending 2 (11 Dec): Rui's rhythm minigame (`src/minigame/`), 60.7–99.1 s of *Hero* with the monster sheets; finishing, losing and leaving all lead to OTTO asking for the missing files. Shut down and *Reduce flashing* work during it (DESIGN §3.3).
+  - [ ] Play it by hand (checklist in SESSION_LOG, 11 Dec): only scripted headless runs so far.
+  - [x] Origin of `Hero.mp3`: Rui's own work (the user, 11 Dec). Record it in DESIGN §8.
+  - [ ] Decide whether to remove the old rhythm game (`openRhythmGame` in `src/apps/horror.ts`, `open_app: rhythm_game`, the `.rhythm` CSS, `rhythm_score` in `ui.yaml`): nothing opens it any more. `rhythm_title` ("Beat Garden") stays: the minigame uses it.
+  - [x] Rui's six `otto_*` sheets, ported on 11 Dec (the user confirmed all the drawings are Rui's own).
+  - [ ] `Desktop/old_game.exe` (since the first prototype) still opens nothing; Rui's version starts the minigame from it (left out on purpose).
 - [x] **Theme E** (continue or end), including Inês's Uninstall button. On the OTTO route the game ends only after E (Q85, Q97).
 - [ ] **Resemblance meter** ("how well OTTO knows them"), and whether the low / medium / high level stays (Q82).
 - [x] **What is saved and sent** to the database: ads ignored, each file's fate, and so on (Q92). This also fixes the reflection's action ids and DESIGN §4.1 and §6.3.
@@ -67,15 +79,18 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [ ] Inês and Rui reword the lines listed in [STORY_CONFLICTS.md](STORY_CONFLICTS.md) and write the new text it lists (the *Delete / Don't delete* moments, the four ads, the developers' messages, the closing scenes).
 - [x] Story text for themes C, D and E (none exists yet).
 - [ ] The diary puzzle's code and hint (today a placeholder: the Sintra trip date, `1908`).
-- [ ] Replace the placeholder puzzle answers and names chosen in step 2: the album *Paper Lanterns* (and the wrong guess *Blue Hours*), the pet *Biscoito*, the band *The Quiet Tides*, the cousin *Marta*, the best friend *Bea*, the rhythm game *Beat Garden*. Each answer lives in a `locked:` block (`_meta.yaml`, or the lock screen's in `story/objectives.yaml`) and in the file or photo that gives it away.
+- [ ] Replace the placeholder puzzle answers and names chosen in step 2: the wrong album guess *Blue Hours* (the will's album is now a real record per friend's pronouns, from Inês's photos, 11 Dec), the pet *Biscoito*, the band *The Quiet Tides*, the cousin *Marta*, the best friend *Bea*, the rhythm game *Beat Garden*. Each answer lives in a `locked:` block (`_meta.yaml`, or the lock screen's in `story/objectives.yaml`) and in the file or photo that gives it away.
 - [ ] More of OTTO's minor comments for free exploration (today one: the playlist; the Sintra photo stays silent on purpose), as `file_opened` + `first: true` triggers.
-- [ ] Confirm the source and licence of Inês's images now in the game (`customization/lockscreen.jpg`, `customization/portraits/female_happy.png`). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
+- [ ] Confirm the source and licence of every image marked **to confirm** in DESIGN §8 (for example `customization/lockscreen.jpg` and the captcha `lamb.jpg`).
+- [x] Diary text by the story team (10 Dec), with `{player.name}` and *Beat Garden*; `check_diary` quotes its new sentence. The years are written "XX13": **waiting for the team**.
+- [x] Captchas 2 and 3 are pictures cut into 3×3 squares (`image:` in `captchas.yaml`): `lamb.jpg` ("Select all squares with {friend.name}") and Goya's *Saturn* ("Select all squares with you"). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
 - [x] Friend portraits for flashbacks by pronoun and mood.
-- [ ] Draw `female_normal.png` (the happy one stands in), and record the source and licence of the new portraits.
+- [x] `female_normal.png`, with new `female_happy.png` and `female_annoyed.png`, (10 Dec, 736×1308 like the other sets; author in DESIGN §8)
+- [ ] Record the source and licence of the portraits
 - [ ] Flashback background pictures (the team will send them): put each in `customization/flashbacks/` and add `image: <file name>` to its entry in `story/dialogue.yaml`. Add each to the table in DESIGN §8 with its source and licence.
 - [ ] The confused thought after the will's wrong guess (`will_guess_wrong` in `story/dialogue.yaml`) is placeholder text: Inês's script has no line for it.
 - [ ] Research rows for `reflection.csv` (André Góis, Rafael Balinha). The placeholder rows are **not** scientifically validated.
-- [ ] Wording of the 5 survey questions, one per theme, on a 5-point agree/disagree scale (Rui).
+- [ ] Wording of the 4 survey questions, one per theme, on a 5-point agree/disagree scale (Rui).
 - [ ] Media for the friend's disk: photos (including the friend holding the album), voice notes (MP3), video (MP4, H.264/AAC), at most about 10 MB each, no real people. Add each new asset to the table in DESIGN §8 with its source and licence.
 
 ---
@@ -100,7 +115,7 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [x] Replace Exit with **Shut down** in the taskbar, always available and never disabled (with an OS-style "Shut down the computer?" confirmation). Before the main part ends: black screen, a developers' message ("You ended the game early, so nothing was saved"), wipe the local save, send nothing; the next visit starts anew. After it ends: black screen → the route's closing scene (chosen with `set_closing_scene` in triggers.yaml) → a placeholder end screen until the reflection (step 4). The lock screen has its own Shut down button.
 - [x] **Dialogue box** for the protagonist's thoughts, flashbacks (sepia tint, portrait chosen by pronoun, neutral silhouette as fallback), decision boxes and developers' messages ("From the developers", own colour).
 - [x] **Objective note** in the top-left corner.
-- [x] **Lockscreen**: the birthday photo with the date (Inês's `customization/lockscreen.jpg`, PIN 1026); the code unlocks the laptop (`lockscreen:` block in the `unlock_laptop` objective). The PIN box is not a password field, so browsers don't offer to save it.
+- [x] **Lockscreen**: the birthday photo with the date (`customization/lockscreen.jpg`, PIN 1026); the code unlocks the laptop (`lockscreen:` block in the `unlock_laptop` objective). The PIN box is not a password field, so browsers don't offer to save it.
 - [x] Lock screen laid out as in Inês's prototype (team feedback, 1 Dec): the photo is the wallpaper and the PIN box is in the middle, hiding the face (`photo_position`).
 - [x] Flashback background pictures: `image:` in a dialogue.yaml entry names a picture in `customization/flashbacks/`; checker validates it.
 
@@ -136,7 +151,7 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [ ] Language screen: English / Português (today only `?lang=` in the URL).
 - [x] Content warning: death and grief; a name will be asked and may be invented; names stay on the device; leave at any time; full screen recommended.
 - [ ] Research consent: what is collected (DESIGN §6.3), that the provider sees the IP address, anonymity, withdrawal by code, 18+ confirmation, **Agree** / **Don't agree**. *Don't agree* ends without collecting anything.
-- [x] Survey: the 5 questions from `survey.yaml`, stored in a new `state.survey`.
+- [x] Survey: the questions from `survey.yaml` (5 then, 4 since theme D was removed), stored in a new `state.survey`.
 - [ ] Order: language → warning → consent → survey → names and pronouns → lockscreen.
 - [x] Replays skip consent and the survey and ask for names again.
 - [x] Remove the "this is a prototype" note from the setup screen (step 1 shortened it to "all story text is a placeholder").
@@ -154,7 +169,7 @@ Story content lives in `content/<lang>/story/` (`dialogue.yaml`, `decisions.yaml
 - [x] Opening: Inês's intro as thoughts over the lockscreen; objective *Unlock her laptop*.
 - [x] Objectives: *Find her digital will* → *Read and close it* (on opening the will) → *Go through her files* (both routes, set when the will is closed) → *Shut down the computer*.
 - [x] Decision boxes in the dialogue box; the OTTO chat can open one, and the chat replies that follow depend on the choice.
-- [x] **A:** after the will is closed, the ad with *Install* / *Ignore* (equal, never disabled). Each *Ignore* brings the next ad 1 s after the previous one is dismissed (and the thought it triggers is read), up to four. Refusing all four is final.
+- [x] **A:** after the will is closed, the ad with *Visit Site* / *Ignore* (11 Dec: *Visit Site* opens OTTO's website, a modal window whose *Install* is decision A; *Not now* or closing it counts as ignoring) (equal, never disabled). Each *Ignore* brings the next ad 1 s after the previous one is dismissed (and the thought it triggers is read), up to four. Refusing all four is final.
 - [x] **B:** installer asking once for Photos, Notes and Music as one group, *Allow* / *Don't allow*. *Don't allow* starts OTTO's plain-assistant opening; *Allow* starts the normal one.
 - [x] **Unlocked files:** a decision box per file, after its thoughts when the file is closed: *Share with OTTO / Keep private / Delete* with OTTO, *Delete file / Don't delete file* without. One OTTO conversation per shared file, whatever happened at install.
 - [x] **C, D, E:** build once designed (see "Still to design").

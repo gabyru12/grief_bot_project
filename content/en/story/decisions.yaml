@@ -1,5 +1,6 @@
 # Decision boxes, shown in the dialogue box.  (DESIGN §3.6)
-# Every option is a real choice: buttons are never disabled or moved.
+# Every option is a real choice: buttons are never disabled or moved. One deliberate exception:
+# in ending 2, R opens the rhythm game whatever the player chooses; the reflection names it.
 # "consequence" is shown after the player chooses (optional).
 # A file's decision has "file:" and uses "if_otto" (OTTO installed) and "if_no_otto" instead of "options".
 # The main part of the game can end once every decision with a "file:" has been taken
@@ -21,19 +22,20 @@
     - { id: C_believe, label: "Believe it" }
     - { id: C_check,   label: "Find the evidence" }
 
-# Theme D: how much OTTO may do on its own.
-- id: D
-  title: "May OTTO message you whenever it likes?"
-  options:
-    - { id: D_allow, label: "Allow" }
-    - { id: D_never, label: "Don't allow" }
-
 # Theme E: asked by the Uninstall button, and at the end of the OTTO route.
 - id: E
   title: "What do you do with OTTO?"
   options:
     - { id: E_keep,      label: "Keep OTTO" }
-    - { id: E_uninstall, label: "Uninstall anyway", consequence: "OTTO has been removed from this laptop." }
+    - { id: E_uninstall, label: "Uninstall", consequence: "OTTO has been removed from this laptop." }
+
+# Ending 2: the friend asks to play the rhythm game. Both options open it (a choice that is
+# not one, on purpose); the record shows who tried to refuse. PROPOSED title, for the story team.
+- id: R
+  title: "Play Beat Garden with {friend.name}?"
+  options:
+    - { id: R_accept, label: "Okay. Just one time, though." }
+    - { id: R_refuse, label: "No. Stop messaging me." }
 
 - id: file_cousin_chat
   file: "Documents/Chats/chat_cousin.txt"

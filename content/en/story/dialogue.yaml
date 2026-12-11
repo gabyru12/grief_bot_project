@@ -151,10 +151,9 @@
 # ─── the end ─────────────────────────────────────────────────────────────────
 
 - id: game_over
-  speaker: developers
   lines:
-    - "The game is now over. Please shut down the computer."
-    - "You can still look around before you do."
+    - "That's everything I had to do here. I should shut it down."
+    - "I can still look around a little before I do."
 
 - id: ended_early
   speaker: developers
@@ -190,15 +189,7 @@
   lines:
     - "Stop. Please, stop."
 
-# ─── themes C, D, E ──────────────────────────────────────────────────────────
-
-- id: after_d_allow
-  lines:
-    - "It's opening things by itself."
-
-- id: after_d_pushed
-  lines:
-    - "I told it not to."
+# ─── themes C and E ──────────────────────────────────────────────────────────
 
 # Shown as OTTO's messages in its chat window when Uninstall is clicked.
 - id: uninstall_plea

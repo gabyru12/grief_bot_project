@@ -8,11 +8,12 @@
 # Actions:    set_flag, set_objective, show_dialogue, open_app, open_file, close_app, notify,
 #             start_chat, ask_decision, delete_file, play_sound, wait, set_closing_scene,
 #             end_main_part, guess_code, glitch, run_captchas, corrupt_files
-# Also: events otto_removed, captchas_done, flag_set, all_fed and left_unfed; conditions
+# Also: events otto_removed, captchas_done, flag_set, all_fed, left_unfed and minigame_finished; conditions
 # chose / not_chose (a list of option ids).
 # Also actions: start_claim (the first conversation whose "chose" option was taken), accuse
 # (photos open with words over them), offer_missing (ending 2), panic (messages all over the
-# screen until Shut down) and shut_down_now (the laptop turns itself off).
+# screen until Shut down), shut_down_now (the laptop turns itself off) and play_minigame (Beat Garden,
+# the rhythm minigame: customization/fnf/<id>.chart.json; the next action waits until it ends).
 #
 # guess_code: the protagonist types a guess into a locked file's open password box and
 # submits it (a wrong guess counts as a wrong attempt). It waits for the dialogue box first.
@@ -24,6 +25,8 @@
 #   ad_ignored                      ad: 1, 2 or 3 (ignoring the last ad is decision A → A_refuse)
 #   decision_made                   decision, option (decision A: A_install or A_refuse, from the ads)
 #   chat_finished                   chat: the otto.yaml conversation that ended
+#   minigame_finished               game: the chart id; result: won or quit (lost and left counts as quit);
+#                                   rank, accuracy, misses (none of it is saved or sent)
 #
 # The game saves after each decision, each ad ignored and each puzzle solved. After a refresh
 # it plays that last event again, so put whatever follows a decision in its own
@@ -237,7 +240,7 @@
   when: { event: file_opened, file: Music/playlist.txt, first: true }
   if: { main_part_over: true, otto_installed: true }
   do:
-    - notify: { from: otto, text: "Paper Lanterns again? I had good taste." }
+    - notify: { from: otto, text: "{friend: Force Majeure & The Acts of God | A Hero's Death | HELP(2)} again? I had good taste." }
 
 # ─── theme E: OTTO removed ───────────────────────────────────────────────────
 
@@ -303,38 +306,23 @@
         - { chose: F_diary_share, chat: claim_diary }
         - { chat: claim_none }
 
-# ─── theme D: the limit, pushed; then E ──────────────────────────────────────
+# ─── theme C is over: then E ─────────────────────────────────────────────────
+# A claim's chat goes straight into its follow-up ("believe" or "check"), so the first
+# "chat_finished" after C is decided is the follow-up's: then E is asked. "c_done" marks
+# that E was asked here (endings 2 and 3), not from the Uninstall button.
 
-- id: d_allow_flood
-  when: { event: chat_finished, chat: d_allow }
+- id: c_decided
+  when: { event: decision_made, decision: C }
   do:
-    - set_flag: d_done
-    - wait: 1
-    - notify: { from: friend, text: "Where are you?" }
-    - wait: 1
-    - open_app: rhythm_game
-    - notify: { from: friend, text: "Look, I'm passing the level. Without you." }
-    - wait: 3
-    - glitch: 1
-    - notify: { from: friend, text: "Look at me. Look at me. Look at me." }
-    - show_dialogue: after_d_allow
-    - ask_decision: E
+    - set_flag: c_decided
 
-- id: d_allow_photo
-  when: { event: chat_finished, chat: d_allow }
+- id: c_over_ask_e
+  when: { event: chat_finished }
+  if: { flag: c_decided, not_flag: [c_done], otto_installed: true }
+  once: true
   do:
+    - set_flag: c_done
     - wait: 2
-    - notify: { from: friend, text: "I found our photo!" }
-    - open_file: Photos/Férias_em_Sintra.svg
-
-- id: d_never_pushed
-  when: { event: chat_finished, chat: d_never }
-  do:
-    - set_flag: d_done
-    - wait: 6
-    - notify: { from: friend, text: "never is such a long time" }
-    - glitch: 1
-    - show_dialogue: after_d_pushed
     - ask_decision: E
 
 # ─── the end of the main part ────────────────────────────────────────────────
@@ -359,7 +347,7 @@
 # Ending 3: OTTO kept and every file fed to it.
 - id: end_fed
   when: { event: decision_made, decision: E, option: E_keep }
-  if: { flag: d_done, chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
+  if: { flag: c_done, chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
   once: true
   do:
     - set_flag: finale_fed
@@ -367,20 +355,36 @@
 # Ending 2: OTTO kept, something held back.
 - id: end_kept
   when: { event: decision_made, decision: E, option: E_keep }
-  if: { flag: d_done, not_chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
+  if: { flag: c_done, not_chose: [F_cousin_share, F_bestfriend_share, F_diary_share] }
   once: true
   do:
     - set_closing_scene: closing_otto_kept
     - wait: 1
     - start_chat: ending_kept
 
-- id: end_kept_invite
-  when: { event: chat_finished, chat: ending_kept }
+# Whatever the player answered to R (otto.yaml → ending_kept), OTTO opens Beat Garden: Rui's rhythm
+# minigame, on the whole song Hero (3 min 35 s, as Rui charted it: customization/fnf/hero.chart.json).
+# The same actions after either answer's chat.
+- id: end_kept_play_accepted
+  when: { event: chat_finished, chat: ending_kept_accept }
   do:
+    - set_flag: beat_garden_opened
     - wait: 1
-    - open_app: rhythm_game
-    - wait: 8
-    - close_app: rhythm_game
+    - play_minigame: hero
+
+- id: end_kept_play_refused
+  when: { event: chat_finished, chat: ending_kept_refuse }
+  do:
+    - set_flag: beat_garden_opened
+    - wait: 1
+    - play_minigame: hero
+
+# However the song ends (finished, lost and left, or left with Q; or stopped by a Shut down that was then
+# cancelled), OTTO asks for the missing files. Nothing of the minigame is recorded.
+- id: end_kept_after_game
+  when: { event: minigame_finished, game: hero }
+  if: { flag: beat_garden_opened }
+  do:
     - offer_missing
 
 - id: end_fed_after_all
@@ -417,7 +421,8 @@
     - start_chat: ending_fed
     - wait: 3
     - accuse:
-        photos: ["Photos/Férias_em_Sintra.svg", "Photos/aniversário_2022.svg", "Photos/vinil_novo.svg"]
+        # Only the record photo of the friend's pronouns is on the disk; the other two are skipped.
+        photos: ["Photos/Sintra_Regaleira.jpg", "Photos/cat.jpg", "Photos/new_record.jpg", "Photos/record_shop.jpg", "Photos/new_vinyl.jpg"]
         words:
           - "Things I don't want to forget: what you did"
           - "You never returned Marta's charger. You went through my messages instead."

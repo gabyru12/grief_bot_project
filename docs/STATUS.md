@@ -1,6 +1,6 @@
 # The Icarus Dilemma — implementation status
 
-**Last updated:** 10 Dec 2026 (data ready for collection, branch `andre/dados-sexta`, waiting for review; not merged into `horror-direction`). What each session did is in [SESSION_LOG.md](SESSION_LOG.md).
+**Last updated:** 11 Dec 2026 (the lecturer's feedback and Beat Garden in ending 2, branch `andre/main`, built on `andre/conteudo-sexta`; not merged into `horror-direction`). What each session did is in [SESSION_LOG.md](SESSION_LOG.md).
 
 This file says what the prototype does today and where the code differs from the design. Everything left to do, including deadlines and open decisions, is in [TODO.md](TODO.md). Update both whenever a milestone moves.
 
@@ -11,7 +11,7 @@ This file says what the prototype does today and where the code differs from the
 | File | What it gives you |
 |---|---|
 | [README.md](../README.md) | how to install, run, check and build |
-| [DESIGN.md](DESIGN.md) | the target design: story, themes A–E, file formats, state, reflection, database |
+| [DESIGN.md](DESIGN.md) | the target design: story, themes A, B, C and E, file formats, state, reflection, database |
 | [GRILL_ME_SESSION.md](GRILL_ME_SESSION.md) | every planning question with the team's answer. The third session (8 Dec, horror) wins over the earlier ones. |
 | [SESSION_LOG.md](SESSION_LOG.md) | what each working session did and left open, newest first |
 | [STORY_CONFLICTS.md](STORY_CONFLICTS.md) | retired, history only |
@@ -66,6 +66,12 @@ Updated 8 Dec 2026 (branch `horror-direction`). The flow, themes and endings are
 **After the answers database (9 Dec):** the end screen has two optional written boxes (a fixed question about griefbots, and one for the developers) in place of the reflection's open question; the record sent has the new shape (`run`, `feedback`, survey on the first run only); every browser keeps one random code, so replays are sent as `run` 2, 3…; *Withdraw my answers* asks twice; the consent text is a new draft. Details: [DATA_DICTIONARY.md](DATA_DICTIONARY.md), DESIGN §6, the README. Committed as `d23d190` and deployed: the site (Worker `grief-bot-project`) serves it, and the EU D1 database `icarus-dilemma` exists (id in `wrangler.jsonc`).
 
 **Data ready for collection (10 Dec, branch `andre/dados-sexta`, not merged):** OTTO uninstalled before every file was decided now ends the main part after the last file decision (it used to never end); a finished run survives a refresh or a closed tab (the reflection comes back); answers kept in the browser because the server was down are offered again when the game opens, and still use up their run number; the record (v2) adds `minutes_main`, `consent_version` and the first option of each decision (`db/migrations/0002_record_v2.sql`); `app_version` is the build time; *Withdraw* says whether anything was deleted. `npm run test:db` passes 42 checks on a local D1 with migrations 0001 and 0002. **Migration 0002 must be applied to the real database before this branch is merged** (README).
+
+**Content for Friday (10 Dec, branch `andre/conteudo-sexta`, not merged):** the end-of-game message (`game_over`) is a thought of the protagonist, and the Shut down button pulses while the objective is *Shut down the computer* (a steady highlight with *Reduce flashing*); the "she" flashbacks have three new portraits, including the first `female_normal.png`; `npm run stats` prints the results for the class. Rui's new rhythm game was analysed, not integrated (SESSION_LOG).
+
+**OTTO's website and introduction (11 Dec evening):** ads say *Visit Site* / *Ignore*; the site is a modal old-Windows window (*Install* = A, *Not now* or close = ignore); after decision B Rui's cutscene plays with a Skip button and five unrecorded questions; Beat Garden plays Rui's whole song (3 min 35 s); the four "believe" branches add an invented, uncheckable detail (details in SESSION_LOG).
+
+**The lecturer's feedback and ending 2 (11 Dec, branch `andre/main`, not merged):** consent `c3`; English-only content; no puzzle-answer highlights; the story team's diary; picture captchas (the lamb, Goya's *Saturn*); new photos, and the will's album follows the friend's pronouns; theme D and `S_D` removed (C leads straight to E; four survey questions); ending 2's invitation is decision `R`, and both answers open **Beat Garden**, Rui's rhythm minigame (`src/minigame/`: the whole song *Hero*, 3 min 35 s, then OTTO asks for the missing files). No new migrations. Checked: `npm run check`, `npm run build` (`dist` 19 MB, 13 MB of it Beat Garden's song and sprite sheets, which load only when it starts), `npm run test:db`, and, for Beat Garden, scripted runs in headless Chrome (quitting, losing, Shut down with Cancel and with Shut down, *Reduce flashing* to the end, the three pronouns). **Not played by hand yet** (checklist in SESSION_LOG, 11 Dec).
 
 **Not done:** the migrations on the real database (0001 may already be applied; 0002 is not), and a send, read-back and withdrawal against it; hand play of the new end-of-run paths (checklist in [SESSION_LOG.md](SESSION_LOG.md), 10 Dec); English only; reflection rows not validated; the consent text and the two box questions await the team's review.
 

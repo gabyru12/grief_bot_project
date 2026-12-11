@@ -29,7 +29,8 @@ export function renderTaskbar(game: Game, bar: HTMLElement): void {
   tray.append(el('span', 'clock', new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })));
 
   // Shut down: always there, never disabled (the guide's right to leave at any time).
-  const shutDown = el('button', 'btn shutdown-btn');
+  // At the end of the main part (objective "shut_down") it pulses, or stays highlighted with Reduce flashing (styles.css).
+  const shutDown = el('button', `btn shutdown-btn${game.state.objective === 'shut_down' ? ' cue' : ''}`);
   shutDown.append(img(game.icon('power'), 'task-icon'), el('span', undefined, game.ui('shut_down')));
   shutDown.addEventListener('click', () => void game.shutDown());
 

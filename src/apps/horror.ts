@@ -1,4 +1,5 @@
 import { el, sleep } from '../dom';
+import { customAsset } from '../content/load';
 import type { Captcha } from '../content/types';
 import { playSound } from '../os/sound';
 import type { Game } from '../game';
@@ -30,16 +31,43 @@ export function openRhythmGame(game: Game): void {
   game.wm.open({ id, title: game.ui('rhythm_title'), width: 360, height: 340, x: 200, y: 120, content: root, onClose: () => clearInterval(timer) });
 }
 
+/** An image captcha's grid: the window's inner width, and the tallest it may be. */
+const GRID_WIDTH = 328;
+const GRID_MAX_H = 460;
+
 /** One captcha: resolves true to go on, false if the player cancels. */
 function showCaptcha(game: Game, captcha: Captcha): Promise<boolean> {
   return new Promise((resolve) => {
     const id = `captcha:${captcha.id}`;
     const root = el('div', 'captcha');
-    const grid = el('div', 'captcha-grid');
-    for (const label of captcha.tiles) {
-      const tile = el('button', 'captcha-tile', game.fill(label));
-      tile.addEventListener('click', () => tile.classList.toggle('on'));
-      grid.append(tile);
+    const grid = el('div', captcha.image ? 'captcha-grid picture' : 'captcha-grid');
+    const toggle = (tile: HTMLElement) => tile.addEventListener('click', () => tile.setAttribute('aria-pressed', String(tile.classList.toggle('on'))));
+    if (captcha.image) {
+      // The image cut into 3×3 squares: each square shows its ninth of the same picture, with no text.
+      const url = customAsset(`captchas/${captcha.image}`);
+      for (let i = 0; i < 9; i++) {
+        const tile = el('button', 'captcha-tile');
+        tile.setAttribute('aria-label', game.ui('captcha_square', { n: i + 1 }));
+        tile.setAttribute('aria-pressed', 'false');
+        tile.style.backgroundImage = `url("${url}")`;
+        tile.style.backgroundPosition = `${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%`;
+        toggle(tile);
+        grid.append(tile);
+      }
+      // The grid takes the image's proportions (at most GRID_MAX_H tall), so the whole picture reads.
+      const probe = new Image();
+      probe.onload = () => {
+        const ratio = probe.naturalWidth / probe.naturalHeight || 1;
+        grid.style.aspectRatio = String(ratio);
+        if (ratio < GRID_WIDTH / GRID_MAX_H) grid.style.width = `${Math.round(GRID_MAX_H * ratio)}px`;
+      };
+      probe.src = url;
+    } else {
+      for (const label of captcha.tiles ?? []) {
+        const tile = el('button', 'captcha-tile', game.fill(label));
+        toggle(tile);
+        grid.append(tile);
+      }
     }
     const done = (value: boolean) => {
       game.wm.close(id, true);

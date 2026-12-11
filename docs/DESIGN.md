@@ -15,17 +15,18 @@
 
 ## 0. The game in one page
 
-A short **horror** game. The player has the old laptop of a close friend who died; the friend's parents asked them to find the digital will, which allows only the photos to be kept and authorises no AI simulation. **OTTO** is a company's product that imitates the friend: comforting first, then invasive when accepted and pressuring when refused. It is not a ghost or a conscious mind, but it behaves frighteningly. **A refusal always holds.**
+A short **horror** game. The player has the old laptop of a close friend who died; the friend's parents asked them to find the digital will, which allows only the photos to be kept and authorises no AI simulation. **OTTO** is a company's product that imitates the friend: comforting first, then invasive when accepted and pressuring when refused. It is not a ghost or a conscious mind, but it behaves frighteningly. **A refusal of a decision always holds. One deliberate exception: in ending 2, OTTO opens the rhythm game whatever you choose; the reflection names it.**
 
 | Theme | How it is played |
 |---|---|
 | **A** Start or not | Four ads (offer, promise, doubt, guilt); one after the will, then one after each file decision. Ignoring the last one, or any once every file is decided, is final. |
 | **B** Data use | Folder access is required (only *Allow*). Each unlocked file: *Share / Keep private / Delete*. OTTO announces one captcha before the diary and three appear; *Cancel* keeps it private. |
 | **C** False claims | OTTO states something false that matches what it was fed (or about Project December): *Believe it / Find the evidence*, guided by highlights. |
-| **D** Initiative | *Allow / Don't allow*; OTTO pushes the limit once. |
-| **E** Ending it | *Uninstall* is always in OTTO's window; it pleads in its chat, but uninstalling works. |
+| **E** Ending it | *Uninstall* is always in OTTO's window; it pleads in its chat, but uninstalling works. When C's follow-up chat ends, OTTO asks *Keep OTTO / Uninstall anyway*. |
 
-**Endings:** (1) OTTO refused or removed: silence; if never installed and every locked file was deleted, the protagonist's closing thoughts. (2) kept, something held back: OTTO invites you to the rhythm game, then asks for the missing files; refusing (or having deleted one) starts a panic until you shut down. (3) every locked file fed: OTTO's speech, photos and accusations, and the laptop shuts itself down. After a refusal OTTO sends nothing, apart from the later ads.
+There are **four themes** since 11 Dec 2026: theme D (*may OTTO message you whenever it likes?*) and its survey question were removed by the story team, so C leads straight to E. The letters are kept, so there is no D.
+
+**Endings:** (1) OTTO refused or removed: silence; if never installed and every locked file was deleted, the protagonist's closing thoughts. (2) kept, something held back: OTTO invites you to the rhythm game (decision R: *Okay. Just one time, though.* / *No. Stop messaging me.*; the game opens either way: *Beat Garden*, Rui's rhythm minigame, about 40 s of the song *Hero* with a monster in the friend's place; finishing, losing and leaving all go on), then asks for the missing files; refusing (or having deleted one) starts a panic until you shut down. (3) every locked file fed: OTTO's speech, photos and accusations, and the laptop shuts itself down. After a refusal OTTO sends nothing, apart from the later ads.
 
 **Reflection:** every choice is listed and compared with the survey; the three highest-priority choices give the values and points of view; only the tactics the player met are shown.
 
@@ -33,9 +34,9 @@ A short **horror** game. The player has the old laptop of a close friend who die
 
 **Kept rules:** content warning with *Reduce flashing*; Shut down always works (OTTO begs once); invented data; consent before anything is saved; a calm reflection after every finished run, with no unsupported claims.
 
-**Flow:** content warning → consent → 5 survey questions → names → lock screen → will → ads → files and themes → *Shut down* → closing scene → reflection → "this is what will be sent" → session code.
+**Flow:** content warning → consent → 4 survey questions → names → lock screen → will → ads → files and themes → *Shut down* → closing scene → reflection → "this is what will be sent" → session code.
 
-Sections below that describe a realistic tone, guide rules, `reflection.csv` or Supabase are out of date: the reflection is in `story/reflection.yaml`, the survey in `story/survey.yaml`, the captchas in `story/captchas.yaml`, and the database is Cloudflare D1 (`worker/`, `db/migrations/`; see §6).
+Sections below that describe a realistic tone, guide rules, `reflection.csv` or Supabase are out of date: the reflection is in `story/reflection.yaml`, the survey in `story/survey.yaml`, the captchas in `story/captchas.yaml` (each has nine text `tiles`, or an `image` from `customization/captchas/` that the game cuts into the 3×3 squares, with no text and the grid in the image's proportions; any selection goes on, and *Cancel* keeps the diary private), and the database is Cloudflare D1 (`worker/`, `db/migrations/`; see §6).
 
 ---
 
@@ -75,12 +76,12 @@ ai_e_sociedade/
 │  │  │  └─ …  (+ optional _meta.yaml in any folder)
 │  │  ├─ story/               ← ALL story text and decisions; nothing story-related lives in src/
 │  │  │  ├─ dialogue.yaml     ← dialogue-box lines: thoughts, flashbacks, developers' messages, closing scenes
-│  │  │  ├─ decisions.yaml    ← every decision box (themes A–E, each unlocked file): options, consequences
+│  │  │  ├─ decisions.yaml    ← every decision box (themes A, B, C, E, each unlocked file): options, consequences
 │  │  │  ├─ ads.yaml          ← the four OTTO ads
 │  │  │  ├─ otto.yaml         ← OTTO's chats: both openings (access given / refused), one conversation per file
 │  │  │  ├─ objectives.yaml   ← the objective note's texts
 │  │  │  └─ triggers.yaml     ← "when X happens, if Y, do Z"
-│  │  ├─ survey.yaml          ← the 5 pre-game questions + the plain screens' texts
+│  │  ├─ survey.yaml          ← the 4 pre-game questions + the plain screens' texts
 │  │  ├─ reflection.csv       ← the research table (choice → principle → perspectives → message)
 │  │  └─ ui.yaml              ← interface words: "Close", "Open", "Shut down", …
 │  ├─ pt/                     ← same structure; any missing text falls back to English (with a warning)
@@ -88,7 +89,9 @@ ai_e_sociedade/
 ├─ customization/             ← look and branding, no code
 │  ├─ theme.yaml              ← colours, OS name, wallpaper, system texts
 │  ├─ logo-otto.svg, wallpaper.jpg
-│  └─ icons/                  ← folder.svg, text.svg, pdf.svg, image.svg, audio.svg, video.svg, …
+│  ├─ icons/                  ← folder.svg, text.svg, pdf.svg, image.svg, audio.svg, video.svg, …
+│  ├─ fnf/                    ← Beat Garden's song: hero.chart.json (notes, look; the whole song, no excerpt), Hero.mp3, hero.lrc (lyrics)
+│  └─ sprites/song_sprites/   ← Beat Garden's sprite sheets: monster_female / _male / _binary.png
 ├─ src/
 │  ├─ main.ts
 │  ├─ preflow/                ← plain screens before the laptop: language, warning, consent, survey, setup
@@ -97,6 +100,8 @@ ai_e_sociedade/
 │  ├─ apps/                   ← explorer, text / document / image / audio / video viewers, code prompt for locked files,
 │  │                             otto-ad, otto-installer, otto-chat, decision box
 │  ├─ engine/                 ← state, event bus, trigger runner, actions, save/resume, text tokens
+│  ├─ minigame/               ← Beat Garden, Rui's rhythm minigame (chart.ts reads a song, rhythm.ts plays it)
+│  ├─ cutscene/otto-sprite.ts ← OTTO's placeholder drawing (shown if a sprite sheet is missing)
 │  ├─ otto/                   ← resemblance level, ResponseProvider (scripted now, model later — §7)
 │  ├─ reflection/             ← composes the reflection from reflection.csv + state
 │  └─ data/                   ← session code, payload, adapters (local, database), withdrawal screen
@@ -148,7 +153,7 @@ files:
   Digital_Will_Consent.pdf:
     will: true                 # this is the will (a plain document; opening it sets the "Read and close it" objective)
     locked:
-      code: "Paper Lanterns"   # the answer; or a list of answers: code: ["1406", "14062022"]
+      code: "{friend: Force Majeure | Hero's Death | Help}"   # the answer, or a list: code: ["1406", "14062022"]; may depend on the friend's pronouns
       prompt: "My favourite album!"
       hint: "Wait… there's a photo of {friend.them} holding a record."   # a thought, shown after 2 wrong attempts
   chat_best_friend.txt:
@@ -157,7 +162,7 @@ files:
     memory: true               # opens with the faded "memory" style
 ```
 
-A `locked` file shows a password box instead of opening. Capitals, accents, spaces and punctuation don't count when the code is compared ("paper lanterns!" opens "Paper Lanterns", "14/06" opens "1406"). Once unlocked, the file opens and stays unlocked; its thoughts and decision box come from triggers when it is closed (§3.3, §3.6). `hidden_until` (on a file, or `folder: { hidden_until: … }` for the folder itself) hides it until a flag is set; the locked chats and the diary use it so they appear only after the ads, when it is known whether OTTO is installed.
+A `locked` file shows a password box instead of opening. Capitals, accents, spaces and punctuation don't count when the code is compared ("a hero's death!" opens "A Hero's Death", "14/06" opens "1406"). Once unlocked, the file opens and stays unlocked; its thoughts and decision box come from triggers when it is closed (§3.3, §3.6). `hidden_until` (on a file, or `folder: { hidden_until: … }` for the folder itself) hides it until a flag is set; the locked chats and the diary use it so they appear only after the ads, when it is known whether OTTO is installed. The game sets the flag `friend_she`, `friend_he` or `friend_they` from the names screen (never sent), so a file can exist for one friend's pronouns only: the will's record photo is `Photos/record_shop.jpg` (she), `new_record.jpg` (he) or `new_vinyl.jpg` (they), and the will's codes use `{friend: she | he | they}` (§3.2), as do the playlist and OTTO's comment on it. `accuse` skips the photos that are not on the player's disk.
 
 The lock screen uses the same `code` / `prompt` / `hint` fields, plus a `photo` (an image in `customization/`, e.g. `lockscreen.jpg`: the lock screen's wallpaper, shown whole over a blurred copy of itself, with the PIN box in the middle of the screen as in Inês's prototype) and an optional `photo_position` (where the whole photo sits, e.g. `"94% 50%"`, so the PIN box hides the friend's face; default `center`), in a `lockscreen:` block inside the `unlock_laptop` objective of `story/objectives.yaml`. Without it the laptop starts unlocked. (`story/objectives.yaml` is otherwise a list of `{ id, text, idle_hint }`; the game itself needs `shut_down`, set by `end_main_part`.) The current code also reads `category` (theme B data type) and `evidence` (theme C); both may change once theme C is built.
 
@@ -195,17 +200,19 @@ The last form, `{friend: … | … | …}`, works for any sentence and is the ma
 
 There are no chapters: triggers depend on events, flags and decisions only.
 
-**Events:** `game_started` (a new run begins), `file_opened` (carries `file`, and `first: true` the first time that file is opened), `window_closed`, `idle` (carries the current `objective`), `decision_made` (`decision`, `option`), `puzzle_opened` (a password box opened) and `puzzle_solved` (both carry `puzzle: lockscreen`, or `file` for a locked file), `ad_ignored` (`ad: 1`–`3`), `otto_installed`, `chat_finished` (an OTTO conversation ended; `when: { event: chat_finished, chat: … }`).
+**Events:** `game_started` (a new run begins), `file_opened` (carries `file`, and `first: true` the first time that file is opened), `window_closed`, `idle` (carries the current `objective`), `decision_made` (`decision`, `option`), `puzzle_opened` (a password box opened) and `puzzle_solved` (both carry `puzzle: lockscreen`, or `file` for a locked file), `ad_ignored` (`ad: 1`–`3`), `otto_installed`, `chat_finished` (an OTTO conversation ended; `when: { event: chat_finished, chat: … }`), `minigame_finished` (Beat Garden ended: `game` (the chart id), `result` `won` or `quit`, `rank`, `accuracy`, `misses`; none of it is saved or sent).
 
 **Decision A** is not in `decisions.yaml`: the ads decide it. Its options are `A_install` (any ad's *Install*) and `A_refuse` (the last ad ignored); both arrive as `decision_made`. The planned `ads_refused` event was dropped for `decision_made` → `A_refuse`.
 
 **Conditions (`if`):** `flag` / `not_flag`, `decision` (e.g. `{ decision: A, is: A_install }`), `otto_installed`, `objective`, `files_decided` (every decision with a `file:` has been taken), `chat_idle` (OTTO isn't playing or waiting to play a conversation), `main_part_over`. The last four are `true` / `false`.
 
-**Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app` (`explorer`, `otto`, `otto_ad`), `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `set_closing_scene` (the dialogue entry played after Shut down at the end), `end_main_part` (shows the developers' message and the *Shut down* objective), `guess_code` (`{ file, code }`: once the dialogue box is free, the protagonist types `code` into that locked file's open password box and submits it; a wrong guess counts as a wrong attempt; used for the will's wrong album guess).
+**Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app` (`explorer`, `otto`, `otto_ad`), `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `set_closing_scene` (the dialogue entry played after Shut down at the end), `end_main_part` (shows the developers' message and the *Shut down* objective), `guess_code` (`{ file, code }`: once the dialogue box is free, the protagonist types `code` into that locked file's open password box and submits it; a wrong guess counts as a wrong attempt; used for the will's wrong album guess), `play_minigame` (`hero`: Beat Garden on `customization/fnf/hero.chart.json`; the next action waits until it ends).
 
 The checker (`scripts/content-lib.mjs`) only accepts the words listed there (`EVENTS`, `ACTIONS`, `CONDITIONS`, `APPS`).
 
 **Saving and triggers:** the game saves when a run starts and at each decision, each ad ignored and each puzzle solved. After a refresh it restores that save and plays its event again (`game_started`, `decision_made`, `ad_ignored`, `puzzle_solved`), so the triggers that follow it run again (and the next ad, or the installer, comes back). Actions written *after* an `ask_decision` in the same `do:` list are not replayed; put them in a `decision_made` trigger (the checker warns).
+
+**Beat Garden** (`play_minigame`, ending 2) is Rui's rhythm minigame (`src/minigame/`), ported on 11 Dec 2026. A song is `customization/fnf/<id>.chart.json`: its notes (`t` in seconds, `lane` 0–3, `len` for a held note), its looks (phases and the events that switch them), its settings, and an optional excerpt `from` … `until` (seconds); the game plays the whole of *Hero* (418 notes, 3 min 35 s, with a 2.5 s lead-in). Arrow keys or A S W D; Esc pauses (Q leaves); losing offers R (again) or Q (skip the game). It covers the desktop but not the taskbar, so Shut down always works: it stops the song, the drawing and the captured keys before asking, and if the player cancels, the story goes on after the question. With *Reduce flashing* there is no flash, glitch, static, shake or beat pulse. In `npm run dev` only: `?fnf` starts it when the laptop boots; `?fnfdebug` (with `&fnfstart=<seconds>`), `?fnfrecord` and `?fnflyrics` are Rui's tools (the last needs a `hero.lyrics.txt`, which is not in the repo).
 
 That small vocabulary covers the story. Anything bigger (lockscreen, password boxes, ads, installer, reflection) is coded, but all its text still comes from the content files. The coded part: each *Ignore* brings the next ad 1 s after the dialogue box is free; *Install* opens the installer, which asks decision `B` once in the dialogue box; either answer installs OTTO (`otto_installed`), and triggers pick the opening conversation from `B`.
 
@@ -224,12 +231,12 @@ That small vocabulary covers the story. Anything bigger (lockscreen, password bo
     - { speaker: friend, text: "Hey! Did you just snap a photo of me thinking I wouldn't notice?" }
     - { speaker: player, text: "It was just a candid photo. You looked at peace." }
 
-- id: game_over
+- id: ended_early
   speaker: developers                    # "From the developers", its own colour
-  lines: [ "The game is now over. Please shut down the computer." ]
+  lines: [ "You ended the game early, so nothing was saved." ]
 ```
 
-The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`, `imagined`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`). The closing scene played after Shut down at the end is the entry named by the last `set_closing_scene` action (each route sets its own), or `closing_scene` if none was set. Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, each with `normal`, `happy` and `annoyed`, and the `silhouette` fallback); a friend's line picks one with `mood:`. They stand in the middle of the screen. **Background pictures:** an entry with `image: <file name>` shows that picture from `customization/flashbacks/` behind the dialogue box while the entry plays (whole, over a blurred copy of itself, sepia in flashbacks). Writers drop the file in that folder and write only its name; `npm run check` reports a name with no matching file and lists the files there.
+The same box shows thoughts, flashbacks, developers' messages, closing scenes and decision boxes. A line can be just `"text"`: it then uses the entry's `speaker` (player if none). Speakers: `player`, `friend`, `otto`, `developers`, `imagined`. The game itself needs `ended_early` (shown after an early Shut down) and `game_over` (shown by `end_main_part`; since 10 Dec a thought of the protagonist, no longer a developers' message; while the objective is `shut_down` the taskbar's Shut down button pulses, or stays highlighted with *Reduce flashing*). The closing scene played after Shut down at the end is the entry named by the last `set_closing_scene` action (each route sets its own), or `closing_scene` if none was set. Flashback portraits are set in `customization/theme.yaml` → `portraits` (`she`, `he`, `they`, each with `normal`, `happy` and `annoyed`, and the `silhouette` fallback); a friend's line picks one with `mood:`. They stand in the middle of the screen. **Background pictures:** an entry with `image: <file name>` shows that picture from `customization/flashbacks/` behind the dialogue box while the entry plays (whole, over a blurred copy of itself, sepia in flashbacks). Writers drop the file in that folder and write only its name; `npm run check` reports a name with no matching file and lists the files there.
 
 ### 3.5 OTTO conversations: `story/otto.yaml`
 
@@ -295,7 +302,7 @@ This is edited in Excel or Google Sheets and saved as CSV (UTF-8). There is **on
 | Column | Meaning | Example |
 |---|---|---|
 | `option_id` | must match an option in `decisions.yaml`, or an action id below | `F_cousin_share` |
-| `theme` | A–E | `B` |
+| `theme` | A, B, C or E | `B` |
 | `label` | how the choice is named in the reflection | "You shared the chat history" |
 | `dimensions` | framework dimensions (Spitale & Germani), separated by `;` | `Consentimento; Fontes de dados` |
 | `tier` | `1`, `2` or `1;2` | `1;2` |
@@ -321,7 +328,7 @@ The checker reports unknown ids, missing rows for options in the game, and empty
 state = {
   session:  { code: "K7Q2M9XH4TPA", run: 1, lang: "en", startedAt },
   profile:  { player: { name, pronouns }, friend: { name, pronouns } },  // LOCAL ONLY, never sent
-  survey:   { S_A: 4, S_B: 5, S_C: 3, S_D: 2, S_E: 4 },
+  survey:   { S_A: 4, S_B: 5, S_C: 3, S_E: 4 },
   objective: "go_through_files",
   flags:    ["will_read"],
   opened:   ["Documents/Important Stuff/Digital_Will_Consent.pdf", …],
@@ -380,7 +387,7 @@ The same choices always produce the same reflection, as guide §16 requires.
 1. **Language:** English / Português.
 2. **Content warning:** death and grief; you'll be asked for a name and may invent one; names stay on your device; you can leave at any time; full screen recommended.
 3. **Research consent:** what is collected (§6.3), the provider and that it sees your IP address at network level, anonymity, withdrawal by code, an 18+ confirmation, and **Agree** / **Don't agree**. *Don't agree* ends without collecting anything.
-4. **Survey:** the 5 questions.
+4. **Survey:** the 4 questions.
 5. **Setup:** your name and pronouns, your friend's name and pronouns.
 
 Then the story starts on the laptop's **lockscreen**, with Inês's intro as the protagonist's thoughts in the dialogue box. There is no parents' note.
@@ -413,7 +420,7 @@ Every table below `participants` has `ON DELETE CASCADE`, so deleting a particip
 
 One record per finished run, **after** the "this is exactly what will be sent" screen. Quitting early sends nothing. Names, pronouns, IP address, device details and exact times are never sent or stored.
 
-- **Survey:** the five questions of `survey.yaml`, asked once, so only `run = 1` carries them.
+- **Survey:** the four questions of `survey.yaml`, asked once, so only `run = 1` carries them.
 - **Decisions:** `state.decisions`, ids from `decisions.yaml` (A is set by the ads).
 - **Written answers, both optional, 500 characters at most, kept apart in `feedback`:** *"What do you think about griefbots?"* (the same for every player) and *"Anything you want to tell the developers about the game?"*. The reflection's old "question to take with you" box was removed.
 
@@ -436,9 +443,11 @@ Collected through December 2026 and kept until **31 January 2027** (a date propo
 
 1. `npm run export -- --remote` writes pseudonymised CSVs to `exports/` (git-ignored): `runs_wide.csv` (one row per run, survey and decisions as columns), `survey_answers.csv`, `decisions.csv` and, apart, `feedback.csv`. Replays share their participant's number.
 2. Keep `run = 1` for the main analysis.
-3. Counts and percentages per option (A–E and each file decision); survey distributions and cross-tables by final choice for the same theme (descriptive only, no consistency score).
+3. Counts and percentages per option (A, B, C, E and each file decision); survey distributions and cross-tables by final choice for the same theme (descriptive only, no consistency score).
 4. Compare the OTTO route with the refusal route (installs, and after how many ads).
 5. Code the free text by theme by hand. A spreadsheet pivot is enough.
+
+For the class itself, `npm run stats -- --remote` prints these results for first runs as plain text for a projected screen: participants, A and the ads ignored before installing, each file's fate by route, C, D, E, the endings, who changed their mind (first option ≠ last), the survey average by the choice of the same theme, and the median `minutes` and `minutes_main`. With fewer than 5 participants it prints only counts.
 
 ---
 
@@ -463,10 +472,18 @@ Limits to know before adding it:
 
 | Asset | Source | Licence |
 |---|---|---|
-| Icons, OTTO logo, wallpaper, placeholder photos on the disk (`Photos/*.svg`, including the album photo) | drawn by Claude as SVG for this project | project-owned |
-| Lock-screen photo `customization/lockscreen.jpg`, portrait `customization/portraits/female_happy.png` | Inês's branch (`ines`, commit c69ee1e); original source not recorded | **to confirm**: the lock-screen photo looks like a real person's photo |
-| The other portraits in `customization/portraits/` (`female_annoyed`, `male_*`, `nonbinary_*`) | added by the team, 8 Dec 2026; author not recorded | **to confirm** |
-| Sound effects | synthesised in code (Web Audio API) | project-owned |
+| Icons, OTTO logo, wallpaper | drawn by Claude as SVG for this project | project-owned |
+| Photos on the disk: `Photos/Sintra_Regaleira.jpg`, `Sintra_well.jpg`, `cat.jpg`, `Porto.jpg`, `ruins.jpg`, `cave.jpg` | sent by Inês | **to confirm** with Inês |
+| Record photos (the will's puzzle): `Photos/new_record.jpg` (Fontaines D.C., *A Hero's Death*), `record_shop.jpg` (The Black Wizards, *Force Majeure & The Acts of God*), `new_vinyl.jpg` (*HELP(2)*, War Child) | photos by Inês, taken in a record shop | the photos are Inês's; the album covers are real (their artists' and labels'), **to confirm** |
+| Lock-screen photo `customization/lockscreen.jpg` | Inês's branch (`ines`, commit c69ee1e); original source not recorded | **to confirm**: it looks like a real person's photo |
+| Portraits `customization/portraits/female_normal.png`, `female_happy.png`, `female_annoyed.png` | drawn by Inês for this project (10 Dec 2026) | team-owned |
+| The other portraits in `customization/portraits/` (`male_*`, `nonbinary_*`) | added by the team, 8 Dec 2026; author not recorded | **to confirm** |
+| Captcha `customization/captchas/goya.jpg` | *Saturn Devouring His Son*, Francisco de Goya (1819–1823) | public domain |
+| Captcha `customization/captchas/lamb.jpg` | sent by Inês; it looks like Francisco de Zurbarán's *Agnus Dei* (17th century) | **to confirm** with Inês (public domain if it is the Zurbarán) |
+| Beat Garden's sprite sheets `customization/sprites/song_sprites/monster_female.png`, `monster_male.png`, `monster_binary.png` | drawn by Rui for this project | team-owned |
+| Beat Garden's song `customization/fnf/Hero.mp3` (*Hero*) and its lyrics `hero.lrc` | brought by Rui; origin not recorded | **origem por confirmar** (it may be a commercial song) |
+| Beat Garden's chart `customization/fnf/hero.chart.json` | made by Rui (his `fnf-to-chart` tool, not in this repo, writes the draft); used whole since 11 Dec 2026 (the optional `from` / `until` excerpt fields still work but are unset) | team-owned |
+| Sound effects (including Beat Garden's miss thud) | synthesised in code (Web Audio API) | project-owned |
 | Font | system fonts (nothing shipped) | n/a |
 | Photos, voice notes, video, story text | the team | team-owned; no real people |
 

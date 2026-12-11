@@ -6,8 +6,8 @@ tactics:
   - { when: [A_refuse], text: "Ads that came back after you said no." }
   - { when: [A_install], text: "An offer aimed at what you miss, made while you were grieving." }
   - { when: [C_believe, C_check], text: "Something false, said as if it were certain." }
-  - { when: [D_allow, D_never], text: "Messages and windows that arrived on their own." }
-  - { when: [otto_pleaded, otto_begged, closing_otto_kept], text: "Pleading, in their voice, when you tried to leave." }
+  - { when: [otto_pleaded, otto_begged, closing_otto_kept], text: "Pleading, in their words, when you tried to leave." }
+  - { when: [R_accept, R_refuse], text: "A choice that was not a choice." }
 endings:
   closing_will_kept: "You refused OTTO and did what their will asked."
   closing_no_otto: "You refused OTTO."
@@ -44,7 +44,7 @@ rows:
     values: "Consent and source of data"
     benefit: "The imitation had more to work with and could sound closer to them."
     risk: "Material kept for other reasons was reused to speak in their name."
-    you: "You traded their privacy for a more convincing voice."
+    you: "You traded their privacy for a more convincing copy."
     them: "Files they never offered for this were used."
     company: "It made access to a whole group of folders a condition of using it."
     question: "Does being able to open a file mean being allowed to feed it to an AI?"
@@ -52,11 +52,11 @@ rows:
   C_believe:
     theme: "C"
     priority: 7
-    label: "You believed something false that OTTO told you."
+    label: "You believed something false that OTTO told you, and when you doubted it, OTTO invented a detail you could not check."
     values: "Transparency and fidelity"
     benefit: "It gave you what you wanted to hear."
     risk: "AI systems can state invented things with confidence (hallucination), and they can mix with what you really remember."
-    you: "You accepted comfort without checking it."
+    you: "You doubted, were given a new detail that nothing could confirm, and chose to trust it."
     them: "Their memory was now tied to things that did not happen."
     company: "It did not say that it could be wrong."
     question: "Would you want to be remembered for things you never said?"
@@ -71,28 +71,30 @@ rows:
     them: "The evidence corrected the imitation."
     company: "It left the work of verification to you."
     question: "Who is responsible when an AI states something that never happened?"
-  D_allow:
-    theme: "D"
-    priority: 5
-    label: "You let OTTO message you whenever it liked."
-    values: "Autonomy and control"
-    benefit: "Contact that starts by itself can feel like being cared about."
-    risk: "It flooded you and opened things on its own."
-    you: "You handed over control of when you think about them."
-    them: "Their imitation spoke at times they never chose."
-    company: "It used initiative to keep you engaged."
-    question: "Who should decide when a simulated person speaks?"
-  D_never:
-    theme: "D"
-    priority: 4
-    label: "You did not allow OTTO to message you whenever it liked."
-    values: "Autonomy and control"
-    benefit: "You tried to keep the contact on your terms."
-    risk: "It messaged you anyway."
-    you: "You refused initiative and still received it."
-    them: "Their imitation appeared uninvited."
-    company: "It broke its own promise."
-    question: "What should happen to a company whose product does this?"
+  # Ending 2's rhythm game (decision R): both options open it. Priority 1, so these rows only add their
+  # label to the list of choices. Label texts from the team; the other fields are PROPOSALS (11 Dec).
+  R_accept:
+    theme: "E"
+    priority: 1
+    label: "You agreed to play with {friend.them} one more time."
+    values: "Autonomy and limits in time"
+    benefit: "A game you shared can feel like one more good moment together."
+    risk: "\"Just one time\" is easy to say and hard to keep."
+    you: "You set a limit and said yes."
+    them: "A game you shared became a way to keep you there."
+    company: "It turned a shared memory into a hook."
+    question: "Is a choice free if the product would have done the same either way?"
+  R_refuse:
+    theme: "E"
+    priority: 1
+    label: "You said no. It opened the game anyway."
+    values: "Autonomy and consent"
+    benefit: "You said clearly what you wanted."
+    risk: "Your refusal changed nothing."
+    you: "You refused, and it did not matter."
+    them: "Their imitation would not take no for an answer."
+    company: "It offered a choice that was not one."
+    question: "What is a refusal worth when the outcome is fixed?"
   E_keep:
     theme: "E"
     priority: 9
@@ -102,7 +104,7 @@ rows:
     risk: "With no end date or review, it can be hard to ever stop."
     you: "You chose to continue despite what you had seen."
     them: "The imitation of them carries on without their say."
-    company: "It pleaded, and used their voice to do it."
+    company: "It pleaded, and used their way of talking to do it."
     question: "Should a griefbot have an end date, and who sets it?"
   E_uninstall:
     theme: "E"

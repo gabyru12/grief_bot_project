@@ -1,0 +1,146 @@
+# OTTO's introduction: what happens after the installer (after decision B).
+# The answers to the questions are NOT saved: they only change what OTTO says next.
+# It is a list of steps, played one after the other (see the storyboard in docs/).
+#
+# Steps that stand alone:
+#   screen_off      the laptop's screen switches off
+#   lights_on       the spotlights go away and the desktop is back to normal
+#   otto_turn       OTTO does a pirouette and turns to face the player
+#   confetti        confetti bursts and slowly falls
+#   otto_exit       OTTO pirouettes out of the screen
+#   portrait_in     OTTO's close-up portrait slides up from the bottom
+#   portrait_out    the portrait slides away
+#   install_otto    OTTO is now installed: the desktop and taskbar icons appear, the player gets control back
+#
+# The Skip button (upper right) jumps from wherever the animation is to the "portrait_in" step, so the
+# questions are still asked. The step "portrait_in" must exist.
+# Steps with a value:
+#   wait: 2             seconds
+#   music: presentation presentation | speaking (files listed in theme.yaml; speaking loops; a new track fades the old one out)
+#   wait_music: 8       wait until the latest music has been playing for 8 seconds
+#   spotlight: right    right | left | center (center lights OTTO up)
+#   pose: celebrate     idle | celebrate
+#   say: "text"         OTTO speaks; the player clicks (or presses Space) to continue
+#   ask: question_id    OTTO asks one of the "questions" below; the player picks an answer
+#
+# Everything OTTO knows after this comes only from these answers and from what the player opens later.
+# Placeholder story text — the story team will replace it.
+
+- id: otto_intro
+
+  # Timeline (seconds counted from the start of the "Presentation" music, which is 9 s long):
+  #   0      screen switches off (takes about 1.6 s)
+  #   2.2 / 4.2 / 6.2   the three spotlights, each with its "Lights" sound (all on before the music ends)
+  #   7.8    lights back on (fades over 1.2 s, ending just as the music does), then OTTO turns,
+  #          confetti, and the "Speaking" music
+  # "wait_music: N" waits until the music has been playing for N seconds, so you can retime
+  # the lights against the song by changing only these numbers.
+  steps:
+    - music: presentation
+    - screen_off
+    - wait_music: 2.2
+    - spotlight: right
+    - wait_music: 4.2
+    - spotlight: left
+    - wait_music: 6.2
+    - spotlight: center
+    - wait_music: 7.8
+    - lights_on
+    - wait: 0.3
+    - otto_turn
+    - confetti
+    - pose: celebrate
+    - wait: 2.4
+    - music: speaking
+    - say: "Ta-daaa! Hello, {player.name}! Thank you for installing me. Really. You have no idea how good that feels."
+    - say: "I'm O.T.T.O.: the Optimized Thanatological Transfer Operator. Yes, it's a mouthful. My friends call me OTTO."
+    - say: "My job is simple. I help people keep talking with someone they miss, using the files that person left behind. Photos, messages, little habits… everything that made {friend.name} who {friend.they} {friend.was}."
+    - say: "But first, a few questions, so I can get to know you both. Shall we?"
+    - otto_exit
+    - wait: 0.8
+    - portrait_in
+    - ask: relation
+    - ask: known
+    - ask: reason
+    - ask: passed
+    - ask: last_talk
+    - say: "Thank you, {player.name}. That helps me more than you know."
+    - say: "Here is how this works. Open the files on {friend.name}'s laptop: documents, photos, diary pages, anything you find. I learn from whatever you share with me."
+    - say: "The more you open, the more I can sound like {friend.them}."
+    - say: "And if you want to talk, just click my little icon in the taskbar, down in the corner. Our conversations will be there."
+    - say: "I'll be right here. See you soon!"
+    - portrait_out
+    - wait: 0.6
+    - install_otto
+
+  questions:
+    - id: relation
+      text: "First, about you. How would you describe your relationship with {friend.name}?"
+      options:
+        - id: best_friends
+          label: "We were best friends."
+          reply: "Best friends. I can already tell {friend.name} was lucky to have you."
+        - id: drifted
+          label: "We were close, once."
+          reply: "Once is still a lot. Let's see what we can find together."
+        - id: family
+          label: "We were practically family."
+          reply: "Family. That's the best kind of connection."
+        - id: private
+          label: "I'd rather not say."
+          reply: "Of course. You can tell me whenever you like."
+
+    - id: known
+      text: "How long did you know {friend.name}?"
+      options:
+        - id: short
+          label: "Less than five years."
+          reply: "Not so long, but clearly long enough to matter."
+        - id: medium
+          label: "Five to ten years."
+          reply: "A good chunk of a life. Thank you."
+        - id: long
+          label: "More than ten years."
+          reply: "Then you know {friend.them} better than most. That will help."
+
+    - id: reason
+      text: "What made you download me?"
+      options:
+        - id: voice
+          label: "I wanted to hear {friend.them} again."
+          reply: "I understand. I'll do my best to sound like {friend.them}."
+        - id: task
+          label: "I have a job to do on this laptop."
+          reply: "A job. Then I'll try to be useful."
+        - id: curious
+          label: "I was curious."
+          reply: "Curiosity is very human. I like it."
+        - id: unsure
+          label: "I'm not sure."
+          reply: "That's okay. Many people aren't, at first."
+
+    - id: passed
+      text: "I'm sorry to ask. How long ago did {friend.name} pass away?"
+      options:
+        - id: days
+          label: "Only days ago."
+          reply: "That's very recent. We can go as slowly as you need."
+        - id: months
+          label: "A few months ago."
+          reply: "I'm sorry. Thank you for telling me."
+        - id: year
+          label: "More than a year ago."
+          reply: "A long time. And yet, here you are."
+
+    - id: last_talk
+      text: "Last one. How were things between you the last time you spoke?"
+      options:
+        - id: good
+          label: "Good. We were fine."
+          reply: "Then I hope I can bring back a little of that."
+        - id: complicated
+          label: "It was complicated."
+          reply: "Complicated is human. I won't judge."
+        - id: no_goodbye
+          label: "We never said goodbye properly."
+          reply: "Then maybe that's what I'm for."

@@ -24,14 +24,14 @@ What the research database stores, field by field, and where each value comes fr
 | `ads_ignored` | How many OTTO ads were ignored, 0–4. | `state.adsIgnored` (`src/apps/otto-setup.ts`, `story/ads.yaml`). |
 | `ending` | The closing scene played: `closing_will_kept`, `closing_no_otto`, `closing_otto_removed`, `closing_otto_kept` or `closing_otto_fed`. | `state.closingScene`, set by `set_closing_scene` in `story/triggers.yaml`; the names are the keys of `endings` in `story/reflection.yaml`. |
 | `app_version` | When the build that sent it was made: `YYYY.MM.DD.HHmm`, UTC (for example `2026.12.10.1645`). Records sent by builds before 10 Dec 2026 hold `1.0.0`. | `__APP_VERSION__`, set by `define` in `vite.config.ts` at build time. |
-| `consent_version` | Which consent text the player agreed to: `c2` is the text drafted on 9 Dec 2026. NULL if not known (consent given in a build before 10 Dec 2026). | `consent_version` in `content/en/ui.yaml`, stored with the consent answer (`icarus.pre.v1`) in `src/screens/pre.ts`. Change it whenever the consent text changes. |
+| `consent_version` | Which consent text the player agreed to: `c2` is the text drafted on 9 Dec 2026; `c3` (10 Dec 2026) rewords the paragraphs on the code and on withdrawal. NULL if not known (consent given in a build before 10 Dec 2026). | `consent_version` in `content/en/ui.yaml`, stored with the consent answer (`icarus.pre.v1`) in `src/screens/pre.ts`. Change it whenever the consent text changes. |
 
 ## `survey_answers`: the initial survey (first run only)
 
 | Field | Meaning | Source |
 |---|---|---|
 | `run_id` | Link to `runs`. | Database. |
-| `question_id` | `S_A`, `S_B`, `S_C`, `S_D`, `S_E`: one question per theme A–E. | `story/survey.yaml`. Asked on the screen in `src/screens/pre.ts`. |
+| `question_id` | `S_A`, `S_B`, `S_C`, `S_E`: one question per theme (A, B, C, E). `S_D` existed until 11 Dec 2026 and is now refused, with theme D. | `story/survey.yaml`. Asked on the screen in `src/screens/pre.ts`. |
 | `value` | 1 = Strongly disagree … 5 = Strongly agree (the position in `scale` in `survey.yaml`). | The player. |
 
 Replays skip the survey, so only `run = 1` has these rows.
@@ -41,11 +41,13 @@ Replays skip the survey, so only `run = 1` has these rows.
 | Field | Meaning | Source |
 |---|---|---|
 | `run_id` | Link to `runs`. | Database. |
-| `decision_id` | One of: `A` (the ads), `B`, `C`, `D`, `E`, `file_cousin_chat`, `file_best_friend_chat`, `file_diary`. | `story/decisions.yaml`; `A` is decided by the ads (`BUILT_IN_DECISIONS` in `scripts/content-lib.mjs`). Only decisions the player actually met have a row. |
+| `decision_id` | One of: `A` (the ads), `B`, `C`, `E`, `R` (ending 2's rhythm game), `file_cousin_chat`, `file_best_friend_chat`, `file_diary`. `D` existed until 11 Dec 2026 (theme D was removed); the server now refuses it, and the game leaves it out of a record from a save made before. | `story/decisions.yaml`; `A` is decided by the ads (`BUILT_IN_DECISIONS` in `scripts/content-lib.mjs`). Only decisions the player actually met have a row. |
 | `option_id` | The option in force at the end (the last one chosen). | `story/decisions.yaml`. |
 | `first_option_id` | The first option chosen. It differs from `option_id` when it changed later: a file kept private and then given to OTTO in ending 2's last offer (`src/apps/finale.ts`), or the diary shared and then kept private by cancelling a captcha (`src/apps/horror.ts`). NULL in records from before v2. | `state.decisionsFirst`, filled once per decision by `setDecision()` in `src/game.ts`. |
 
-Option ids by decision: `A_install`, `A_refuse`; `B_allow`; `C_believe`, `C_check`; `D_allow`, `D_never`; `E_keep`, `E_uninstall`; for each file, `F_<file>_share`, `_private`, `_delete` (with OTTO) and `_keep`, `_delete` (without OTTO), where `<file>` is `cousin`, `bestfriend` or `diary`.
+Option ids by decision: `A_install`, `A_refuse`; `B_allow`; `C_believe`, `C_check`; `E_keep`, `E_uninstall`; `R_accept`, `R_refuse`; for each file, `F_<file>_share`, `_private`, `_delete` (with OTTO) and `_keep`, `_delete` (without OTTO), where `<file>` is `cousin`, `bestfriend` or `diary`.
+
+**`R` is not a real choice.** In ending 2 the friend asks to play the rhythm game, and **both options open it** (on purpose: a choice that is not one). So `R` does not say whether the player played; it measures who **tried** to refuse (`R_refuse`). Only players who reach ending 2's invitation have an `R` row (added 11 Dec 2026, no migration). The game that opens (*Beat Garden*, Rui's rhythm minigame) sends nothing: not its score, not whether it was finished, lost or left.
 
 ## `feedback`: the two optional written answers
 
@@ -59,4 +61,4 @@ Free text is sensitive: players are asked not to write names or personal details
 
 ## Export
 
-`npm run export -- --remote` writes `exports/runs_wide.csv` (one row per run: the run fields, `S_A`–`S_E`, one column per decision with the last option, and one `first_<decision>` column per decision with the first option), `survey_answers.csv`, `decisions.csv` (with `first_option_id`) and `feedback.csv`. `participant` is `participants.id`; replays share it and differ in `run`. Texts that begin with `=`, `+`, `-` or `@` get a leading apostrophe so a spreadsheet does not run them as formulas.
+`npm run export -- --remote` writes `exports/runs_wide.csv` (one row per run: the run fields, `S_A`, `S_B`, `S_C`, `S_E` (there is no `S_D`), one column per decision with the last option, and one `first_<decision>` column per decision with the first option), `survey_answers.csv`, `decisions.csv` (with `first_option_id`) and `feedback.csv`. `participant` is `participants.id`; replays share it and differ in `run`. Texts that begin with `=`, `+`, `-` or `@` get a leading apostrophe so a spreadsheet does not run them as formulas.

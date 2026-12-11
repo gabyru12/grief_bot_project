@@ -10,7 +10,7 @@
 // Problems are reported in plain English. Errors stop "npm run build"; warnings don't.
 
 import fs from 'node:fs/promises';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load as parseYaml } from 'js-yaml';
@@ -20,6 +20,9 @@ const CONTENT_DIR = path.join(ROOT, 'content');
 const CUSTOM_DIR = path.join(ROOT, 'customization');
 // Flashback background images: a dialogue.yaml entry names one with "image: <file name>".
 const FLASHBACK_DIR = 'flashbacks';
+const CAPTCHA_DIR = 'captchas';
+// The rhythm minigame's songs: <id>.chart.json (notes, look, excerpt) and its mp3 (Rui's, src/minigame/).
+const CHART_DIR = 'fnf';
 const IMAGE_FILE = /\.(jpe?g|png|webp|svg)$/i;
 const OUT_DIR = path.join(ROOT, 'public', 'generated');
 
@@ -47,13 +50,13 @@ const DEFAULT_CATEGORY = {
 const EVENTS = [
   'game_started', 'file_opened', 'window_closed', 'idle', 'decision_made', 'puzzle_opened',
   'puzzle_solved', 'ad_ignored', 'otto_installed', 'chat_finished', 'otto_removed', 'captchas_done',
-  'flag_set', 'all_fed', 'left_unfed',
+  'flag_set', 'all_fed', 'left_unfed', 'minigame_finished',
 ];
 const ACTIONS = [
   'set_flag', 'set_objective', 'show_dialogue', 'open_app', 'open_file', 'close_app', 'notify',
   'start_chat', 'ask_decision', 'delete_file', 'play_sound', 'wait', 'set_closing_scene', 'end_main_part',
   'guess_code', 'glitch', 'run_captchas', 'corrupt_files',
-  'start_claim', 'accuse', 'offer_missing', 'panic', 'shut_down_now',
+  'start_claim', 'accuse', 'offer_missing', 'panic', 'shut_down_now', 'play_minigame',
 ];
 const ACTIONS_WITHOUT_VALUE = ['end_main_part', 'run_captchas', 'corrupt_files', 'offer_missing', 'shut_down_now'];
 const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective', 'files_decided', 'chat_idle', 'main_part_over', 'chose', 'not_chose'];
@@ -63,6 +66,12 @@ const APPS = ['explorer', 'otto', 'otto_ad', 'rhythm_game'];
 const BUILT_IN_DECISIONS = { A: ['A_install', 'A_refuse'] };
 // The game itself asks E (OTTO's Uninstall button), so decisions.yaml must have it.
 const SOUNDS = ['chime', 'error', 'click', 'tap', 'glitch', 'drone', 'heartbeat'];
+// The steps of OTTO's introduction (story/intro.yaml). Timings live in the code; the order lives in the file.
+const INTRO_STEPS_ALONE = ['screen_off', 'lights_on', 'otto_turn', 'confetti', 'otto_exit', 'portrait_in', 'portrait_out', 'install_otto'];
+const INTRO_STEPS_WITH_VALUE = ['wait', 'music', 'wait_music', 'spotlight', 'pose', 'say', 'ask'];
+const MUSIC_TRACKS = ['presentation', 'speaking'];
+const SPOTLIGHTS = ['right', 'left', 'center'];
+const POSES = ['idle', 'celebrate'];
 const TOKEN_KEYS = ['name', 'they', 'them', 'their', 'theirs', 'themself', 'is', 'was', 'has'];
 const DIALOGUE_SPEAKERS = ['player', 'friend', 'otto', 'developers', 'imagined'];
 const MOODS = ['normal', 'happy', 'annoyed'];
@@ -72,7 +81,7 @@ const MAX_ADS = 4;
 // Ids the game itself uses, so they must exist in the story files.
 const REQUIRED_DIALOGUE = {
   ended_early: 'the developers\' message shown when the player shuts down before the end',
-  game_over: 'the developers\' message shown by "end_main_part"',
+  game_over: 'the protagonist\'s thought shown by "end_main_part" (time to shut down)',
 };
 const REQUIRED_OBJECTIVES = {
   shut_down: 'the objective set by "end_main_part"',
@@ -170,6 +179,7 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
   const decisionList = await storyList('decisions.yaml');
   const ads = await storyList('ads.yaml');
   const ottoList = await storyList('otto.yaml');
+  const intro = (await storyList('intro.yaml'))[0];
   const objectiveList = await storyList('objectives.yaml');
   for (const old of ['chapters.yaml', 'chat.yaml']) {
     if (existsSync(path.join(CONTENT_DIR, lang, 'story', old))) {
@@ -202,13 +212,15 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
   const lockscreen = readLockscreen(objectives, disk, `content/${lang}/story/objectives.yaml`, report);
 
   const captchas = await storyList('captchas.yaml');
+  checkCaptchas(captchas, dialogue, `content/${lang}/story/captchas.yaml`, report);
   const survey = (await readLang('story/survey.yaml')) ?? { scale: [], questions: [] };
   const reflection = (await readLang('story/reflection.yaml')) ?? { rows: {}, endings: {} };
   for (const id of Object.values(decisions).flatMap((d) => [...(d.options ?? []), ...(d.if_otto ?? []), ...(d.if_no_otto ?? [])].map((o) => o.id))) {
     if (!reflection.rows?.[id]) report('warning', `content/${lang}/story/reflection.yaml`, `There is no reflection row for the option "${id}".`);
   }
 
-  const story = { triggers, dialogue, decisions, ads, otto, objectives };
+  const story = { triggers, dialogue, decisions, ads, otto, objectives, intro };
+  validateIntro(intro, `content/${lang}/story/intro.yaml`, theme, report);
   validateStory({ lang, disk, ...story, report });
   normaliseDialogue(dialogue);
   checkAllTokens({ lang, ui, disk, story: { ...story, lockscreen }, report });
@@ -316,6 +328,60 @@ async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }
 
 // ─── checks ─────────────────────────────────────────────────────────────────
 
+function validateIntro(scene, where, theme, report) {
+  if (!scene) {
+    report('error', where, 'The introduction is missing: the file needs one scene ("- id: otto_intro", "steps:", "questions:").');
+    return;
+  }
+  const questions = new Map();
+  for (const q of scene.questions ?? []) {
+    if (!q?.id || !q?.text) report('error', where, 'Every question needs an "id" and a "text".');
+    const opts = q?.options ?? [];
+    if (opts.length < 2 || opts.length > 4) report('error', where, `Question "${q?.id}" needs between 2 and 4 options.`);
+    const seen = new Set();
+    for (const o of opts) {
+      if (!o?.id || !o?.label) report('error', where, `Every option of "${q?.id}" needs an "id" and a "label".`);
+      if (seen.has(o?.id)) report('error', where, `The option id "${o?.id}" is used twice in question "${q?.id}".`);
+      seen.add(o?.id);
+    }
+    questions.set(q?.id, q);
+  }
+  if (!Array.isArray(scene.steps) || scene.steps.length === 0) {
+    report('error', where, 'The scene needs a "steps:" list.');
+    return;
+  }
+  let installs = false;
+  let hasPortraitIn = false;
+  for (const step of scene.steps) {
+    if (typeof step === 'string') {
+      if (!INTRO_STEPS_ALONE.includes(step)) report('error', where, `"${step}" is not a step that can stand alone. Allowed on their own: ${INTRO_STEPS_ALONE.join(', ')}.`);
+      if (step === 'install_otto') installs = true;
+      if (step === 'portrait_in') hasPortraitIn = true;
+      continue;
+    }
+    const keys = step && typeof step === 'object' ? Object.keys(step) : [];
+    if (keys.length !== 1) {
+      report('error', where, 'Each step line must contain exactly one step. Put each step on its own "- " line.');
+      continue;
+    }
+    const [name] = keys;
+    const value = step[name];
+    if (!INTRO_STEPS_WITH_VALUE.includes(name)) {
+      report('error', where, `"${name}" is not a known step. Known steps: ${[...INTRO_STEPS_ALONE, ...INTRO_STEPS_WITH_VALUE].join(', ')}.`);
+      continue;
+    }
+    if ((name === 'wait' || name === 'wait_music') && (typeof value !== 'number' || value < 0)) report('error', where, `"${name}" needs a number of seconds, e.g. "- ${name}: 2".`);
+    if (name === 'music' && !MUSIC_TRACKS.includes(value)) report('error', where, `"music" must be one of: ${MUSIC_TRACKS.join(', ')}.`);
+    if (name === 'music' && !theme?.music?.[value]) report('warning', where, `theme.yaml has no music file for "${value}", so that step is silent.`);
+    if (name === 'spotlight' && !SPOTLIGHTS.includes(value)) report('error', where, `"spotlight" must be one of: ${SPOTLIGHTS.join(', ')}.`);
+    if (name === 'pose' && !POSES.includes(value)) report('error', where, `"pose" must be one of: ${POSES.join(', ')}.`);
+    if (name === 'say' && (typeof value !== 'string' || !value.trim())) report('error', where, '"say" needs the text OTTO says, e.g. "- say: Hello!".');
+    if (name === 'ask' && !questions.has(value)) report('error', where, `"ask" points to the question "${value}", which is not in the scene's "questions:".`);
+  }
+  if (!installs) report('warning', where, 'The scene never reaches "install_otto".');
+  if (!hasPortraitIn) report('error', where, 'The scene needs a "portrait_in" step: the Skip button jumps to it.');
+}
+
 function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, objectives, report }) {
   const fileExists = (p) => typeof p === 'string' && disk[p.normalize('NFC')] !== undefined;
   const story = (file) => `content/${lang}/story/${file}`;
@@ -324,6 +390,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
   const optionsOf = (d) => [...(d?.options ?? []), ...(d?.if_otto ?? []), ...(d?.if_no_otto ?? [])];
   const allOptionIds = new Set(Object.values(allDecisions).flatMap((d) => optionsOf(d).map((o) => o?.id)));
   const lockedFile = (p) => typeof p === 'string' && Boolean(disk[p.normalize('NFC')]?.locked);
+  const chartsChecked = new Set();
 
   const checkAction = (action, where) => {
     if (typeof action === 'string') {
@@ -402,6 +469,10 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
       case 'play_sound':
         if (!SOUNDS.includes(value)) report('warning', where, `"play_sound" knows these sounds: ${SOUNDS.join(', ')}.`);
         break;
+      case 'play_minigame':
+        if (!chartsChecked.has(value)) checkChart(value, where, report); // each chart once
+        chartsChecked.add(value);
+        break;
       default:
         break;
     }
@@ -444,6 +515,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
       if (when.option !== undefined && !allOptionIds.has(when.option)) report('error', where, `"when → option" is "${when.option}", which is not an option in decisions.yaml.`);
       if (when.objective !== undefined && !objectives[when.objective]) report('error', where, `"when → objective" is "${when.objective}", which is not in objectives.yaml.`);
       if (when.chat !== undefined && !otto[when.chat]) report('error', where, `"when → chat" is "${when.chat}", which is not in otto.yaml.`);
+      if (when.game !== undefined && !existsSync(path.join(CUSTOM_DIR, CHART_DIR, `${when.game}.chart.json`))) report('error', where, `"when → game" is "${when.game}", but customization/${CHART_DIR}/${when.game}.chart.json does not exist.`);
     }
     if (t?.if !== undefined) checkCondition(t.if, where);
     if (!Array.isArray(t?.do) || t.do.length === 0) {
@@ -511,7 +583,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
   if (ads.length > MAX_ADS) report('error', story('ads.yaml'), `There are ${ads.length} ads; the game shows at most ${MAX_ADS}.`);
   for (const ad of ads) {
     const where = `${story('ads.yaml')} → "${ad?.id ?? '(no id)'}"`;
-    for (const key of ['text', 'install', 'ignore']) {
+    for (const key of ['text', 'visit', 'ignore']) {
       if (!ad?.[key]) report('error', where, `This ad has no "${key}".`);
     }
   }
@@ -610,18 +682,69 @@ function checkTokens(text, where, report) {
   }
 }
 
-/** "image:" in dialogue.yaml: the name of an image in customization/flashbacks/. */
-function checkFlashbackImage(image, where, report) {
-  const dir = path.join(CUSTOM_DIR, FLASHBACK_DIR);
+/**
+ * captchas.yaml: each one has 9 text "tiles", or an "image" in customization/captchas/ that the
+ * game cuts into the 9 squares. "dialogue" must be an entry of dialogue.yaml.
+ */
+function checkCaptchas(captchas, dialogue, where, report) {
+  if (!Array.isArray(captchas)) return;
+  for (const c of captchas) {
+    const here = `${where} → "${c?.id ?? '?'}"`;
+    if (c?.image !== undefined) {
+      checkFlashbackImage(c.image, here, report, CAPTCHA_DIR, 'image: goya.jpg');
+      if (c.tiles !== undefined) report('warning', here, 'It has both "image" and "tiles": the image is shown and the tiles are not.');
+    } else if (!Array.isArray(c?.tiles) || c.tiles.length !== 9) {
+      report('error', here, 'A captcha needs 9 "tiles", or an "image" in customization/captchas/ that is cut into 9 squares.');
+    }
+    if (c?.dialogue !== undefined && !dialogue[c.dialogue]) report('error', here, `"dialogue" is "${c.dialogue}", which is not an entry in dialogue.yaml.`);
+  }
+}
+
+/** "image:" in dialogue.yaml: the name of an image in customization/flashbacks/ (or in another folder of customization/). */
+function checkFlashbackImage(image, where, report, folder = FLASHBACK_DIR, example = 'image: will_flashback.jpg') {
+  const dir = path.join(CUSTOM_DIR, folder);
   const available = existsSync(dir) ? readdirSync(dir).filter((f) => IMAGE_FILE.test(f)) : [];
   const list = available.length ? `Images there now: ${available.join(', ')}.` : 'There are no images there yet.';
   const name = typeof image === 'string' ? image.trim() : '';
   if (!name || name.includes('/') || name.includes('\\')) {
-    report('error', where, `"image" must be just the name of an image in customization/${FLASHBACK_DIR}/, e.g. "image: will_flashback.jpg". ${list}`);
+    report('error', where, `"image" must be just the name of an image in customization/${folder}/, e.g. "${example}". ${list}`);
   } else if (!IMAGE_FILE.test(name)) {
     report('error', where, `"image" is "${name}", which is not a .jpg, .png, .webp or .svg image.`);
   } else if (!available.includes(name)) {
-    report('error', where, `"image" is "${name}", but there is no such file in customization/${FLASHBACK_DIR}/ (capital letters count). ${list}`);
+    report('error', where, `"image" is "${name}", but there is no such file in customization/${folder}/ (capital letters count). ${list}`);
+  }
+}
+
+/**
+ * "play_minigame: <id>": customization/fnf/<id>.chart.json must exist and be valid JSON, with its mp3,
+ * some notes, and (optional) an excerpt "from" … "until" in seconds that has notes in it.
+ */
+function checkChart(id, where, report) {
+  const file = `${CHART_DIR}/${id}.chart.json`;
+  if (typeof id !== 'string' || !id || !existsSync(path.join(CUSTOM_DIR, file))) {
+    report('error', where, `"play_minigame" points to "${id}", but customization/${file} does not exist.`);
+    return;
+  }
+  let chart;
+  try {
+    chart = JSON.parse(readFileSync(path.join(CUSTOM_DIR, file), 'utf8'));
+  } catch (err) {
+    report('error', `customization/${file}`, `This is not valid JSON: ${err.message}`);
+    return;
+  }
+  const here = `customization/${file}`;
+  const audio = chart.audio ?? `${CHART_DIR}/${id}.mp3`;
+  if (!existsSync(path.join(CUSTOM_DIR, audio))) report('error', here, `"audio" is "${audio}", but that file does not exist in customization/ (capital letters count).`);
+  const notes = (Array.isArray(chart.notes) ? chart.notes : []).filter((n) => Number.isFinite(n?.t) && [0, 1, 2, 3].includes(n?.lane));
+  if (!notes.length) report('error', here, '"notes" needs at least one note, e.g. { "t": 1.5, "lane": 0 } (t in seconds, lane 0–3).');
+  const { from, until } = chart;
+  if (from === undefined && until === undefined) return;
+  if (!Number.isFinite(from) || !Number.isFinite(until) || from < 0 || until <= from) {
+    report('error', here, '"from" and "until" (the part of the song that is played) must both be numbers of seconds, with "until" after "from".');
+  } else if (Number.isFinite(chart.duration) && until > chart.duration) {
+    report('error', here, `"until" is ${until} s, but the song lasts ${chart.duration} s ("duration").`);
+  } else if (!notes.some((n) => n.t >= from && n.t < until)) {
+    report('error', here, `There are no notes between "from" (${from} s) and "until" (${until} s).`);
   }
 }
 

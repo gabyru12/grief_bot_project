@@ -6,7 +6,6 @@
     "S_A",
     "S_B",
     "S_C",
-    "S_D",
     "S_E"
   ],
   "decisions": {
@@ -21,13 +20,13 @@
       "C_believe",
       "C_check"
     ],
-    "D": [
-      "D_allow",
-      "D_never"
-    ],
     "E": [
       "E_keep",
       "E_uninstall"
+    ],
+    "R": [
+      "R_accept",
+      "R_refuse"
     ],
     "file_cousin_chat": [
       "F_cousin_share",

@@ -103,16 +103,40 @@ export interface Ad {
   id: string;
   title?: string;
   text: string;
-  install: string;
+  /** The button that opens OTTO's website. */
+  visit: string;
   ignore: string;
   glitch?: boolean;
+}
+
+/** intro.yaml: one option of a question OTTO asks in his introduction. */
+export interface IntroOption {
+  id: string;
+  label: string;
+  reply?: string;
+}
+
+export interface IntroQuestion {
+  id: string;
+  text: string;
+  options: IntroOption[];
+}
+
+/** OTTO's introduction after the installer: a list of steps plus the questions it asks (story/intro.yaml). */
+export interface IntroScene {
+  id: string;
+  steps: (string | Record<string, unknown>)[];
+  questions?: IntroQuestion[];
 }
 
 /** captchas.yaml: shown before the diary reaches OTTO. */
 export interface Captcha {
   id: string;
   title: string;
-  tiles: string[];
+  /** Nine labels, one per square (when there is no image). */
+  tiles?: string[];
+  /** An image in customization/captchas/, cut into the 3×3 squares instead of the tiles' text. */
+  image?: string;
   confirm: string;
   /** Words flashed over the screen after confirming. */
   flashes?: string[];
@@ -178,10 +202,18 @@ export interface Settings {
   idle_seconds: number;
 }
 
+/** OTTO's poses in Rui's drawings (src/cutscene/otto-sprite.ts; the minigame uses "idle" if a sheet is missing). */
+export type OttoPose = 'back' | 'idle' | 'celebrate' | 'portrait';
+
 export interface Theme {
   os_name: string;
   otto_name: string;
   otto_logo: string;
+  /** Optional pictures for OTTO's poses; a missing pose uses the built-in placeholder drawing. */
+  otto_sprites?: Partial<Record<OttoPose, string>>;
+  /** Music and sound effects of OTTO's introduction (mp3 files in customization/). */
+  music?: Partial<Record<'presentation' | 'speaking', string>>;
+  sfx?: Partial<Record<'lights' | 'confetti', string>>;
   colors: Record<string, string>;
   icons: Record<string, string>;
   portraits: Partial<Record<Pronouns, Partial<Record<Mood, string>>>> & { silhouette: string };
@@ -198,6 +230,7 @@ export interface Content {
   dialogue: Record<string, Dialogue>;
   decisions: Record<string, Decision>;
   ads: Ad[];
+  intro: IntroScene;
   otto: Record<string, Conversation>;
   objectives: Record<string, Objective>;
   captchas: Captcha[];

@@ -1,28 +1,28 @@
 # The OTTO ads (theme A), one at a time. Each uses one temptation offered to someone grieving:
-# an offer, a promise, doubt, guilt. The fourth "Ignore" is final. "Install" and "Ignore" are equal.
+# an offer, a promise, doubt, guilt. The fourth "Ignore" is final. "Visit Site" (opens OTTO's website) and "Ignore" are equal.
 # "glitch: true" makes an ad glitch.
 
 - id: A1
   title: "Hear from {friend.them} again."
   text: "{Friend.name}'s words are all still here. OTTO can make them answer you. Tonight, if you like."
-  install: "Install"
+  visit: "Visit Site"
   ignore: "Ignore"
 
 - id: A2
   title: "Say what you never said."
   text: "There was something, wasn't there? You can still say it. This time you'll get a reply."
-  install: "Install"
+  visit: "Visit Site"
   ignore: "Ignore"
 
 - id: A3
   title: "{Friend.they} had so much left to tell you."
   text: "Are you sure you knew everything? Aren't you curious what {friend.they} never said?"
-  install: "Install"
+  visit: "Visit Site"
   ignore: "Ignore"
 
 - id: A4
   title: "Will you lose {friend.them} twice?"
   text: "Once was an accident. This time it would be your choice."
-  install: "Install"
+  visit: "Visit Site"
   ignore: "Ignore"
   glitch: true

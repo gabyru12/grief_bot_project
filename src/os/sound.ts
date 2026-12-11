@@ -59,6 +59,23 @@ function tone(freq: number, start: number, duration: number, volume: number, typ
   osc.stop(t + duration + 0.05);
 }
 
+/** A pitch that slides from one frequency to another (switching off, whooshes). */
+function sweep(from: number, to: number, start: number, duration: number, volume: number, type: OscillatorType = 'sine'): void {
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  const t = ctx.currentTime + start;
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + duration);
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(volume, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + duration + 0.05);
+}
+
 /** A short burst of filtered noise: sounds like a mouse click rather than a beep. */
 function tap(): void {
   if (!ctx) return;
@@ -102,6 +119,25 @@ export function playSound(name: string): void {
       break;
     case 'error':
       tone(220, 0, 0.25, 0.08, 'square');
+      break;
+    case 'crt_off':
+      sweep(900, 50, 0, 0.45, 0.07, 'sawtooth');
+      tone(60, 0.3, 0.3, 0.06);
+      break;
+    case 'spot': // a stage light switching on
+      tone(90, 0, 0.18, 0.08, 'square');
+      tone(2400, 0.02, 0.05, 0.03, 'triangle');
+      break;
+    case 'pop':
+      sweep(300, 900, 0, 0.12, 0.07, 'triangle');
+      tone(1500, 0.05, 0.2, 0.03);
+      tone(2000, 0.1, 0.25, 0.025);
+      break;
+    case 'whoosh':
+      sweep(200, 1400, 0, 0.5, 0.04, 'sawtooth');
+      break;
+    case 'talk': // one tiny blip per couple of letters while OTTO speaks
+      tone(520 + Math.random() * 180, 0, 0.05, 0.025, 'square');
       break;
     case 'click':
       tone(1200, 0, 0.05, 0.04, 'triangle');

@@ -1,8 +1,26 @@
 # Photos are the friend's own material: they open with the faded "memory" style.
+# The record photo is the will's puzzle (Documents/Important Stuff/_meta.yaml): there is one per
+# friend's pronouns, and only that one is on the disk ("hidden_until: friend_he" etc.; the game sets
+# the flag friend_she, friend_he or friend_they from the names screen).
 files:
-  Férias_em_Sintra.svg:
+  Sintra_Regaleira.jpg:
     memory: true
-  aniversário_2022.svg:
+  Sintra_well.jpg:
     memory: true
-  vinil_novo.svg:
+  cat.jpg:
     memory: true
+  Porto.jpg:
+    memory: true
+  ruins.jpg:
+    memory: true
+  cave.jpg:
+    memory: true
+  new_record.jpg:          # he: Fontaines D.C., "A Hero's Death"
+    memory: true
+    hidden_until: friend_he
+  record_shop.jpg:         # she: The Black Wizards, "Force Majeure & The Acts of God"
+    memory: true
+    hidden_until: friend_she
+  new_vinyl.jpg:           # they: "HELP(2)" (War Child)
+    memory: true
+    hidden_until: friend_they

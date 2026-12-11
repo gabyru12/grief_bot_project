@@ -3,7 +3,12 @@ files:
     will: true            # the digital will (a plain document)
     category: none        # not the friend's personal data
     locked:
-      # The answer: the album in the photo Photos/vinil_novo.svg. Placeholder until the story team picks one.
-      code: "Paper Lanterns"     # not case-sensitive; spaces and punctuation are ignored
+      # The answer: the album in the record photo, which depends on the friend's pronouns
+      # ({friend: she | he | they}): she → Photos/record_shop.jpg, he → Photos/new_record.jpg,
+      # they → Photos/new_vinyl.jpg. Not case-sensitive; spaces and punctuation are ignored.
+      code:
+        - "{friend: Force Majeure & The Acts of God | A Hero's Death | HELP(2)}"
+        - "{friend: Force Majeure and the Acts of God | Hero's Death | Help 2}"
+        - "{friend: Force Majeure | Hero's Death | Help}"
       prompt: "My favourite album!"
       hint: "Wait… there's a photo of {friend.them} holding a record. Was that the one?"
