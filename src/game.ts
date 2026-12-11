@@ -565,7 +565,7 @@ export class Game {
   // ─── the rhythm minigame (Beat Garden, src/minigame/) ─────────────────────
 
   /**
-   * Plays the rhythm minigame on customization/fnf/<id>.chart.json (only its "from"–"until" excerpt).
+   * Plays the rhythm minigame on customization/fnf/<id>.chart.json (the whole song, unless the chart has a "from"–"until" excerpt).
    * It covers the desktop but not the taskbar. When it ends (song finished, lost and left, left with Q,
    * or stopped by Shut down or by leaving the game), the flags "<id>_played" (and "<id>_won") are set and
    * "minigame_finished" (game, result = won | quit, rank, accuracy, misses) plays for triggers.yaml.

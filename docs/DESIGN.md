@@ -90,7 +90,7 @@ ai_e_sociedade/
 │  ├─ theme.yaml              ← colours, OS name, wallpaper, system texts
 │  ├─ logo-otto.svg, wallpaper.jpg
 │  ├─ icons/                  ← folder.svg, text.svg, pdf.svg, image.svg, audio.svg, video.svg, …
-│  ├─ fnf/                    ← Beat Garden's song: hero.chart.json (notes, look, the excerpt played), Hero.mp3, hero.lrc (lyrics)
+│  ├─ fnf/                    ← Beat Garden's song: hero.chart.json (notes, look; the whole song, no excerpt), Hero.mp3, hero.lrc (lyrics)
 │  └─ sprites/song_sprites/   ← Beat Garden's sprite sheets: monster_female / _male / _binary.png
 ├─ src/
 │  ├─ main.ts
@@ -212,7 +212,7 @@ The checker (`scripts/content-lib.mjs`) only accepts the words listed there (`EV
 
 **Saving and triggers:** the game saves when a run starts and at each decision, each ad ignored and each puzzle solved. After a refresh it restores that save and plays its event again (`game_started`, `decision_made`, `ad_ignored`, `puzzle_solved`), so the triggers that follow it run again (and the next ad, or the installer, comes back). Actions written *after* an `ask_decision` in the same `do:` list are not replayed; put them in a `decision_made` trigger (the checker warns).
 
-**Beat Garden** (`play_minigame`, ending 2) is Rui's rhythm minigame (`src/minigame/`), ported on 11 Dec 2026. A song is `customization/fnf/<id>.chart.json`: its notes (`t` in seconds, `lane` 0–3, `len` for a held note), its looks (phases and the events that switch them), its settings, and an optional excerpt `from` … `until` (seconds); the game plays only 60.7–99.1 s of *Hero* (the monster part, 96 notes, about 40 s with a 2.5 s lead-in). Arrow keys or A S W D; Esc pauses (Q leaves); losing offers R (again) or Q (leave). It covers the desktop but not the taskbar, so Shut down always works: it stops the song, the drawing and the captured keys before asking, and if the player cancels, the story goes on after the question. With *Reduce flashing* there is no flash, glitch, static, shake or beat pulse. In `npm run dev` only: `?fnf` starts it when the laptop boots; `?fnfdebug` (with `&fnfstart=<seconds>`), `?fnfrecord` and `?fnflyrics` are Rui's tools (the last needs a `hero.lyrics.txt`, which is not in the repo).
+**Beat Garden** (`play_minigame`, ending 2) is Rui's rhythm minigame (`src/minigame/`), ported on 11 Dec 2026. A song is `customization/fnf/<id>.chart.json`: its notes (`t` in seconds, `lane` 0–3, `len` for a held note), its looks (phases and the events that switch them), its settings, and an optional excerpt `from` … `until` (seconds); the game plays the whole of *Hero* (418 notes, 3 min 35 s, with a 2.5 s lead-in). Arrow keys or A S W D; Esc pauses (Q leaves); losing offers R (again) or Q (skip the game). It covers the desktop but not the taskbar, so Shut down always works: it stops the song, the drawing and the captured keys before asking, and if the player cancels, the story goes on after the question. With *Reduce flashing* there is no flash, glitch, static, shake or beat pulse. In `npm run dev` only: `?fnf` starts it when the laptop boots; `?fnfdebug` (with `&fnfstart=<seconds>`), `?fnfrecord` and `?fnflyrics` are Rui's tools (the last needs a `hero.lyrics.txt`, which is not in the repo).
 
 That small vocabulary covers the story. Anything bigger (lockscreen, password boxes, ads, installer, reflection) is coded, but all its text still comes from the content files. The coded part: each *Ignore* brings the next ad 1 s after the dialogue box is free; *Install* opens the installer, which asks decision `B` once in the dialogue box; either answer installs OTTO (`otto_installed`), and triggers pick the opening conversation from `B`.
 
@@ -482,7 +482,7 @@ Limits to know before adding it:
 | Captcha `customization/captchas/lamb.jpg` | sent by Inês; it looks like Francisco de Zurbarán's *Agnus Dei* (17th century) | **to confirm** with Inês (public domain if it is the Zurbarán) |
 | Beat Garden's sprite sheets `customization/sprites/song_sprites/monster_female.png`, `monster_male.png`, `monster_binary.png` | drawn by Rui for this project | team-owned |
 | Beat Garden's song `customization/fnf/Hero.mp3` (*Hero*) and its lyrics `hero.lrc` | brought by Rui; origin not recorded | **origem por confirmar** (it may be a commercial song) |
-| Beat Garden's chart `customization/fnf/hero.chart.json` | made by Rui (his `fnf-to-chart` tool, not in this repo, writes the draft); the excerpt fields `from` / `until` added on 11 Dec 2026 | team-owned |
+| Beat Garden's chart `customization/fnf/hero.chart.json` | made by Rui (his `fnf-to-chart` tool, not in this repo, writes the draft); used whole since 11 Dec 2026 (the optional `from` / `until` excerpt fields still work but are unset) | team-owned |
 | Sound effects (including Beat Garden's miss thud) | synthesised in code (Web Audio API) | project-owned |
 | Font | system fonts (nothing shipped) | n/a |
 | Photos, voice notes, video, story text | the team | team-owned; no real people |

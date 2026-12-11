@@ -1,13 +1,10 @@
 {
- "_note": "RASCUNHO automático. t = segundos desde o início do áudio; lane 0=esq 1=baixo 2=cima 3=dir; len = duração de um hold (s). As fases/eventos abaixo são só exemplos de timing.",
+ "_note": "RASCUNHO autom\u00e1tico. t = segundos desde o in\u00edcio do \u00e1udio; lane 0=esq 1=baixo 2=cima 3=dir; len = dura\u00e7\u00e3o de um hold (s). As fases/eventos abaixo s\u00e3o s\u00f3 exemplos de timing.",
  "title": "Hero",
  "audio": "fnf/Hero.mp3",
  "bpm": 103.71,
  "firstBeat": 0.569,
  "duration": 214.76,
- "_excerpt": "Ending 2 plays only from-until (91.5-148 s: the end of the monster part, then every other phase of the song once), about 59 s with the lead-in. Remove both to play the whole song.",
- "from": 91.5,
- "until": 148,
  "intro": {
   "blackHold": 2.5,
   "fadeStart": 0.5,
@@ -45,15 +42,6 @@
   },
   {
    "t": 60.7,
-   "phase": "creepy",
-   "fx": "glitch"
-  },
-  {
-   "t": 91.5,
-   "phase": "normal_victim"
-  },
-  {
-   "t": 95.5,
    "phase": "creepy",
    "fx": "glitch"
   },
@@ -103,7 +91,7 @@
    "phase": "normal",
    "fx": "flash"
   },
-  {
+    {
    "t": 125.5,
    "phase": "distorted_glitch"
   },
@@ -121,18 +109,18 @@
    "phase": "serious"
   },
   {
-   "t": 168.9,
-   "phase": "melancholic"
+    "t": 168.9,
+    "phase": "melancholic"
   },
   {
-   "t": 175.3,
-   "phase": "creepy",
-   "fx": "glitch"
+    "t": 175.3,
+    "phase": "creepy",
+    "fx": "glitch"
   },
   {
-   "t": 177,
-   "phase": "serious",
-   "fx": "flash"
+    "t": 177,
+    "phase": "serious",
+    "fx": "flash"
   },
   {
    "t": 192,
@@ -628,7 +616,7 @@
    "lane": 1
   },
   {
-   "t": 60.7,
+   "t":60.7,
    "lane": 2,
    "len": 0.5
   },
@@ -1562,7 +1550,7 @@
   {
    "t": 160.9,
    "lane": 3,
-   "len": 0.433
+   "len":0.433
   },
   {
    "t": 161.5,
@@ -1831,7 +1819,7 @@
    "len": 0.5
   },
   {
-   "t": 190.333,
+   "t":190.333,
    "lane": 1
   },
   {
@@ -1934,5 +1922,5 @@
    "lane": 3,
    "len": 2.633
   }
- ]
+]
 }
