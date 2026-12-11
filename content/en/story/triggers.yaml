@@ -359,8 +359,19 @@
     - wait: 1
     - start_chat: ending_kept
 
-- id: end_kept_invite
-  when: { event: chat_finished, chat: ending_kept }
+# Whatever the player answered to R (otto.yaml → ending_kept), the game opens: the same
+# actions after either answer's chat.
+- id: end_kept_play_accepted
+  when: { event: chat_finished, chat: ending_kept_accept }
+  do:
+    - wait: 1
+    - open_app: rhythm_game
+    - wait: 8
+    - close_app: rhythm_game
+    - offer_missing
+
+- id: end_kept_play_refused
+  when: { event: chat_finished, chat: ending_kept_refuse }
   do:
     - wait: 1
     - open_app: rhythm_game

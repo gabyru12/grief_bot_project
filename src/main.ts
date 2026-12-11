@@ -45,6 +45,15 @@ async function main(): Promise<void> {
   applyCalm(stage);
   if (new URLSearchParams(window.location.search).has('export')) exportLocalRecords();
 
+  // DEV ONLY: "?ending2" jumps to ending 2 (src/dev/ending2.ts). Not in the production build.
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('ending2')) {
+    const { ending2Start } = await import('./dev/ending2');
+    const known = device();
+    const start = ending2Start(content, new URLSearchParams(window.location.search).get('ending2'), { code: known.code, run: known.sent + 1, lang: content.lang });
+    startGame(start.state, start.resume);
+    return;
+  }
+
   // A refresh brings the run back from its last save point, or a finished run back to its end screen.
   const saved = loadGame();
   const pending = saved ? null : loadPending();

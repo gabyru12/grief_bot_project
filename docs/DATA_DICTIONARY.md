@@ -41,11 +41,13 @@ Replays skip the survey, so only `run = 1` has these rows.
 | Field | Meaning | Source |
 |---|---|---|
 | `run_id` | Link to `runs`. | Database. |
-| `decision_id` | One of: `A` (the ads), `B`, `C`, `E`, `file_cousin_chat`, `file_best_friend_chat`, `file_diary`. `D` existed until 11 Dec 2026 (theme D was removed); the server now refuses it, and the game leaves it out of a record from a save made before. | `story/decisions.yaml`; `A` is decided by the ads (`BUILT_IN_DECISIONS` in `scripts/content-lib.mjs`). Only decisions the player actually met have a row. |
+| `decision_id` | One of: `A` (the ads), `B`, `C`, `E`, `R` (ending 2's rhythm game), `file_cousin_chat`, `file_best_friend_chat`, `file_diary`. `D` existed until 11 Dec 2026 (theme D was removed); the server now refuses it, and the game leaves it out of a record from a save made before. | `story/decisions.yaml`; `A` is decided by the ads (`BUILT_IN_DECISIONS` in `scripts/content-lib.mjs`). Only decisions the player actually met have a row. |
 | `option_id` | The option in force at the end (the last one chosen). | `story/decisions.yaml`. |
 | `first_option_id` | The first option chosen. It differs from `option_id` when it changed later: a file kept private and then given to OTTO in ending 2's last offer (`src/apps/finale.ts`), or the diary shared and then kept private by cancelling a captcha (`src/apps/horror.ts`). NULL in records from before v2. | `state.decisionsFirst`, filled once per decision by `setDecision()` in `src/game.ts`. |
 
-Option ids by decision: `A_install`, `A_refuse`; `B_allow`; `C_believe`, `C_check`; `E_keep`, `E_uninstall`; for each file, `F_<file>_share`, `_private`, `_delete` (with OTTO) and `_keep`, `_delete` (without OTTO), where `<file>` is `cousin`, `bestfriend` or `diary`.
+Option ids by decision: `A_install`, `A_refuse`; `B_allow`; `C_believe`, `C_check`; `E_keep`, `E_uninstall`; `R_accept`, `R_refuse`; for each file, `F_<file>_share`, `_private`, `_delete` (with OTTO) and `_keep`, `_delete` (without OTTO), where `<file>` is `cousin`, `bestfriend` or `diary`.
+
+**`R` is not a real choice.** In ending 2 the friend asks to play the rhythm game, and **both options open it** (on purpose: a choice that is not one). So `R` does not say whether the player played; it measures who **tried** to refuse (`R_refuse`). Only players who reach ending 2's invitation have an `R` row (added 11 Dec 2026, no migration).
 
 ## `feedback`: the two optional written answers
 

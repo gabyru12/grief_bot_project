@@ -15,7 +15,7 @@
 
 ## 0. The game in one page
 
-A short **horror** game. The player has the old laptop of a close friend who died; the friend's parents asked them to find the digital will, which allows only the photos to be kept and authorises no AI simulation. **OTTO** is a company's product that imitates the friend: comforting first, then invasive when accepted and pressuring when refused. It is not a ghost or a conscious mind, but it behaves frighteningly. **A refusal always holds.**
+A short **horror** game. The player has the old laptop of a close friend who died; the friend's parents asked them to find the digital will, which allows only the photos to be kept and authorises no AI simulation. **OTTO** is a company's product that imitates the friend: comforting first, then invasive when accepted and pressuring when refused. It is not a ghost or a conscious mind, but it behaves frighteningly. **A refusal of a decision always holds. One deliberate exception: in ending 2, OTTO opens the rhythm game whatever you choose; the reflection names it.**
 
 | Theme | How it is played |
 |---|---|
@@ -26,7 +26,7 @@ A short **horror** game. The player has the old laptop of a close friend who die
 
 There are **four themes** since 11 Dec 2026: theme D (*may OTTO message you whenever it likes?*) and its survey question were removed by the story team, so C leads straight to E. The letters are kept, so there is no D.
 
-**Endings:** (1) OTTO refused or removed: silence; if never installed and every locked file was deleted, the protagonist's closing thoughts. (2) kept, something held back: OTTO invites you to the rhythm game, then asks for the missing files; refusing (or having deleted one) starts a panic until you shut down. (3) every locked file fed: OTTO's speech, photos and accusations, and the laptop shuts itself down. After a refusal OTTO sends nothing, apart from the later ads.
+**Endings:** (1) OTTO refused or removed: silence; if never installed and every locked file was deleted, the protagonist's closing thoughts. (2) kept, something held back: OTTO invites you to the rhythm game (decision R: *Okay. Just one time, though.* / *No. Stop messaging me.*; the game opens either way), then asks for the missing files; refusing (or having deleted one) starts a panic until you shut down. (3) every locked file fed: OTTO's speech, photos and accusations, and the laptop shuts itself down. After a refusal OTTO sends nothing, apart from the later ads.
 
 **Reflection:** every choice is listed and compared with the survey; the three highest-priority choices give the values and points of view; only the tactics the player met are shown.
 

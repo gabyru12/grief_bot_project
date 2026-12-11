@@ -24,6 +24,10 @@
       "E_keep",
       "E_uninstall"
     ],
+    "R": [
+      "R_accept",
+      "R_refuse"
+    ],
     "file_cousin_chat": [
       "F_cousin_share",
       "F_cousin_private",

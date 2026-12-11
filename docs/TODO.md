@@ -56,6 +56,7 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 
 - [x] **Theme C** (identity and memories): a separate OTTO conversation, still to be thought out (Q83).
 - [x] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84). **Removed on 11 Dec** (the story team's decision), with its survey question `S_D`: C leads straight to E.
+- [x] Ending 2's invitation is a decision box (`R`, 11 Dec): *Okay. Just one time, though.* / *No. Stop messaging me.*; the rhythm game opens either way (the exception to "a refusal holds", DESIGN §0). Dev shortcut: `?ending2` (`npm run dev` only).
 - [x] **Theme E** (continue or end), including Inês's Uninstall button. On the OTTO route the game ends only after E (Q85, Q97).
 - [ ] **Resemblance meter** ("how well OTTO knows them"), and whether the low / medium / high level stays (Q82).
 - [x] **What is saved and sent** to the database: ads ignored, each file's fate, and so on (Q92). This also fixes the reflection's action ids and DESIGN §4.1 and §6.3.

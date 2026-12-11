@@ -32,6 +32,20 @@ The branch is `andre/main`, not `andre`: Git cannot have a branch `andre` next t
 - **Not changed, for the story team:** after a "believe" follow-up (a warm last line) the E box "What do you do with OTTO? *Keep OTTO / Uninstall anyway*" comes with nothing that leads to it; D's escalation and thought used to. After a "check" follow-up the player has just caught OTTO lying, so it reads better.
 - Every route still reaches the end of the main part (checked by reading `triggers.yaml`): no OTTO → `end_no_otto`; OTTO removed (at any time) → `removed_after_all_files` / `removed_then_all_files`; C → E → *Uninstall* → the same; C → E → *Keep*, everything fed → ending 3 (`finale` → `shut_down_now`); C → E → *Keep*, something held back → ending 2 (`ending_kept` → `offer_missing` → everything given: ending 3; a "No" or a deleted file: `panic`, which ends the main part).
 
+**Part 6, the choice in ending 2 (a choice that is not one, on purpose):**
+- `ending_kept` (`otto.yaml`) keeps only the friend's "Hey! You seem distant" and "Let's play that rhythm game we loved!", then a decision box (the existing `askDecision`, not a choice inside the chat): decision `R`, *Okay. Just one time, though.* (`R_accept`) / *No. Stop messaging me.* (`R_refuse`). Its title, "Play Beat Garden with {friend.name}?", is a proposal. Each answer has a short chat (`ending_kept_accept`: "Okay." / "Just one time, though." / "Yay! Just like old times."; `ending_kept_refuse`: "No." / "Stop messaging me." / "I wasn't asking." / "After everything, don't I mean anything to you anymore?").
+- When either chat ends, the rhythm game opens for 8 s, then `offer_missing` (triggers `end_kept_play_accepted` and `end_kept_play_refused`, which replace `end_kept_invite`). For now this is the old rhythm game (`open_app: rhythm_game`); part 7 puts Rui's minigame there.
+- **Design decision:** "A refusal always holds" becomes "A refusal of a decision always holds. One deliberate exception: in ending 2, OTTO opens the rhythm game whatever you choose; the reflection names it" (DESIGN §0 and the comment in `decisions.yaml`).
+- **Record:** `R` goes in the existing `decisions` table (the allowlist regenerates; no migration). DATA_DICTIONARY: both options open the game, so `R` measures who **tried** to refuse.
+- **Reflection:** rows `R_accept` ("You agreed to play with {friend.them} one more time.") and `R_refuse` ("You said no. It opened the game anyway."), theme E, priority 1, so they only add their label to the list of choices (their other fields are proposals). New tactic: "A choice that was not a choice." for everyone who chose `R_accept` or `R_refuse`: the game opened either way, even if the run then ends in ending 3.
+- **Dev shortcut:** `npm run dev`, then add `?ending2` (or `?ending2=he`, `=she`, `=they`) to the address: a run starts as if "Keep OTTO" had just been chosen at the end of C, with the cousin chat shared and the two others kept private (`src/dev/ending2.ts`). It is imported only inside `if (import.meta.env.DEV)`, and the production build does not contain it (checked: no "ending2" in `dist/`).
+
+**Hand checklist, ending 2** (`npm run dev`, then `?ending2`; or play to ending 2):
+1. The friend's two lines, then the decision box with *Okay. Just one time, though.* and *No. Stop messaging me.*; neither button is disabled or moved.
+2. *Okay…*: the player's "Okay." and "Just one time, though.", the friend's "Yay! Just like old times.", then the rhythm game opens, closes after 8 s, and OTTO asks for the missing files.
+3. *No…* (a new run): "No." and "Stop messaging me.", then "I wasn't asking." and "After everything, don't I mean anything to you anymore?", then the same rhythm game and the same request.
+4. The reflection of each run: "You agreed to play…" or "You said no. It opened the game anyway." among the choices, and the tactic "A choice that was not a choice." in both runs, also when the run then ends in ending 3 (give OTTO every missing file).
+
 ## 10 Dec 2026: content for Friday (branch `andre/conteudo-sexta`, from `andre/dados-sexta`; not committed)
 
 **Changed:**

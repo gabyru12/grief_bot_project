@@ -146,15 +146,26 @@
 
 # ─── the endings of the OTTO route ───────────────────────────────────────────
 
+# Ending 2: the invitation is a choice that is not one. Both answers open the rhythm game
+# (triggers.yaml → end_kept_play); the decision R records who tried to refuse.
 - id: ending_kept
   lines:
     - { speaker: friend, text: "Hey! You seem distant" }
-    - { speaker: friend, text: "Wanna play that rhythm game we loved?" }
-    - { speaker: player, text: "No" }
-    - { speaker: player, text: "Stop messaging me" }
-    - { speaker: friend, text: "But I'm your friend." }
-    - { speaker: friend, text: "Don't I mean anything to you anymore?" }
-    - { speaker: friend, text: "Really? After everything?" }
+    - { speaker: friend, text: "Let's play that rhythm game we loved!" }
+    - { ask_decision: R, next: { R_accept: ending_kept_accept, R_refuse: ending_kept_refuse } }
+
+- id: ending_kept_accept
+  lines:
+    - { speaker: player, text: "Okay." }
+    - { speaker: player, text: "Just one time, though." }
+    - { speaker: friend, text: "Yay! Just like old times." }
+
+- id: ending_kept_refuse
+  lines:
+    - { speaker: player, text: "No." }
+    - { speaker: player, text: "Stop messaging me." }
+    - { speaker: friend, text: "I wasn't asking." }
+    - { speaker: friend, text: "After everything, don't I mean anything to you anymore?" }
 
 - id: ending_fed
   lines:
