@@ -148,7 +148,7 @@ files:
   Digital_Will_Consent.pdf:
     will: true                 # this is the will (a plain document; opening it sets the "Read and close it" objective)
     locked:
-      code: "Paper Lanterns"   # the answer; or a list of answers: code: ["1406", "14062022"]
+      code: "{friend: Force Majeure | Hero's Death | Help}"   # the answer, or a list: code: ["1406", "14062022"]; may depend on the friend's pronouns
       prompt: "My favourite album!"
       hint: "Wait… there's a photo of {friend.them} holding a record."   # a thought, shown after 2 wrong attempts
   chat_best_friend.txt:
@@ -157,7 +157,7 @@ files:
     memory: true               # opens with the faded "memory" style
 ```
 
-A `locked` file shows a password box instead of opening. Capitals, accents, spaces and punctuation don't count when the code is compared ("paper lanterns!" opens "Paper Lanterns", "14/06" opens "1406"). Once unlocked, the file opens and stays unlocked; its thoughts and decision box come from triggers when it is closed (§3.3, §3.6). `hidden_until` (on a file, or `folder: { hidden_until: … }` for the folder itself) hides it until a flag is set; the locked chats and the diary use it so they appear only after the ads, when it is known whether OTTO is installed.
+A `locked` file shows a password box instead of opening. Capitals, accents, spaces and punctuation don't count when the code is compared ("a hero's death!" opens "A Hero's Death", "14/06" opens "1406"). Once unlocked, the file opens and stays unlocked; its thoughts and decision box come from triggers when it is closed (§3.3, §3.6). `hidden_until` (on a file, or `folder: { hidden_until: … }` for the folder itself) hides it until a flag is set; the locked chats and the diary use it so they appear only after the ads, when it is known whether OTTO is installed. The game sets the flag `friend_she`, `friend_he` or `friend_they` from the names screen (never sent), so a file can exist for one friend's pronouns only: the will's record photo is `Photos/record_shop.jpg` (she), `new_record.jpg` (he) or `new_vinyl.jpg` (they), and the will's codes use `{friend: she | he | they}` (§3.2), as do the playlist and OTTO's comment on it. `accuse` skips the photos that are not on the player's disk.
 
 The lock screen uses the same `code` / `prompt` / `hint` fields, plus a `photo` (an image in `customization/`, e.g. `lockscreen.jpg`: the lock screen's wallpaper, shown whole over a blurred copy of itself, with the PIN box in the middle of the screen as in Inês's prototype) and an optional `photo_position` (where the whole photo sits, e.g. `"94% 50%"`, so the PIN box hides the friend's face; default `center`), in a `lockscreen:` block inside the `unlock_laptop` objective of `story/objectives.yaml`. Without it the laptop starts unlocked. (`story/objectives.yaml` is otherwise a list of `{ id, text, idle_hint }`; the game itself needs `shut_down`, set by `end_main_part`.) The current code also reads `category` (theme B data type) and `evidence` (theme C); both may change once theme C is built.
 
@@ -465,7 +465,9 @@ Limits to know before adding it:
 
 | Asset | Source | Licence |
 |---|---|---|
-| Icons, OTTO logo, wallpaper, placeholder photos on the disk (`Photos/*.svg`, including the album photo) | drawn by Claude as SVG for this project | project-owned |
+| Icons, OTTO logo, wallpaper | drawn by Claude as SVG for this project | project-owned |
+| Photos on the disk: `Photos/Sintra_Regaleira.jpg`, `Sintra_well.jpg`, `cat.jpg`, `Porto.jpg`, `ruins.jpg`, `cave.jpg` | sent by Inês | **to confirm** with Inês |
+| Record photos (the will's puzzle): `Photos/new_record.jpg` (Fontaines D.C., *A Hero's Death*), `record_shop.jpg` (The Black Wizards, *Force Majeure & The Acts of God*), `new_vinyl.jpg` (*HELP(2)*, War Child) | photos by Inês, taken in a record shop | the photos are Inês's; the album covers are real (their artists' and labels'), **to confirm** |
 | Lock-screen photo `customization/lockscreen.jpg` | Inês's branch (`ines`, commit c69ee1e); original source not recorded | **to confirm**: it looks like a real person's photo |
 | Portraits `customization/portraits/female_normal.png`, `female_happy.png`, `female_annoyed.png` | drawn by Inês for this project (10 Dec 2026) | team-owned |
 | The other portraits in `customization/portraits/` (`male_*`, `nonbinary_*`) | added by the team, 8 Dec 2026; author not recorded | **to confirm** |

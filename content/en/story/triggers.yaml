@@ -237,7 +237,7 @@
   when: { event: file_opened, file: Music/playlist.txt, first: true }
   if: { main_part_over: true, otto_installed: true }
   do:
-    - notify: { from: otto, text: "Paper Lanterns again? I had good taste." }
+    - notify: { from: otto, text: "{friend: Force Majeure & The Acts of God | A Hero's Death | HELP(2)} again? I had good taste." }
 
 # ─── theme E: OTTO removed ───────────────────────────────────────────────────
 
@@ -325,7 +325,7 @@
   do:
     - wait: 2
     - notify: { from: friend, text: "I found our photo!" }
-    - open_file: Photos/Férias_em_Sintra.svg
+    - open_file: Photos/Sintra_Regaleira.jpg
 
 - id: d_never_pushed
   when: { event: chat_finished, chat: d_never }
@@ -417,7 +417,8 @@
     - start_chat: ending_fed
     - wait: 3
     - accuse:
-        photos: ["Photos/Férias_em_Sintra.svg", "Photos/aniversário_2022.svg", "Photos/vinil_novo.svg"]
+        # Only the record photo of the friend's pronouns is on the disk; the other two are skipped.
+        photos: ["Photos/Sintra_Regaleira.jpg", "Photos/cat.jpg", "Photos/new_record.jpg", "Photos/record_shop.jpg", "Photos/new_vinyl.jpg"]
         words:
           - "Things I don't want to forget: what you did"
           - "You never returned Marta's charger. You went through my messages instead."

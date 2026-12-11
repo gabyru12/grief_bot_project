@@ -94,6 +94,11 @@ export async function accuse(game: Game, { photos, words }: { photos: string[]; 
   const generation = game.generation;
   const layer = el('div', 'accuse-layer');
   game.stageEl.append(layer);
+  // Only photos that are on this player's disk (the record photo depends on the friend's pronouns).
+  photos = photos.filter((p) => {
+    const node = game.content.disk[p.normalize('NFC')];
+    return node !== undefined && game.isVisible(node);
+  });
   for (let i = 0; i < Math.max(photos.length, words.length); i++) {
     if (generation !== game.generation) break;
     if (photos[i]) game.openFile(photos[i]);

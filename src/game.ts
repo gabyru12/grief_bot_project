@@ -81,6 +81,10 @@ export class Game {
     readonly state: GameState,
     private hooks: GameHooks,
   ) {
+    // The friend's pronouns as a flag (friend_she, friend_he or friend_they), so a file can depend on
+    // them with "hidden_until" in _meta.yaml (the will's record photo). Flags are never sent.
+    const pronounFlag = `friend_${state.profile.friend.pronouns}`;
+    if (!state.flags.includes(pronounFlag)) state.flags.push(pronounFlag);
     const windowLayer = el('div', 'win-layer');
     const modalLayer = el('div', 'modal-layer');
     this.stage.append(this.desktopEl, this.objectiveEl, windowLayer, this.taskbarEl, this.toastsEl, modalLayer);
@@ -209,7 +213,8 @@ export class Game {
    */
   tryCode(puzzle: string, lock: Lock, typed: string): boolean {
     const answer = normaliseCode(typed);
-    if (answer && lock.codes.some((code) => normaliseCode(code) === answer)) return true;
+    // A code may depend on the friend's pronouns: {friend: she version | he version | they version}.
+    if (answer && lock.codes.some((code) => normaliseCode(this.fill(code)) === answer)) return true;
     playSound('error');
     const wrong = (this.wrongAttempts.get(puzzle) ?? 0) + 1;
     this.wrongAttempts.set(puzzle, wrong);
