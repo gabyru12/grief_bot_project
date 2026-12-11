@@ -1,5 +1,6 @@
 // The ends of the OTTO route: ending 2's last offer and panic, ending 3's accusations.
 import { el, sleep } from '../dom';
+import { ottoArt } from '../cutscene/otto-sprite';
 import { glitch } from '../os/glitch';
 import { playSound } from '../os/sound';
 import type { Game } from '../game';
@@ -107,4 +108,47 @@ export async function accuse(game: Game, { photos, words }: { photos: string[]; 
     glitch(game.stageEl, 0.4);
     await sleep(1100);
   }
+}
+
+// ─── ending 2's final scene: the song is won, the screen goes black, OTTO from behind ───────────
+
+/** The black layer of the final scene (made if it isn't there yet). Nothing below it can be clicked, the taskbar included. */
+export function finaleLayer(game: Game): HTMLElement {
+  let layer = game.stageEl.querySelector<HTMLElement>('.finale');
+  if (!layer) {
+    layer = el('div', 'finale');
+    game.stageEl.append(layer);
+    layer.append(el('div', 'finale-otto'));
+    layer.querySelector('.finale-otto')!.append(ottoArt(game, 'back'));
+  }
+  return layer;
+}
+
+/** Fades the picture out or in (resolves when done). */
+async function fade(target: HTMLElement, from: number, to: number, ms: number): Promise<void> {
+  const a = target.animate([{ opacity: from }, { opacity: to }], { duration: ms, fill: 'forwards', easing: 'ease-in-out' });
+  await a.finished.catch(() => undefined);
+  target.style.opacity = String(to);
+}
+
+/** OTTO slowly fades into the black, back to the player, and starts to tremble. */
+export async function ottoEnters(game: Game): Promise<void> {
+  const generation = game.generation;
+  const otto = finaleLayer(game).querySelector<HTMLElement>('.finale-otto')!;
+  await sleep(1500);
+  if (generation !== game.generation) return;
+  playSound('heartbeat');
+  await fade(otto, 0, 1, 4500);
+  if (generation === game.generation) otto.classList.add('trembling');
+}
+
+/** OTTO fades away, glitching. */
+export async function ottoLeaves(game: Game): Promise<void> {
+  const generation = game.generation;
+  const otto = finaleLayer(game).querySelector<HTMLElement>('.finale-otto')!;
+  otto.classList.remove('trembling');
+  glitch(game.stageEl, 0.6);
+  playSound('glitch');
+  await fade(otto, 1, 0, 3500);
+  if (generation === game.generation) await sleep(800);
 }

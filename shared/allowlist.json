@@ -28,6 +28,11 @@
       "R_accept",
       "R_refuse"
     ],
+    "G": [
+      "G_erase",
+      "G_keep",
+      "G_will"
+    ],
     "file_cousin_chat": [
       "F_cousin_share",
       "F_cousin_private",
@@ -52,6 +57,8 @@
     "closing_no_otto",
     "closing_otto_removed",
     "closing_otto_kept",
-    "closing_otto_fed"
+    "closing_otto_fed",
+    "closing_otto_erased",
+    "closing_otto_spiral"
   ]
 }

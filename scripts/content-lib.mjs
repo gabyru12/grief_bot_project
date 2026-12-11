@@ -57,8 +57,9 @@ const ACTIONS = [
   'start_chat', 'ask_decision', 'delete_file', 'play_sound', 'wait', 'set_closing_scene', 'end_main_part',
   'guess_code', 'glitch', 'run_captchas', 'corrupt_files',
   'start_claim', 'accuse', 'offer_missing', 'panic', 'shut_down_now', 'play_minigame',
+  'play_final_minigame', 'otto_enters', 'otto_leaves',
 ];
-const ACTIONS_WITHOUT_VALUE = ['end_main_part', 'run_captchas', 'corrupt_files', 'offer_missing', 'shut_down_now'];
+const ACTIONS_WITHOUT_VALUE = ['end_main_part', 'run_captchas', 'corrupt_files', 'offer_missing', 'shut_down_now', 'otto_enters', 'otto_leaves'];
 const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective', 'files_decided', 'chat_idle', 'main_part_over', 'chose', 'not_chose'];
 const BOOLEAN_CONDITIONS = ['otto_installed', 'files_decided', 'chat_idle', 'main_part_over'];
 const APPS = ['explorer', 'otto', 'otto_ad', 'rhythm_game'];
@@ -470,6 +471,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
         if (!SOUNDS.includes(value)) report('warning', where, `"play_sound" knows these sounds: ${SOUNDS.join(', ')}.`);
         break;
       case 'play_minigame':
+      case 'play_final_minigame':
         if (!chartsChecked.has(value)) checkChart(value, where, report); // each chart once
         chartsChecked.add(value);
         break;
