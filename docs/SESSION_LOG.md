@@ -14,6 +14,10 @@ The branch is `andre/main`, not `andre`: Git cannot have a branch `andre` next t
 
 **Part 2, no puzzle-answer highlights:** the lecturer prefers players to read the texts ("reading also tells you who the person was"). Commit `1d8c6fc` is reverted: no `**…**` in the `.txt` files, no `<mark class="clue">`, and no checker rule for marked answers. The same commit had also brought the Shut down pulse CSS and the checker's description of `game_over`: both are kept, because the end message stays. Item 5 of the 10 Dec hand checklist no longer applies.
 
+**Part 3, the diary and the captchas:**
+- **Diary** (`Documents/Personal/diary.txt`): the story team's new text (four entries, 5 Sep to 19 Nov), with only `{player}` → `{player.name}` and "-rhythm game name-" → "Beat Garden" (`rhythm_title`). `check_diary` in `otto.yaml` now quotes "It was raining so we ended up staying at a cafe", as written. The lock, the "memory" style and `hidden_until` are unchanged. The years are written "XX13" and stay so until the team decides.
+- **Captchas:** a captcha may have `image:` (a file in `customization/captchas/`) instead of `tiles:`. The nine squares then show the picture cut into 3×3, with no text, and the grid takes the image's proportions (at most 460 px tall). Each square is a button with a screen-reader label (`captcha_square` in `ui.yaml`). Any selection goes on and *Cancel* still keeps the diary private. `altered` is now `lamb.jpg` with "Select all squares with {friend.name}", and `yourself` is Goya's *Saturn* with "Select all squares with you" (same flashes and dialogue). `npm run check` now checks the captchas: nine tiles or an existing image, and a `dialogue` that exists. The pictures are at most 900 px wide (`goya.jpg` 900×900, 148 KB; `lamb.jpg` 680×680, 113 KB).
+
 ## 10 Dec 2026: content for Friday (branch `andre/conteudo-sexta`, from `andre/dados-sexta`; not committed)
 
 **Changed:**

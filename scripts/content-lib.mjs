@@ -20,6 +20,7 @@ const CONTENT_DIR = path.join(ROOT, 'content');
 const CUSTOM_DIR = path.join(ROOT, 'customization');
 // Flashback background images: a dialogue.yaml entry names one with "image: <file name>".
 const FLASHBACK_DIR = 'flashbacks';
+const CAPTCHA_DIR = 'captchas';
 const IMAGE_FILE = /\.(jpe?g|png|webp|svg)$/i;
 const OUT_DIR = path.join(ROOT, 'public', 'generated');
 
@@ -202,6 +203,7 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
   const lockscreen = readLockscreen(objectives, disk, `content/${lang}/story/objectives.yaml`, report);
 
   const captchas = await storyList('captchas.yaml');
+  checkCaptchas(captchas, dialogue, `content/${lang}/story/captchas.yaml`, report);
   const survey = (await readLang('story/survey.yaml')) ?? { scale: [], questions: [] };
   const reflection = (await readLang('story/reflection.yaml')) ?? { rows: {}, endings: {} };
   for (const id of Object.values(decisions).flatMap((d) => [...(d.options ?? []), ...(d.if_otto ?? []), ...(d.if_no_otto ?? [])].map((o) => o.id))) {
@@ -610,18 +612,36 @@ function checkTokens(text, where, report) {
   }
 }
 
-/** "image:" in dialogue.yaml: the name of an image in customization/flashbacks/. */
-function checkFlashbackImage(image, where, report) {
-  const dir = path.join(CUSTOM_DIR, FLASHBACK_DIR);
+/**
+ * captchas.yaml: each one has 9 text "tiles", or an "image" in customization/captchas/ that the
+ * game cuts into the 9 squares. "dialogue" must be an entry of dialogue.yaml.
+ */
+function checkCaptchas(captchas, dialogue, where, report) {
+  if (!Array.isArray(captchas)) return;
+  for (const c of captchas) {
+    const here = `${where} → "${c?.id ?? '?'}"`;
+    if (c?.image !== undefined) {
+      checkFlashbackImage(c.image, here, report, CAPTCHA_DIR, 'image: goya.jpg');
+      if (c.tiles !== undefined) report('warning', here, 'It has both "image" and "tiles": the image is shown and the tiles are not.');
+    } else if (!Array.isArray(c?.tiles) || c.tiles.length !== 9) {
+      report('error', here, 'A captcha needs 9 "tiles", or an "image" in customization/captchas/ that is cut into 9 squares.');
+    }
+    if (c?.dialogue !== undefined && !dialogue[c.dialogue]) report('error', here, `"dialogue" is "${c.dialogue}", which is not an entry in dialogue.yaml.`);
+  }
+}
+
+/** "image:" in dialogue.yaml: the name of an image in customization/flashbacks/ (or in another folder of customization/). */
+function checkFlashbackImage(image, where, report, folder = FLASHBACK_DIR, example = 'image: will_flashback.jpg') {
+  const dir = path.join(CUSTOM_DIR, folder);
   const available = existsSync(dir) ? readdirSync(dir).filter((f) => IMAGE_FILE.test(f)) : [];
   const list = available.length ? `Images there now: ${available.join(', ')}.` : 'There are no images there yet.';
   const name = typeof image === 'string' ? image.trim() : '';
   if (!name || name.includes('/') || name.includes('\\')) {
-    report('error', where, `"image" must be just the name of an image in customization/${FLASHBACK_DIR}/, e.g. "image: will_flashback.jpg". ${list}`);
+    report('error', where, `"image" must be just the name of an image in customization/${folder}/, e.g. "${example}". ${list}`);
   } else if (!IMAGE_FILE.test(name)) {
     report('error', where, `"image" is "${name}", which is not a .jpg, .png, .webp or .svg image.`);
   } else if (!available.includes(name)) {
-    report('error', where, `"image" is "${name}", but there is no such file in customization/${FLASHBACK_DIR}/ (capital letters count). ${list}`);
+    report('error', where, `"image" is "${name}", but there is no such file in customization/${folder}/ (capital letters count). ${list}`);
   }
 }
 

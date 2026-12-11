@@ -74,7 +74,9 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [ ] The diary puzzle's code and hint (today a placeholder: the Sintra trip date, `1908`).
 - [ ] Replace the placeholder puzzle answers and names chosen in step 2: the album *Paper Lanterns* (and the wrong guess *Blue Hours*), the pet *Biscoito*, the band *The Quiet Tides*, the cousin *Marta*, the best friend *Bea*, the rhythm game *Beat Garden*. Each answer lives in a `locked:` block (`_meta.yaml`, or the lock screen's in `story/objectives.yaml`) and in the file or photo that gives it away.
 - [ ] More of OTTO's minor comments for free exploration (today one: the playlist; the Sintra photo stays silent on purpose), as `file_opened` + `first: true` triggers.
-- [ ] Confirm the source and licence of every image marked **to confirm** in DESIGN §8 (for example `customization/lockscreen.jpg`). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
+- [ ] Confirm the source and licence of every image marked **to confirm** in DESIGN §8 (for example `customization/lockscreen.jpg` and the captcha `lamb.jpg`).
+- [x] Diary text by the story team (10 Dec), with `{player.name}` and *Beat Garden*; `check_diary` quotes its new sentence. The years are written "XX13": **waiting for the team**.
+- [x] Captchas 2 and 3 are pictures cut into 3×3 squares (`image:` in `captchas.yaml`): `lamb.jpg` ("Select all squares with {friend.name}") and Goya's *Saturn* ("Select all squares with you"). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
 - [x] Friend portraits for flashbacks by pronoun and mood.
 - [x] `female_normal.png`, with new `female_happy.png` and `female_annoyed.png`, (10 Dec, 736×1308 like the other sets; author in DESIGN §8)
 - [ ] Record the source and licence of the portraits

@@ -35,7 +35,7 @@ A short **horror** game. The player has the old laptop of a close friend who die
 
 **Flow:** content warning → consent → 5 survey questions → names → lock screen → will → ads → files and themes → *Shut down* → closing scene → reflection → "this is what will be sent" → session code.
 
-Sections below that describe a realistic tone, guide rules, `reflection.csv` or Supabase are out of date: the reflection is in `story/reflection.yaml`, the survey in `story/survey.yaml`, the captchas in `story/captchas.yaml`, and the database is Cloudflare D1 (`worker/`, `db/migrations/`; see §6).
+Sections below that describe a realistic tone, guide rules, `reflection.csv` or Supabase are out of date: the reflection is in `story/reflection.yaml`, the survey in `story/survey.yaml`, the captchas in `story/captchas.yaml` (each has nine text `tiles`, or an `image` from `customization/captchas/` that the game cuts into the 3×3 squares, with no text and the grid in the image's proportions; any selection goes on, and *Cancel* keeps the diary private), and the database is Cloudflare D1 (`worker/`, `db/migrations/`; see §6).
 
 ---
 
@@ -469,6 +469,8 @@ Limits to know before adding it:
 | Lock-screen photo `customization/lockscreen.jpg` | Inês's branch (`ines`, commit c69ee1e); original source not recorded | **to confirm**: it looks like a real person's photo |
 | Portraits `customization/portraits/female_normal.png`, `female_happy.png`, `female_annoyed.png` | drawn by Inês for this project (10 Dec 2026) | team-owned |
 | The other portraits in `customization/portraits/` (`male_*`, `nonbinary_*`) | added by the team, 8 Dec 2026; author not recorded | **to confirm** |
+| Captcha `customization/captchas/goya.jpg` | *Saturn Devouring His Son*, Francisco de Goya (1819–1823) | public domain |
+| Captcha `customization/captchas/lamb.jpg` | sent by Inês; it looks like Francisco de Zurbarán's *Agnus Dei* (17th century) | **to confirm** with Inês (public domain if it is the Zurbarán) |
 | Sound effects | synthesised in code (Web Audio API) | project-owned |
 | Font | system fonts (nothing shipped) | n/a |
 | Photos, voice notes, video, story text | the team | team-owned; no real people |

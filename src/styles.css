@@ -587,6 +587,10 @@ button { font: inherit; color: inherit; }
 .captcha-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .captcha-tile { height: 74px; background: #e4e6ea; border: 3px solid transparent; cursor: pointer; font-size: 13px; }
 .captcha-tile.on { border-color: #1a73e8; background: #d3e3fd; }
+/* An image captcha: the picture cut into 3×3 squares; the grid takes the image's proportions (horror.ts). */
+.captcha-grid.picture { aspect-ratio: 1; grid-template-rows: repeat(3, 1fr); align-self: center; width: 100%; max-width: 328px; }
+.captcha-grid.picture .captcha-tile { height: auto; padding: 0; border: 0; background-color: #222; background-size: 300% 300%; background-repeat: no-repeat; }
+.captcha-grid.picture .captcha-tile.on { background-color: #222; box-shadow: inset 0 0 0 3px #1a73e8; }
 .captcha-actions { display: flex; justify-content: space-between; gap: 10px; }
 .flash-layer { position: absolute; inset: 0 0 36px 0; z-index: 600; background: rgba(10, 0, 0, 0.88); pointer-events: none; }
 .flash-word { position: absolute; color: #ff5a5a; font: 700 34px var(--plain-font); animation: flash-in 0.5s steps(3); }

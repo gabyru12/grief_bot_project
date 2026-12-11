@@ -10,6 +10,8 @@ cannot_open_title: "Can't open this file"
 cannot_open: "“{file}” can't be opened on this laptop."
 ok: "OK"
 cancel: "Cancel"
+# Read by screen readers on each square of an image captcha.
+captcha_square: "Square {n}"
 minimise: "Minimise"
 close: "Close"
 

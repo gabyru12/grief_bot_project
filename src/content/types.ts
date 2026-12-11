@@ -112,7 +112,10 @@ export interface Ad {
 export interface Captcha {
   id: string;
   title: string;
-  tiles: string[];
+  /** Nine labels, one per square (when there is no image). */
+  tiles?: string[];
+  /** An image in customization/captchas/, cut into the 3×3 squares instead of the tiles' text. */
+  image?: string;
   confirm: string;
   /** Words flashed over the screen after confirming. */
   flashes?: string[];

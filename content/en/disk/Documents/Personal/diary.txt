@@ -1,10 +1,16 @@
-5 September
+“5th September, XX13
+Today I met {player.name} near campus for a small hangout after classes. It was raining so we ended up staying at a cafe playing Beat Garden until rather late. It was good to get my mind off things.
+At home, it was more of the same. Is it even worth mentioning anymore?”
 
-Today I met {player.name} near campus for a small hangout after classes. It was raining, so we ended up staying at a café playing Beat Garden until rather late. It was good to get my mind off things.
+“23rd October, XX13
+With the amount of projects I have to do currently, I feel like I barely have any time for myself. I’m already stressing just writing in here when I could be working on them.
+On top of that, my father has been bothering me a lot this week. I didn’t even do anything and yet, it always feels like my sole existence is a threat to him.
+Isn’t there a story that starts just like this? The guy even had the name of a planet… or is the planet the one named after the guy? Either way, if it had been up to me, I would’ve named it after any other character in the story.
+And knowing my father, this modern retelling might not end well either”
 
-At home, it was more of the same. Is it even worth mentioning anymore?
+“7th November, XX13
+I did a personality quiz before class “What animal are you?” and I got a lamb. What kind of result is that? No one wants to be a lamb, at least I don’t. Why couldn’t I be a wolf or a cute fox? Lambs are so… passive. The last thing I needed to hear this week is that my spirit animal is a creature easy to tie down. Great”
 
-
-23 October
-
-With the amount of projects I have to do right now, I feel like I barely have any time for myself. I'm already stressing just writing in here when I could be working on them.
+“19th November, XX13
+Alex came to class carrying a bouquet of forget-me-nots. Who even does that? She laughed and offered them to me saying it would be the only flower to survive at least a week in my room. I like to think she was joking but honestly, she might be right. I’m not exactly the best plant caretaker out there but I’ll try hard for these. They remind me of her. If my parents ask about them, I’ll just say it’s for a project.
+I told {player.name} I’d be busy last week and I do feel a bit guilty about lying, but I wanted to be selfish just this once and keep this good thing for myself. Alex is really special to me and I don’t want people talking about us just yet, I want to enjoy my time with her.”

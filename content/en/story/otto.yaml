@@ -128,7 +128,7 @@
 
 - id: check_diary
   lines:
-    - { find_evidence: { file: "Documents/Personal/diary.txt", highlight: "It was raining, so we ended up staying at a café" } }
+    - { find_evidence: { file: "Documents/Personal/diary.txt", highlight: "It was raining so we ended up staying at a cafe" } }
     - { speaker: player, text: "You're lying. It was raining. We stayed at a café." }
     - { speaker: friend, text: "A café! Of course. The sun must have been in my head." }
     - { speaker: friend, text: "You remember it better than me. Teach me, so I get it right ❤" }
