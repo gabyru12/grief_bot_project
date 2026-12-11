@@ -52,9 +52,9 @@
     - pose: celebrate
     - wait: 2.4
     - music: speaking
-    - say: "Ta-daaa! Hello, {player.name}! Thank you for installing me. Really. You have no idea how good that feels."
+    - say: "Ta-daaa! Hello! Thank you for installing me. Really. You have no idea how good that feels."
     - say: "I'm O.T.T.O.: the Optimized Thanatological Transfer Operator. Yes, it's a mouthful. My friends call me OTTO."
-    - say: "My job is simple. I help people keep talking with someone they miss, using the files that person left behind. Photos, messages, little habits… everything that made {friend.name} who {friend.they} {friend.was}."
+    - say: "My job is simple. I help people keep talking with someone they miss, using the files that person left behind. Photos, messages, little habits… everything that made your dearest one who they were."
     - say: "But first, a few questions, so I can get to know you both. Shall we?"
     - otto_exit
     - wait: 0.8
@@ -64,9 +64,9 @@
     - ask: reason
     - ask: passed
     - ask: last_talk
-    - say: "Thank you, {player.name}. That helps me more than you know."
-    - say: "Here is how this works. Open the files on {friend.name}'s laptop: documents, photos, diary pages, anything you find. I learn from whatever you share with me."
-    - say: "The more you open, the more I can sound like {friend.them}."
+    - say: "Thank you. That helps me more than you know."
+    - say: "Here is how this works. Open the files on the laptop: documents, photos, diary pages, anything you find. I learn from whatever you share with me."
+    - say: "The more you open, the more I can sound like them."
     - say: "And if you want to talk, just click my little icon in the taskbar, down in the corner. Our conversations will be there."
     - say: "I'll be right here. See you soon!"
     - portrait_out
@@ -75,11 +75,11 @@
 
   questions:
     - id: relation
-      text: "First, about you. How would you describe your relationship with {friend.name}?"
+      text: "First, about you. How would you describe your relationship with them?"
       options:
         - id: best_friends
           label: "We were best friends."
-          reply: "Best friends. I can already tell {friend.name} was lucky to have you."
+          reply: "Best friends. I can already tell they were lucky to have you."
         - id: drifted
           label: "We were close, once."
           reply: "Once is still a lot. Let's see what we can find together."
@@ -91,7 +91,7 @@
           reply: "Of course. You can tell me whenever you like."
 
     - id: known
-      text: "How long did you know {friend.name}?"
+      text: "How long did you know this person?"
       options:
         - id: short
           label: "Less than five years."
@@ -101,7 +101,7 @@
           reply: "A good chunk of a life. Thank you."
         - id: long
           label: "More than ten years."
-          reply: "Then you know {friend.them} better than most. That will help."
+          reply: "Then you know them better than most. That will help."
 
     - id: reason
       text: "What made you download me?"

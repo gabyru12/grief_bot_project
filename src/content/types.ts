@@ -161,6 +161,8 @@ export interface ReflectionRow {
   you: string;
   them: string;
   company: string;
+  /** What the team's research says, with its source. Optional. */
+  research?: string;
   question: string;
 }
 

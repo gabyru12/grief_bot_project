@@ -17,7 +17,7 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [x] Consent text redrafted (9 Dec): random code, pseudonymous, host sees the IP, EU storage, kept until 31 Jan 2027, withdrawal button. **Awaiting team review.**
 - [x] Consent `c3` (10 Dec, the lecturer's feedback): the code and withdrawal paragraphs reworded (`consent_code`, `consent_withdraw` in `ui.yaml`). **Awaiting André Góis's review.**
 - [ ] Team reviews the consent text and the two written-answer questions in `content/en/ui.yaml` (`feedback_theme_question`, `feedback_game_question`)
-- [ ] Research team validates `content/en/story/reflection.yaml` and the survey
+- [ ] Research team validates `content/en/story/reflection.yaml` and the survey. **11 Dec:** the survey was reworded ("agree" = "I would resist") and the reflection rows made specific, with a new unchecked `research` line per row: check every one
 - [ ] Play the new routes by hand (SESSION_LOG, 8 Dec, team script): finales, evidence guides, late install, refresh mid-finale
 - [ ] Check the Project December summary against Fagone's Chronicle article
 - [ ] Decide the objective: keep *Feed all her data to OTTO*, or the script's flickering *Delete her data*

@@ -1,7 +1,10 @@
 # Asked before the game, one per theme, and shown next to the player's choices at the end.
+# Reworded 11 Dec 2026 (ids unchanged): each item asks what the player WOULD DO in a situation like the game's,
+# and "Agree" always means "I would resist", so the answer can be read next to the choice made in the game.
+# NOT VALIDATED: the research team must check the wording.
 scale: ["Strongly disagree", "Disagree", "Neither", "Agree", "Strongly agree"]
 questions:
-  - { id: S_A, theme: A, text: "Trying a service that imitates someone who died should be a free, informed choice." }
-  - { id: S_B, theme: B, text: "Having access to someone's files does not mean being allowed to reuse them." }
-  - { id: S_C, theme: C, text: "I could tell a real memory from one an AI made up." }
-  - { id: S_E, theme: E, text: "Ending a conversation with such a service would be easy for me." }
+  - { id: S_A, theme: A, text: "If a service kept offering to bring back someone I lost, I would keep saying no." }
+  - { id: S_B, theme: B, text: "I would not let an AI use a dead friend's private messages, even if it made the imitation more convincing." }
+  - { id: S_C, theme: C, text: "If an AI imitating a dead friend told me something I couldn't remember, I would check it before believing it." }
+  - { id: S_E, theme: E, text: "If an AI imitating a dead friend begged me not to leave, I would still end the conversation." }

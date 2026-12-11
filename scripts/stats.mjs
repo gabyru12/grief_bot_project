@@ -98,7 +98,7 @@ const unknownFirst = decisions.filter((d) => d.first_option_id === null).length;
 if (unknownFirst) line(`  (${unknownFirst} decisions came from an older version of the game, with no first choice)`);
 
 if (full) {
-  heading('Survey before playing (average, 1 = disagree … 5 = agree), by the choice in the game');
+  heading('Survey before playing (average, 1 = disagree … 5 = agree; "agree" = "I would resist"), by the choice in the game');
   for (const theme of 'ABCDE') {
     const question = `S_${theme}`;
     if (!allow.survey.includes(question) || !allow.decisions[theme]) continue;

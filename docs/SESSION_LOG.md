@@ -2,6 +2,16 @@
 
 What each working session did, newest first. Add an entry at the end of every session. Current state: [STATUS.md](STATUS.md). Everything left: [TODO.md](TODO.md).
 
+## 11 Dec 2026 (night): results analysis page, survey reworded, reflection made specific (branch `with_otto_intro`, nothing committed)
+
+Agreed with the user in a planning interview (the "grilling" skill) before anything was changed. `content/en/story/intro.yaml` has the user's own uncommitted edit: it was not touched and must be kept when anything is committed.
+
+- **Analysis page** (private artifact "Icarus Dilemma: results analysis", not in the repo): drop `runs_wide.csv` and `feedback.csv` from `npm run export -- --remote` onto it, or load simulated demo data. It shows the survey (disagree / neither / agree and averages), the decisions and endings, **what they said against what they did** (for A, B, C, E: the share of people who said they would resist and did not), and the written comments (keyword tags, filters, a full list). Everything is read in the browser. Checked with the demo data in the browser pane (no console errors); not checked with a real export, and the keyword tags are a rough aid only.
+- **Survey reworded** (`survey.yaml`, same ids and 1-5 scale): each item now says what the player *would do* in a situation like the game's, and "Agree" always means "I would resist" (S_A keep saying no to offers, S_B not let an AI use a dead friend's private messages, S_C check a claim before believing it, S_E end the conversation when it begs). No real data existed, so the old wording was replaced outright. Not validated by the research team. `stats.mjs`'s heading says what "agree" now means.
+- **Reflection** (`reflection.yaml`): the rows for A, B_allow, C, E and all twelve file rows now name what happens in the game (the four ads, the folders, the false memories and the apologies, the plea "die all over again", what is in Marta's chat, Bea's chat and the diary), and the "values" lines explain themselves. Each file now has its own text. New optional field `research` (type `ReflectionRow`, UI title `reflection_research`, shown for the top three rows): a one-line pointer to the team's bibliography (Fagone 2021, Hollanek and Nowaczyk-Basinska 2024, Harbinja et al. 2024, GDPR Recital 27, Law 58/2019 Art. 17, AI Act Art. 50). **These research lines are Claude's reading of the sources and are NOT checked: the research team must verify each one.** Only the rows that are likely to appear have a research line.
+- Checked: `npm run check` (no problems) and `tsc --noEmit` (no errors). Not checked: the reflection page in the running game; a full playthrough.
+- **Next:** research team checks the survey wording, the research lines and the new row texts; run a playthrough to see the reflection page; decide whether the tactics and "ending" sentences also need to be more specific.
+
 ## 11 Dec 2026 (evening): OTTO's website and introduction, a longer Beat Garden, new "believe" lines (branch `andre/main`)
 
 Agreed with the user in a planning interview (every change below was confirmed before it was made).

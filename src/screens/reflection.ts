@@ -42,6 +42,8 @@ export function showReflection(stage: HTMLElement, content: Content, state: Game
     section(ui('reflection_you'), list(top.map((r) => r.you)));
     section(ui('reflection_them'), list(top.map((r) => r.them)));
     section(ui('reflection_company'), list(top.map((r) => r.company)));
+    const research = top.map((r) => r.research).filter((x): x is string => Boolean(x));
+    if (research.length) section(ui('reflection_research'), list(research));
   }
   const happened = new Set([...Object.values(state.decisions), ...state.flags, state.closingScene ?? '']);
   const tactics = content.reflection.tactics.filter((t) => t.when.some((w) => happened.has(w)));
