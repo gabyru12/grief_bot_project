@@ -23,7 +23,7 @@ npm run stats -- --remote    # the results for the class discussion, as plain te
 
 ## Where things are
 
-- `content/en/disk/` holds the friend's laptop. Real folders and files appear as the in-game folders and files. "PDF" documents are written in Markdown as `name.pdf.md`. In a `.txt` file, a puzzle answer written `**like this**` is shown highlighted. An optional `_meta.yaml` in a folder sets special file properties.
+- `content/en/disk/` holds the friend's laptop. Real folders and files appear as the in-game folders and files. "PDF" documents are written in Markdown as `name.pdf.md`. An optional `_meta.yaml` in a folder sets special file properties.
 - `content/en/story/` holds the story: `dialogue.yaml` (thoughts, flashbacks, developers' messages), `decisions.yaml`, `ads.yaml`, `otto.yaml` (OTTO's chats), `objectives.yaml`, `triggers.yaml`, `survey.yaml`, `reflection.yaml` (the final page) and `captchas.yaml`. Each file starts with a comment explaining its format.
 - `content/en/ui.yaml` holds the interface words.
 - `content/settings.yaml` holds the data categories and the idle timer.

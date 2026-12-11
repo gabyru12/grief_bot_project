@@ -2,7 +2,7 @@
 
 What each working session did, newest first. Add an entry at the end of every session. Current state: [STATUS.md](STATUS.md). Everything left: [TODO.md](TODO.md).
 
-## 10 Dec 2026: the lecturer's feedback, captchas, theme D removed, ending 2 (branch `andre/main`, from `andre/conteudo-sexta`)
+## 10–11 Dec 2026: the lecturer's feedback, captchas, theme D removed, ending 2 (branch `andre/main`, from `andre/conteudo-sexta`)
 
 The branch is `andre/main`, not `andre`: Git cannot have a branch `andre` next to `andre/dados-sexta` (on GitHub too).
 
@@ -11,6 +11,8 @@ The branch is `andre/main`, not `andre`: Git cannot have a branch `andre` next t
 - **English only:** `Documents/School/Ensaio_memória_e_identidade.txt` is now `Essay_memory_and_identity.txt`, translated (nothing referred to it). The three photos with Portuguese names are replaced in part 4. "pastéis de nata" in `chat_export_2023.txt` stays: it is the name of a pastry, in an English sentence.
 - **No "voice":** the game has no audio of the friend, so three reflection lines now say "in their words", "a more convincing copy" and "their way of talking". The `voice` category in `content/settings.yaml` is never shown to the player: it is only the default category of audio files, and there are none.
 - **Names:** the portraits' author is recorded only in DESIGN §8.
+
+**Part 2, no puzzle-answer highlights:** the lecturer prefers players to read the texts ("reading also tells you who the person was"). Commit `1d8c6fc` is reverted: no `**…**` in the `.txt` files, no `<mark class="clue">`, and no checker rule for marked answers. The same commit had also brought the Shut down pulse CSS and the checker's description of `game_over`: both are kept, because the end message stays. Item 5 of the 10 Dec hand checklist no longer applies.
 
 ## 10 Dec 2026: content for Friday (branch `andre/conteudo-sexta`, from `andre/dados-sexta`; not committed)
 

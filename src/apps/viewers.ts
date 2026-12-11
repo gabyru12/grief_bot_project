@@ -1,7 +1,6 @@
 import { el, img } from '../dom';
 import type { DiskFile } from '../content/types';
 import type { Game } from '../game';
-import { escapeHtml, markClues } from '../engine/text';
 
 /** Opens a file in the matching viewer. Text, "PDF" documents, images, audio and video only. */
 export function openFileWindow(game: Game, file: DiskFile): void {
@@ -19,18 +18,14 @@ export function openFileWindow(game: Game, file: DiskFile): void {
   switch (file.kind) {
     case 'text': {
       content = el('div', `viewer-text${memory}`);
-      // Escaped first, so the file and the names typed by the player are shown as text; then the story tokens,
-      // the corrupted chats and the **clues** work on that escaped HTML.
-      let html = game.fill(escapeHtml(file.text ?? ''), { html: true });
+      let text = game.fill(file.text ?? '');
       // After everything is fed to OTTO, the chats answer back.
       if (corrupted && file.category === 'chats') {
-        const replies = [game.ui('corrupted_1'), game.ui('corrupted_2')].map(escapeHtml);
+        const replies = [game.ui('corrupted_1'), game.ui('corrupted_2')];
         let n = 0;
-        html = html.replace(/^([^:\n]{1,30}):.*$/gm, (_, who: string) => `${who}: ${replies[n++ % 2]}`);
+        text = text.replace(/^([^:\n]{1,30}):.*$/gm, (_, who: string) => `${who}: ${replies[n++ % 2]}`);
       }
-      const pre = el('pre');
-      pre.innerHTML = markClues(html);
-      content.append(pre);
+      content.append(el('pre', undefined, text));
       break;
     }
     case 'document': {

@@ -140,8 +140,6 @@ What you see is what the player sees. Supported file types:
 
 Media limits: MP3 for audio and MP4 (H.264 video, AAC audio) for video, at most about 10 MB per file.
 
-**Puzzle answers in `.txt` files** are written `**like this**` and shown with a quiet highlight (`<mark class="clue">`); the rest of the file is shown as plain text. A pair never spans lines. `npm run check` warns when a lock's code is not marked in any `.txt` file (a marked date `YYYY-MM-DD` also counts as `ddmm`, `mmdd` and the longer forms), and refuses a `find_evidence` passage that runs into a marked clue.
-
 Optional `_meta.yaml` inside any folder:
 
 ```yaml
