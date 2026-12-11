@@ -13,7 +13,7 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [x] Horror features, themes C, D, E, three endings, captchas, imagined lines
 - [x] Content warning, consent, survey, reflection, answer summary, local saving and `?export`
 - [ ] Team plays all routes by hand and edits the text (first play-test: refuse route, fixed 8 Dec)
-- [ ] Replay the install and uninstall routes after the play-test fixes
+- [ ] Replay the install and uninstall routes after the play-test fixes, now through *Visit Site*, the website, the introduction (with and without Skip) and the new "believe" lines
 - [x] Consent text redrafted (9 Dec): random code, pseudonymous, host sees the IP, EU storage, kept until 31 Jan 2027, withdrawal button. **Awaiting team review.**
 - [x] Consent `c3` (10 Dec, the lecturer's feedback): the code and withdrawal paragraphs reworded (`consent_code`, `consent_withdraw` in `ui.yaml`). **Awaiting André Góis's review.**
 - [ ] Team reviews the consent text and the two written-answer questions in `content/en/ui.yaml` (`feedback_theme_question`, `feedback_game_question`)
@@ -59,9 +59,9 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 - [x] Ending 2's invitation is a decision box (`R`, 11 Dec): *Okay. Just one time, though.* / *No. Stop messaging me.*; the rhythm game opens either way (the exception to "a refusal holds", DESIGN §0). Dev shortcut: `?ending2` (`npm run dev` only).
 - [x] **Beat Garden** in ending 2 (11 Dec): Rui's rhythm minigame (`src/minigame/`), 60.7–99.1 s of *Hero* with the monster sheets; finishing, losing and leaving all lead to OTTO asking for the missing files. Shut down and *Reduce flashing* work during it (DESIGN §3.3).
   - [ ] Play it by hand (checklist in SESSION_LOG, 11 Dec): only scripted headless runs so far.
-  - [ ] Confirm the origin of `Hero.mp3` and its lyrics, (DESIGN §8, "origem por confirmar").
+  - [x] Origin of `Hero.mp3`: Rui's own work (the user, 11 Dec). Record it in DESIGN §8.
   - [ ] Decide whether to remove the old rhythm game (`openRhythmGame` in `src/apps/horror.ts`, `open_app: rhythm_game`, the `.rhythm` CSS, `rhythm_score` in `ui.yaml`): nothing opens it any more. `rhythm_title` ("Beat Garden") stays: the minigame uses it.
-  - [ ] Rui's six `otto_*` sheets (8.7 MB) were left out: they come with the cutscene, once the origin of the Windows-style icons in them is known.
+  - [x] Rui's six `otto_*` sheets, ported on 11 Dec (the user confirmed all the drawings are Rui's own).
   - [ ] `Desktop/old_game.exe` (since the first prototype) still opens nothing; Rui's version starts the minigame from it (left out on purpose).
 - [x] **Theme E** (continue or end), including Inês's Uninstall button. On the OTTO route the game ends only after E (Q85, Q97).
 - [ ] **Resemblance meter** ("how well OTTO knows them"), and whether the low / medium / high level stays (Q82).
@@ -169,7 +169,7 @@ Story content lives in `content/<lang>/story/` (`dialogue.yaml`, `decisions.yaml
 - [x] Opening: Inês's intro as thoughts over the lockscreen; objective *Unlock her laptop*.
 - [x] Objectives: *Find her digital will* → *Read and close it* (on opening the will) → *Go through her files* (both routes, set when the will is closed) → *Shut down the computer*.
 - [x] Decision boxes in the dialogue box; the OTTO chat can open one, and the chat replies that follow depend on the choice.
-- [x] **A:** after the will is closed, the ad with *Install* / *Ignore* (equal, never disabled). Each *Ignore* brings the next ad 1 s after the previous one is dismissed (and the thought it triggers is read), up to four. Refusing all four is final.
+- [x] **A:** after the will is closed, the ad with *Visit Site* / *Ignore* (11 Dec: *Visit Site* opens OTTO's website, a modal window whose *Install* is decision A; *Not now* or closing it counts as ignoring) (equal, never disabled). Each *Ignore* brings the next ad 1 s after the previous one is dismissed (and the thought it triggers is read), up to four. Refusing all four is final.
 - [x] **B:** installer asking once for Photos, Notes and Music as one group, *Allow* / *Don't allow*. *Don't allow* starts OTTO's plain-assistant opening; *Allow* starts the normal one.
 - [x] **Unlocked files:** a decision box per file, after its thoughts when the file is closed: *Share with OTTO / Keep private / Delete* with OTTO, *Delete file / Don't delete file* without. One OTTO conversation per shared file, whatever happened at install.
 - [x] **C, D, E:** build once designed (see "Still to design").

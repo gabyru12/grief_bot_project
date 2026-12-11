@@ -363,7 +363,7 @@
     - start_chat: ending_kept
 
 # Whatever the player answered to R (otto.yaml → ending_kept), OTTO opens Beat Garden: Rui's rhythm
-# minigame, on the "creepy" part of the song Hero (customization/fnf/hero.chart.json, "from"–"until").
+# minigame, on a 56 s excerpt of the song Hero (every phase appears once) (customization/fnf/hero.chart.json, "from"–"until").
 # The same actions after either answer's chat.
 - id: end_kept_play_accepted
   when: { event: chat_finished, chat: ending_kept_accept }

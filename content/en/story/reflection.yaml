@@ -52,11 +52,11 @@ rows:
   C_believe:
     theme: "C"
     priority: 7
-    label: "You believed something false that OTTO told you."
+    label: "You believed something false that OTTO told you, and when you doubted it, OTTO invented a detail you could not check."
     values: "Transparency and fidelity"
     benefit: "It gave you what you wanted to hear."
     risk: "AI systems can state invented things with confidence (hallucination), and they can mix with what you really remember."
-    you: "You accepted comfort without checking it."
+    you: "You doubted, were given a new detail that nothing could confirm, and chose to trust it."
     them: "Their memory was now tied to things that did not happen."
     company: "It did not say that it could be wrong."
     question: "Would you want to be remembered for things you never said?"

@@ -41,3 +41,22 @@ portraits:
     normal: portraits/nonbinary_normal.png
     happy: portraits/nonbinary_happy.png
     annoyed: portraits/nonbinary_annoyed.png
+
+# OTTO's pictures for the introduction (Rui's drawings). Leave a pose out to use the built-in placeholder.
+#   back       OTTO seen from behind, full body (standing in the spotlight)
+#   idle       OTTO facing the player, full body
+#   celebrate  OTTO celebrating, full body
+#   portrait   OTTO's close-up, shoulders and head (like a video game dialogue portrait)
+otto_sprites:
+  back: sprites/otto_back.png
+  idle: sprites/otto_idle.png
+  celebrate: sprites/otto_celebrate.png
+  portrait: sprites/otto_portrait.png
+
+# Music and sound effects of the introduction (mp3, Rui's own work). Played by the steps in story/intro.yaml.
+music:
+  presentation: sfx/Presentation.mp3
+  speaking: sfx/Speaking.mp3
+sfx:
+  lights: sfx/Lights.mp3
+  confetti: sfx/Confetti.mp3

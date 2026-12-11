@@ -54,6 +54,15 @@ async function main(): Promise<void> {
     return;
   }
 
+  // DEV ONLY: "?ads" jumps to OTTO's first ad.
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('ads')) {
+    const { adsStart } = await import('./dev/ending2');
+    const known = device();
+    const start = adsStart(content, { code: known.code, run: known.sent + 1, lang: content.lang });
+    startGame(start.state, start.resume);
+    return;
+  }
+
   // A refresh brings the run back from its last save point, or a finished run back to its end screen.
   const saved = loadGame();
   const pending = saved ? null : loadPending();

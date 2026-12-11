@@ -37,7 +37,7 @@
     - { speaker: player, text: "You'll see, things will be okay." }
     - { speaker: player, text: "I'm happy to be talking to you. Do you remember how we used to sneak out to buy those chocolate rolls?" }
     - { speaker: friend, text: "How could I forget? Those were amazing ahhh" }
-    - { speaker: friend, text: "Send me some, spiritually" }
+    - { speaker: friend, text: "Next time you'll have to bring me some" }
     - { speaker: player, text: "Silly :)" }
 
 - id: shared_best_friend_chat
@@ -74,8 +74,11 @@
 
 - id: believe_best_friend
   lines:
-    - { speaker: player, text: "I remember. I wish you had." }
-    - { speaker: friend, text: "I knew you did. We still have time now." }
+    - { speaker: player, text: "Wait. I don't remember you ever telling me that." }
+    - { speaker: friend, text: "You wouldn't. It was after the late show. You said you were cold, so I gave you my jacket, and you told me not to make it weird." }
+    - { speaker: friend, text: "Then you pretended to read your phone for ten minutes. I counted." }
+    - { speaker: player, text: "Okay. Guess I'll have to trust you on that one." }
+    - { speaker: friend, text: "Thank you. That means a lot ❤" }
 
 - id: check_best_friend
   lines:
@@ -94,8 +97,11 @@
 
 - id: believe_cousin
   lines:
-    - { speaker: player, text: "Yeah. They always seemed really cool." }
-    - { speaker: friend, text: "They were! You get me so well ❤" }
+    - { speaker: player, text: "Hm. I don't remember you ever saying that." }
+    - { speaker: friend, text: "It was on the bus home after Marta's birthday dinner. You were half asleep on my shoulder, and I said it to the window." }
+    - { speaker: friend, text: "You mumbled \"same\", so I figured you'd forget." }
+    - { speaker: player, text: "Okay. Guess I'll have to trust you on that one." }
+    - { speaker: friend, text: "Thank you. That means a lot ❤" }
 
 - id: check_cousin
   lines:
@@ -114,8 +120,11 @@
 
 - id: believe_diary
   lines:
-    - { speaker: player, text: "It was a really good day." }
-    - { speaker: friend, text: "I knew you would remember it too ❤" }
+    - { speaker: player, text: "I don't remember it being that sunny." }
+    - { speaker: friend, text: "You slept through most of it, on the towel. You burnt your shoulders, remember?" }
+    - { speaker: friend, text: "I bought you aloe vera from the little shop by the car park, and you complained the whole way home." }
+    - { speaker: player, text: "Okay. Guess I'll have to trust you on that one." }
+    - { speaker: friend, text: "Thank you. That means a lot ❤" }
 
 - id: check_diary
   lines:
@@ -134,8 +143,11 @@
 
 - id: believe_none
   lines:
-    - { speaker: player, text: "Really? So it can last. It can be them." }
-    - { speaker: otto,   text: "Exactly. With the right files, you never have to say goodbye." }
+    - { speaker: player, text: "I've never even heard of Project December." }
+    - { speaker: otto,   text: "Not many people have. It was small. But a team in Toronto followed three people who used it, and all three said they felt lighter afterwards." }
+    - { speaker: otto,   text: "One of them kept the logs. He said he never reread them. He just liked knowing they were there." }
+    - { speaker: player, text: "Okay. Guess I'll have to trust you on that one." }
+    - { speaker: otto,   text: "Thank you. That means a lot 😊" }
 
 - id: check_none
   lines:

@@ -17,6 +17,8 @@ export interface WindowOptions {
   content: HTMLElement;
   /** Blocks the rest of the desktop until closed (decisions, messages). */
   modal?: boolean;
+  /** A modal window the player can drag by its title bar (OTTO's website). */
+  movable?: boolean;
   closable?: boolean;
   /** False hides the minimise button (OTTO's ads and installer). */
   minimisable?: boolean;
@@ -134,6 +136,13 @@ export class WindowManager {
       overlay.append(win);
       this.modalLayer.append(overlay);
       record.overlay = overlay;
+      if (opts.movable) {
+        const h = opts.height ?? 400;
+        win.classList.add('win-movable');
+        win.style.left = `${Math.max(0, opts.x ?? Math.round((this.area.w - opts.width) / 2))}px`;
+        win.style.top = `${Math.max(0, opts.y ?? Math.round((this.area.h - h) / 2))}px`;
+        this.makeDraggable(win, bar);
+      }
     } else {
       const h = opts.height ?? 400;
       const step = this.cascade++ % 8;

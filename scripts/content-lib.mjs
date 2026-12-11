@@ -66,6 +66,12 @@ const APPS = ['explorer', 'otto', 'otto_ad', 'rhythm_game'];
 const BUILT_IN_DECISIONS = { A: ['A_install', 'A_refuse'] };
 // The game itself asks E (OTTO's Uninstall button), so decisions.yaml must have it.
 const SOUNDS = ['chime', 'error', 'click', 'tap', 'glitch', 'drone', 'heartbeat'];
+// The steps of OTTO's introduction (story/intro.yaml). Timings live in the code; the order lives in the file.
+const INTRO_STEPS_ALONE = ['screen_off', 'lights_on', 'otto_turn', 'confetti', 'otto_exit', 'portrait_in', 'portrait_out', 'install_otto'];
+const INTRO_STEPS_WITH_VALUE = ['wait', 'music', 'wait_music', 'spotlight', 'pose', 'say', 'ask'];
+const MUSIC_TRACKS = ['presentation', 'speaking'];
+const SPOTLIGHTS = ['right', 'left', 'center'];
+const POSES = ['idle', 'celebrate'];
 const TOKEN_KEYS = ['name', 'they', 'them', 'their', 'theirs', 'themself', 'is', 'was', 'has'];
 const DIALOGUE_SPEAKERS = ['player', 'friend', 'otto', 'developers', 'imagined'];
 const MOODS = ['normal', 'happy', 'annoyed'];
@@ -173,6 +179,7 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
   const decisionList = await storyList('decisions.yaml');
   const ads = await storyList('ads.yaml');
   const ottoList = await storyList('otto.yaml');
+  const intro = (await storyList('intro.yaml'))[0];
   const objectiveList = await storyList('objectives.yaml');
   for (const old of ['chapters.yaml', 'chat.yaml']) {
     if (existsSync(path.join(CONTENT_DIR, lang, 'story', old))) {
@@ -212,7 +219,8 @@ async function buildLanguage(lang, { settings, theme, report, write }) {
     if (!reflection.rows?.[id]) report('warning', `content/${lang}/story/reflection.yaml`, `There is no reflection row for the option "${id}".`);
   }
 
-  const story = { triggers, dialogue, decisions, ads, otto, objectives };
+  const story = { triggers, dialogue, decisions, ads, otto, objectives, intro };
+  validateIntro(intro, `content/${lang}/story/intro.yaml`, theme, report);
   validateStory({ lang, disk, ...story, report });
   normaliseDialogue(dialogue);
   checkAllTokens({ lang, ui, disk, story: { ...story, lockscreen }, report });
@@ -319,6 +327,60 @@ async function walkDisk({ lang, absDir, relPath, disk, settings, report, write }
 }
 
 // ─── checks ─────────────────────────────────────────────────────────────────
+
+function validateIntro(scene, where, theme, report) {
+  if (!scene) {
+    report('error', where, 'The introduction is missing: the file needs one scene ("- id: otto_intro", "steps:", "questions:").');
+    return;
+  }
+  const questions = new Map();
+  for (const q of scene.questions ?? []) {
+    if (!q?.id || !q?.text) report('error', where, 'Every question needs an "id" and a "text".');
+    const opts = q?.options ?? [];
+    if (opts.length < 2 || opts.length > 4) report('error', where, `Question "${q?.id}" needs between 2 and 4 options.`);
+    const seen = new Set();
+    for (const o of opts) {
+      if (!o?.id || !o?.label) report('error', where, `Every option of "${q?.id}" needs an "id" and a "label".`);
+      if (seen.has(o?.id)) report('error', where, `The option id "${o?.id}" is used twice in question "${q?.id}".`);
+      seen.add(o?.id);
+    }
+    questions.set(q?.id, q);
+  }
+  if (!Array.isArray(scene.steps) || scene.steps.length === 0) {
+    report('error', where, 'The scene needs a "steps:" list.');
+    return;
+  }
+  let installs = false;
+  let hasPortraitIn = false;
+  for (const step of scene.steps) {
+    if (typeof step === 'string') {
+      if (!INTRO_STEPS_ALONE.includes(step)) report('error', where, `"${step}" is not a step that can stand alone. Allowed on their own: ${INTRO_STEPS_ALONE.join(', ')}.`);
+      if (step === 'install_otto') installs = true;
+      if (step === 'portrait_in') hasPortraitIn = true;
+      continue;
+    }
+    const keys = step && typeof step === 'object' ? Object.keys(step) : [];
+    if (keys.length !== 1) {
+      report('error', where, 'Each step line must contain exactly one step. Put each step on its own "- " line.');
+      continue;
+    }
+    const [name] = keys;
+    const value = step[name];
+    if (!INTRO_STEPS_WITH_VALUE.includes(name)) {
+      report('error', where, `"${name}" is not a known step. Known steps: ${[...INTRO_STEPS_ALONE, ...INTRO_STEPS_WITH_VALUE].join(', ')}.`);
+      continue;
+    }
+    if ((name === 'wait' || name === 'wait_music') && (typeof value !== 'number' || value < 0)) report('error', where, `"${name}" needs a number of seconds, e.g. "- ${name}: 2".`);
+    if (name === 'music' && !MUSIC_TRACKS.includes(value)) report('error', where, `"music" must be one of: ${MUSIC_TRACKS.join(', ')}.`);
+    if (name === 'music' && !theme?.music?.[value]) report('warning', where, `theme.yaml has no music file for "${value}", so that step is silent.`);
+    if (name === 'spotlight' && !SPOTLIGHTS.includes(value)) report('error', where, `"spotlight" must be one of: ${SPOTLIGHTS.join(', ')}.`);
+    if (name === 'pose' && !POSES.includes(value)) report('error', where, `"pose" must be one of: ${POSES.join(', ')}.`);
+    if (name === 'say' && (typeof value !== 'string' || !value.trim())) report('error', where, '"say" needs the text OTTO says, e.g. "- say: Hello!".');
+    if (name === 'ask' && !questions.has(value)) report('error', where, `"ask" points to the question "${value}", which is not in the scene's "questions:".`);
+  }
+  if (!installs) report('warning', where, 'The scene never reaches "install_otto".');
+  if (!hasPortraitIn) report('error', where, 'The scene needs a "portrait_in" step: the Skip button jumps to it.');
+}
 
 function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, objectives, report }) {
   const fileExists = (p) => typeof p === 'string' && disk[p.normalize('NFC')] !== undefined;
@@ -521,7 +583,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
   if (ads.length > MAX_ADS) report('error', story('ads.yaml'), `There are ${ads.length} ads; the game shows at most ${MAX_ADS}.`);
   for (const ad of ads) {
     const where = `${story('ads.yaml')} → "${ad?.id ?? '(no id)'}"`;
-    for (const key of ['text', 'install', 'ignore']) {
+    for (const key of ['text', 'visit', 'ignore']) {
       if (!ad?.[key]) report('error', where, `This ad has no "${key}".`);
     }
   }

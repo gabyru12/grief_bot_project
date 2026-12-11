@@ -33,3 +33,14 @@ export function ending2Start(content: Content, pronouns: string | null, session:
   // Resuming plays the E choice again: "end_kept" starts ending 2's chat.
   return { state, resume: { event: 'decision_made', decision: 'E', option: 'E_keep' } };
 }
+
+/** "?ads": a run that is about to see OTTO's first ad (a file was just decided, OTTO is not installed). */
+export function adsStart(content: Content, session: Session): { state: GameState; resume: GameEvent } {
+  const state = freshState({ player: { name: 'Sam', pronouns: 'they' }, friend: { name: 'Robin', pronouns: 'she' } }, session);
+  state.decisions.file_cousin_chat = 'F_cousin_private';
+  state.decisionsFirst.file_cousin_chat = 'F_cousin_private';
+  state.unlocked = ['lockscreen'];
+  state.objective = 'go_through_files';
+  void content;
+  return { state, resume: { event: 'decision_made', decision: 'file_cousin_chat', option: 'F_cousin_private' } };
+}

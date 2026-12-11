@@ -27,7 +27,7 @@
   title: "What do you do with OTTO?"
   options:
     - { id: E_keep,      label: "Keep OTTO" }
-    - { id: E_uninstall, label: "Uninstall anyway", consequence: "OTTO has been removed from this laptop." }
+    - { id: E_uninstall, label: "Uninstall", consequence: "OTTO has been removed from this laptop." }
 
 # Ending 2: the friend asks to play the rhythm game. Both options open it (a choice that is
 # not one, on purpose); the record shows who tried to refuse. PROPOSED title, for the story team.

@@ -21,7 +21,7 @@ npm run export -- --remote   # pseudonymised CSVs of the collected answers into 
 npm run stats -- --remote    # the results for the class discussion, as plain text (first runs only)
 ```
 
-Shortcuts for testing, in `npm run dev` only (the built site ignores them): `?ending2` (or `?ending2=he`, `=she`, `=they`) starts a run at the end of theme C with OTTO kept, just before ending 2; `?fnf` starts Beat Garden, the rhythm minigame, as soon as the laptop boots.
+Shortcuts for testing, in `npm run dev` only (the built site ignores them): `?ending2` (or `?ending2=he`, `=she`, `=they`) starts a run at the end of theme C with OTTO kept, just before ending 2; `?ads` starts a run just before OTTO's first ad (Visit Site → website → installer → introduction); `?skipintro` skips OTTO's introduction; `?fnf` starts Beat Garden, the rhythm minigame, as soon as the laptop boots.
 
 ## Where things are
 
