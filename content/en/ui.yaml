@@ -77,13 +77,13 @@ continue: "Continue"
 
 consent_title: "Research consent"
 # Which consent text the player agreed to, sent with the answers. Change it whenever the consent lines below change.
-consent_version: "c2"
+consent_version: "c3"
 # DRAFT, AWAITING TEAM REVIEW: not legal advice. Each line is one paragraph on the consent screen.
 consent_intro: "This game is part of a university project (MSc in AI). If you agree, at the end we save your survey answers, your choices in the game, the number of ads you ignored, how long you played, the ending, and the two optional written answers. You see exactly what is sent before it is sent."
-consent_code: "A random code is stored on this computer to link your replays. It is not your name and it is not made from your device. This makes your answers pseudonymous, not anonymous."
+consent_code: "A random code is saved in this browser so your replays count as one player. It is not your name and it is not made from your device."
 consent_not_saved: "We do not save names, pronouns, your IP address, device details or exact times. The hosting provider's own logs can see your IP address."
 consent_where: "The answers are stored in the European Union and kept until 31 January 2027. Then they are exported without the code, and the database is wiped."
-consent_withdraw: "At the end you can delete all your answers with the Withdraw button. This cannot be undone, and it is not possible if you lose your code or after the database is wiped."
+consent_withdraw: "At the end, the Withdraw button permanently deletes all the answers sent from this browser. It only works from this browser, as long as you don't clear its data, and only until the database is wiped on 31 January 2027."
 consent_free_text: "Please don't write names or personal details in the written answers: the team reads them."
 consent_age: "Choose Agree only if you are 18 or older. If you choose Don't agree, nothing is sent."
 agree: "Agree"

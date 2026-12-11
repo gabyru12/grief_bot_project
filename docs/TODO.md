@@ -15,6 +15,7 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [ ] Team plays all routes by hand and edits the text (first play-test: refuse route, fixed 8 Dec)
 - [ ] Replay the install and uninstall routes after the play-test fixes
 - [x] Consent text redrafted (9 Dec): random code, pseudonymous, host sees the IP, EU storage, kept until 31 Jan 2027, withdrawal button. **Awaiting team review.**
+- [x] Consent `c3` (10 Dec, the lecturer's feedback): the code and withdrawal paragraphs reworded (`consent_code`, `consent_withdraw` in `ui.yaml`). **Awaiting André Góis's review.**
 - [ ] Team reviews the consent text and the two written-answer questions in `content/en/ui.yaml` (`feedback_theme_question`, `feedback_game_question`)
 - [ ] Research team validates `content/en/story/reflection.yaml` and the survey
 - [ ] Play the new routes by hand (SESSION_LOG, 8 Dec, team script): finales, evidence guides, late install, refresh mid-finale
@@ -73,9 +74,9 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [ ] The diary puzzle's code and hint (today a placeholder: the Sintra trip date, `1908`).
 - [ ] Replace the placeholder puzzle answers and names chosen in step 2: the album *Paper Lanterns* (and the wrong guess *Blue Hours*), the pet *Biscoito*, the band *The Quiet Tides*, the cousin *Marta*, the best friend *Bea*, the rhythm game *Beat Garden*. Each answer lives in a `locked:` block (`_meta.yaml`, or the lock screen's in `story/objectives.yaml`) and in the file or photo that gives it away.
 - [ ] More of OTTO's minor comments for free exploration (today one: the playlist; the Sintra photo stays silent on purpose), as `file_opened` + `first: true` triggers.
-- [ ] Confirm the source and licence of Inês's images now in the game (`customization/lockscreen.jpg`, `customization/portraits/female_happy.png`). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
+- [ ] Confirm the source and licence of every image marked **to confirm** in DESIGN §8 (for example `customization/lockscreen.jpg`). The lock-screen photo looks like a real person's photo; DESIGN §8 asks for no real people and team-owned media.
 - [x] Friend portraits for flashbacks by pronoun and mood.
-- [x] `female_normal.png`, with new `female_happy.png` and `female_annoyed.png`, drawn by Inês (10 Dec, 736×1308 like the other sets)
+- [x] `female_normal.png`, with new `female_happy.png` and `female_annoyed.png`, (10 Dec, 736×1308 like the other sets; author in DESIGN §8)
 - [ ] Record the source and licence of the portraits
 - [ ] Flashback background pictures (the team will send them): put each in `customization/flashbacks/` and add `image: <file name>` to its entry in `story/dialogue.yaml`. Add each to the table in DESIGN §8 with its source and licence.
 - [ ] The confused thought after the will's wrong guess (`will_guess_wrong` in `story/dialogue.yaml`) is placeholder text: Inês's script has no line for it.
@@ -105,7 +106,7 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [x] Replace Exit with **Shut down** in the taskbar, always available and never disabled (with an OS-style "Shut down the computer?" confirmation). Before the main part ends: black screen, a developers' message ("You ended the game early, so nothing was saved"), wipe the local save, send nothing; the next visit starts anew. After it ends: black screen → the route's closing scene (chosen with `set_closing_scene` in triggers.yaml) → a placeholder end screen until the reflection (step 4). The lock screen has its own Shut down button.
 - [x] **Dialogue box** for the protagonist's thoughts, flashbacks (sepia tint, portrait chosen by pronoun, neutral silhouette as fallback), decision boxes and developers' messages ("From the developers", own colour).
 - [x] **Objective note** in the top-left corner.
-- [x] **Lockscreen**: the birthday photo with the date (Inês's `customization/lockscreen.jpg`, PIN 1026); the code unlocks the laptop (`lockscreen:` block in the `unlock_laptop` objective). The PIN box is not a password field, so browsers don't offer to save it.
+- [x] **Lockscreen**: the birthday photo with the date (`customization/lockscreen.jpg`, PIN 1026); the code unlocks the laptop (`lockscreen:` block in the `unlock_laptop` objective). The PIN box is not a password field, so browsers don't offer to save it.
 - [x] Lock screen laid out as in Inês's prototype (team feedback, 1 Dec): the photo is the wallpaper and the PIN box is in the middle, hiding the face (`photo_position`).
 - [x] Flashback background pictures: `image:` in a dialogue.yaml entry names a picture in `customization/flashbacks/`; checker validates it.
 

@@ -7,7 +7,7 @@ tactics:
   - { when: [A_install], text: "An offer aimed at what you miss, made while you were grieving." }
   - { when: [C_believe, C_check], text: "Something false, said as if it were certain." }
   - { when: [D_allow, D_never], text: "Messages and windows that arrived on their own." }
-  - { when: [otto_pleaded, otto_begged, closing_otto_kept], text: "Pleading, in their voice, when you tried to leave." }
+  - { when: [otto_pleaded, otto_begged, closing_otto_kept], text: "Pleading, in their words, when you tried to leave." }
 endings:
   closing_will_kept: "You refused OTTO and did what their will asked."
   closing_no_otto: "You refused OTTO."
@@ -44,7 +44,7 @@ rows:
     values: "Consent and source of data"
     benefit: "The imitation had more to work with and could sound closer to them."
     risk: "Material kept for other reasons was reused to speak in their name."
-    you: "You traded their privacy for a more convincing voice."
+    you: "You traded their privacy for a more convincing copy."
     them: "Files they never offered for this were used."
     company: "It made access to a whole group of folders a condition of using it."
     question: "Does being able to open a file mean being allowed to feed it to an AI?"
@@ -102,7 +102,7 @@ rows:
     risk: "With no end date or review, it can be hard to ever stop."
     you: "You chose to continue despite what you had seen."
     them: "The imitation of them carries on without their say."
-    company: "It pleaded, and used their voice to do it."
+    company: "It pleaded, and used their way of talking to do it."
     question: "Should a griefbot have an end date, and who sets it?"
   E_uninstall:
     theme: "E"

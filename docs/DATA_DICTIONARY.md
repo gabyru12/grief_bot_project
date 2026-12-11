@@ -24,7 +24,7 @@ What the research database stores, field by field, and where each value comes fr
 | `ads_ignored` | How many OTTO ads were ignored, 0–4. | `state.adsIgnored` (`src/apps/otto-setup.ts`, `story/ads.yaml`). |
 | `ending` | The closing scene played: `closing_will_kept`, `closing_no_otto`, `closing_otto_removed`, `closing_otto_kept` or `closing_otto_fed`. | `state.closingScene`, set by `set_closing_scene` in `story/triggers.yaml`; the names are the keys of `endings` in `story/reflection.yaml`. |
 | `app_version` | When the build that sent it was made: `YYYY.MM.DD.HHmm`, UTC (for example `2026.12.10.1645`). Records sent by builds before 10 Dec 2026 hold `1.0.0`. | `__APP_VERSION__`, set by `define` in `vite.config.ts` at build time. |
-| `consent_version` | Which consent text the player agreed to: `c2` is the text drafted on 9 Dec 2026. NULL if not known (consent given in a build before 10 Dec 2026). | `consent_version` in `content/en/ui.yaml`, stored with the consent answer (`icarus.pre.v1`) in `src/screens/pre.ts`. Change it whenever the consent text changes. |
+| `consent_version` | Which consent text the player agreed to: `c2` is the text drafted on 9 Dec 2026; `c3` (10 Dec 2026) rewords the paragraphs on the code and on withdrawal. NULL if not known (consent given in a build before 10 Dec 2026). | `consent_version` in `content/en/ui.yaml`, stored with the consent answer (`icarus.pre.v1`) in `src/screens/pre.ts`. Change it whenever the consent text changes. |
 
 ## `survey_answers`: the initial survey (first run only)
 

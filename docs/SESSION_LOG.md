@@ -2,12 +2,22 @@
 
 What each working session did, newest first. Add an entry at the end of every session. Current state: [STATUS.md](STATUS.md). Everything left: [TODO.md](TODO.md).
 
+## 10 Dec 2026: the lecturer's feedback, captchas, theme D removed, ending 2 (branch `andre/main`, from `andre/conteudo-sexta`)
+
+The branch is `andre/main`, not `andre`: Git cannot have a branch `andre` next to `andre/dados-sexta` (on GitHub too).
+
+**Part 1, texts (the lecturer's feedback):**
+- **Consent `c3`** (`ui.yaml`): `consent_code` and `consent_withdraw` reworded; `consent_version` is `c3` (the database accepts it: `shared/validate.js`). The new code paragraph no longer says "pseudonymous, not anonymous". **Awaiting André Góis's review.**
+- **English only:** `Documents/School/Ensaio_memória_e_identidade.txt` is now `Essay_memory_and_identity.txt`, translated (nothing referred to it). The three photos with Portuguese names are replaced in part 4. "pastéis de nata" in `chat_export_2023.txt` stays: it is the name of a pastry, in an English sentence.
+- **No "voice":** the game has no audio of the friend, so three reflection lines now say "in their words", "a more convincing copy" and "their way of talking". The `voice` category in `content/settings.yaml` is never shown to the player: it is only the default category of audio files, and there are none.
+- **Names:** the portraits' author is recorded only in DESIGN §8.
+
 ## 10 Dec 2026: content for Friday (branch `andre/conteudo-sexta`, from `andre/dados-sexta`; not committed)
 
 **Changed:**
 - **Puzzle answers highlighted:** in a `.txt` file, `**answer**` is shown as `<mark class="clue">` (a quiet teal tint; brown in the faded "memory" style, pink in the corrupted chats). The viewer now escapes the file first, then fills the story tokens (a typed name's `*` becomes `&#42;`, so it can't make a highlight), then corrupts the chats of ending 3 on that HTML. Marked: `Biscoito` (Notes/notes.txt), `The Quiet Tides` (chat_cousin.txt), the first `2023-08-19` (chat_export_2023.txt), the first `Paper Lanterns` (Music/playlist.txt). `npm run check` strips the marks before checking `find_evidence`, refuses a passage that runs into a mark (the game could not highlight it), and warns when a lock's code is marked nowhere (a marked ISO date counts as ddmm and the other short forms, so the diary's `1908` passes; the lock screen is not checked).
 - **End of the game:** `game_over` (`dialogue.yaml`) is now a thought of the protagonist (text by André, no `speaker`, so `player`); the checker's description of it was updated. While the objective is `shut_down`, the Shut down button pulses (`.shutdown-btn.cue`); with *Reduce flashing* it only has a steady highlight. `ended_early` is unchanged.
-- **Portraits:** Inês's `female_normal.png`, `female_happy.png` and `female_annoyed.png` (736×1308, transparent) replace the two old ones; `theme.yaml` → `she.normal` is the new normal one. The game's trim gives 412×786 px, the same box as the male and nonbinary sets (412×787).
+- **Portraits:** the new `female_normal.png`, `female_happy.png` and `female_annoyed.png` (736×1308, transparent) replace the two old ones; `theme.yaml` → `she.normal` is the new normal one. The game's trim gives 412×786 px, the same box as the male and nonbinary sets (412×787).
 - **`npm run stats -- --remote`** (or `--local [--persist-to dir]`): the results for the class, first runs only, as plain text. Counts with percentages and bars; with fewer than 5 participants only counts and a warning. The read-only query moved to `scripts/d1.mjs` (refuses anything but SELECT) and is shared with `npm run export`.
 - Docs: DESIGN (`**clue**` format, `game_over`, stats), README, STATUS, TODO.
 

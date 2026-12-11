@@ -468,8 +468,9 @@ Limits to know before adding it:
 | Asset | Source | Licence |
 |---|---|---|
 | Icons, OTTO logo, wallpaper, placeholder photos on the disk (`Photos/*.svg`, including the album photo) | drawn by Claude as SVG for this project | project-owned |
-| Lock-screen photo `customization/lockscreen.jpg`, portrait `customization/portraits/female_happy.png` | Inês's branch (`ines`, commit c69ee1e); original source not recorded | **to confirm**: the lock-screen photo looks like a real person's photo |
-| The other portraits in `customization/portraits/` (`female_annoyed`, `male_*`, `nonbinary_*`) | added by the team, 8 Dec 2026; author not recorded | **to confirm** |
+| Lock-screen photo `customization/lockscreen.jpg` | Inês's branch (`ines`, commit c69ee1e); original source not recorded | **to confirm**: it looks like a real person's photo |
+| Portraits `customization/portraits/female_normal.png`, `female_happy.png`, `female_annoyed.png` | drawn by Inês for this project (10 Dec 2026) | team-owned |
+| The other portraits in `customization/portraits/` (`male_*`, `nonbinary_*`) | added by the team, 8 Dec 2026; author not recorded | **to confirm** |
 | Sound effects | synthesised in code (Web Audio API) | project-owned |
 | Font | system fonts (nothing shipped) | n/a |
 | Photos, voice notes, video, story text | the team | team-owned; no real people |
