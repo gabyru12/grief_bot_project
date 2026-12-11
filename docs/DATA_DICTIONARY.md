@@ -61,4 +61,4 @@ Free text is sensitive: players are asked not to write names or personal details
 
 ## Export
 
-`npm run export -- --remote` writes `exports/runs_wide.csv` (one row per run: the run fields, `S_A`–`S_E`, one column per decision with the last option, and one `first_<decision>` column per decision with the first option), `survey_answers.csv`, `decisions.csv` (with `first_option_id`) and `feedback.csv`. `participant` is `participants.id`; replays share it and differ in `run`. Texts that begin with `=`, `+`, `-` or `@` get a leading apostrophe so a spreadsheet does not run them as formulas.
+`npm run export -- --remote` writes `exports/runs_wide.csv` (one row per run: the run fields, `S_A`, `S_B`, `S_C`, `S_E` (there is no `S_D`), one column per decision with the last option, and one `first_<decision>` column per decision with the first option), `survey_answers.csv`, `decisions.csv` (with `first_option_id`) and `feedback.csv`. `participant` is `participants.id`; replays share it and differ in `run`. Texts that begin with `=`, `+`, `-` or `@` get a leading apostrophe so a spreadsheet does not run them as formulas.

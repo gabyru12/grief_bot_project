@@ -34,7 +34,7 @@ There are **four themes** since 11 Dec 2026: theme D (*may OTTO message you when
 
 **Kept rules:** content warning with *Reduce flashing*; Shut down always works (OTTO begs once); invented data; consent before anything is saved; a calm reflection after every finished run, with no unsupported claims.
 
-**Flow:** content warning → consent → 5 survey questions → names → lock screen → will → ads → files and themes → *Shut down* → closing scene → reflection → "this is what will be sent" → session code.
+**Flow:** content warning → consent → 4 survey questions → names → lock screen → will → ads → files and themes → *Shut down* → closing scene → reflection → "this is what will be sent" → session code.
 
 Sections below that describe a realistic tone, guide rules, `reflection.csv` or Supabase are out of date: the reflection is in `story/reflection.yaml`, the survey in `story/survey.yaml`, the captchas in `story/captchas.yaml` (each has nine text `tiles`, or an `image` from `customization/captchas/` that the game cuts into the 3×3 squares, with no text and the grid in the image's proportions; any selection goes on, and *Cancel* keeps the diary private), and the database is Cloudflare D1 (`worker/`, `db/migrations/`; see §6).
 
@@ -81,7 +81,7 @@ ai_e_sociedade/
 │  │  │  ├─ otto.yaml         ← OTTO's chats: both openings (access given / refused), one conversation per file
 │  │  │  ├─ objectives.yaml   ← the objective note's texts
 │  │  │  └─ triggers.yaml     ← "when X happens, if Y, do Z"
-│  │  ├─ survey.yaml          ← the 5 pre-game questions + the plain screens' texts
+│  │  ├─ survey.yaml          ← the 4 pre-game questions + the plain screens' texts
 │  │  ├─ reflection.csv       ← the research table (choice → principle → perspectives → message)
 │  │  └─ ui.yaml              ← interface words: "Close", "Open", "Shut down", …
 │  ├─ pt/                     ← same structure; any missing text falls back to English (with a warning)
@@ -387,7 +387,7 @@ The same choices always produce the same reflection, as guide §16 requires.
 1. **Language:** English / Português.
 2. **Content warning:** death and grief; you'll be asked for a name and may invent one; names stay on your device; you can leave at any time; full screen recommended.
 3. **Research consent:** what is collected (§6.3), the provider and that it sees your IP address at network level, anonymity, withdrawal by code, an 18+ confirmation, and **Agree** / **Don't agree**. *Don't agree* ends without collecting anything.
-4. **Survey:** the 5 questions.
+4. **Survey:** the 4 questions.
 5. **Setup:** your name and pronouns, your friend's name and pronouns.
 
 Then the story starts on the laptop's **lockscreen**, with Inês's intro as the protagonist's thoughts in the dialogue box. There is no parents' note.

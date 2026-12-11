@@ -151,7 +151,7 @@ Everything in `content/` is placeholder until these arrive. Real texts can repla
 - [ ] Language screen: English / Português (today only `?lang=` in the URL).
 - [x] Content warning: death and grief; a name will be asked and may be invented; names stay on the device; leave at any time; full screen recommended.
 - [ ] Research consent: what is collected (DESIGN §6.3), that the provider sees the IP address, anonymity, withdrawal by code, 18+ confirmation, **Agree** / **Don't agree**. *Don't agree* ends without collecting anything.
-- [x] Survey: the 5 questions from `survey.yaml`, stored in a new `state.survey`.
+- [x] Survey: the questions from `survey.yaml` (5 then, 4 since theme D was removed), stored in a new `state.survey`.
 - [ ] Order: language → warning → consent → survey → names and pronouns → lockscreen.
 - [x] Replays skip consent and the survey and ask for names again.
 - [x] Remove the "this is a prototype" note from the setup screen (step 1 shortened it to "all story text is a placeholder").
