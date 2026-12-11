@@ -21,13 +21,15 @@ npm run export -- --remote   # pseudonymised CSVs of the collected answers into 
 npm run stats -- --remote    # the results for the class discussion, as plain text (first runs only)
 ```
 
+Shortcuts for testing, in `npm run dev` only (the built site ignores them): `?ending2` (or `?ending2=he`, `=she`, `=they`) starts a run at the end of theme C with OTTO kept, just before ending 2; `?fnf` starts Beat Garden, the rhythm minigame, as soon as the laptop boots.
+
 ## Where things are
 
 - `content/en/disk/` holds the friend's laptop. Real folders and files appear as the in-game folders and files. "PDF" documents are written in Markdown as `name.pdf.md`. An optional `_meta.yaml` in a folder sets special file properties.
 - `content/en/story/` holds the story: `dialogue.yaml` (thoughts, flashbacks, developers' messages), `decisions.yaml`, `ads.yaml`, `otto.yaml` (OTTO's chats), `objectives.yaml`, `triggers.yaml`, `survey.yaml`, `reflection.yaml` (the final page) and `captchas.yaml`. Each file starts with a comment explaining its format.
 - `content/en/ui.yaml` holds the interface words.
 - `content/settings.yaml` holds the data categories and the idle timer.
-- `customization/` holds the OS name, colours, icons, the OTTO logo, the lock-screen photo and the friend's flashback portraits (one per pronoun and mood). Flashback background pictures go in `customization/flashbacks/`: drop the image there and write `image: <file name>` in its entry in `content/en/story/dialogue.yaml`. Captcha pictures go in `customization/captchas/` (`image: <file name>` in `content/en/story/captchas.yaml`); the game cuts each one into the nine squares.
+- `customization/` holds the OS name, colours, icons, the OTTO logo, the lock-screen photo and the friend's flashback portraits (one per pronoun and mood). Flashback background pictures go in `customization/flashbacks/`: drop the image there and write `image: <file name>` in its entry in `content/en/story/dialogue.yaml`. Captcha pictures go in `customization/captchas/` (`image: <file name>` in `content/en/story/captchas.yaml`); the game cuts each one into the nine squares. Beat Garden, the rhythm minigame of ending 2 (Rui's), reads its song from `customization/fnf/` (`hero.chart.json`: the notes, the looks and the part played, `from`–`until`) and its sprite sheets from `customization/sprites/song_sprites/`.
 - `wrangler.jsonc`, `worker/`, `shared/` and `db/` save the answers on Cloudflare (the Worker is deployed; the database is set up with the steps below): see "The answers database" below and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 - `src/` holds the code. Writers and researchers never need to open it.
 

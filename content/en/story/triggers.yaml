@@ -8,11 +8,12 @@
 # Actions:    set_flag, set_objective, show_dialogue, open_app, open_file, close_app, notify,
 #             start_chat, ask_decision, delete_file, play_sound, wait, set_closing_scene,
 #             end_main_part, guess_code, glitch, run_captchas, corrupt_files
-# Also: events otto_removed, captchas_done, flag_set, all_fed and left_unfed; conditions
+# Also: events otto_removed, captchas_done, flag_set, all_fed, left_unfed and minigame_finished; conditions
 # chose / not_chose (a list of option ids).
 # Also actions: start_claim (the first conversation whose "chose" option was taken), accuse
 # (photos open with words over them), offer_missing (ending 2), panic (messages all over the
-# screen until Shut down) and shut_down_now (the laptop turns itself off).
+# screen until Shut down), shut_down_now (the laptop turns itself off) and play_minigame (Beat Garden,
+# the rhythm minigame: customization/fnf/<id>.chart.json; the next action waits until it ends).
 #
 # guess_code: the protagonist types a guess into a locked file's open password box and
 # submits it (a wrong guess counts as a wrong attempt). It waits for the dialogue box first.
@@ -24,6 +25,8 @@
 #   ad_ignored                      ad: 1, 2 or 3 (ignoring the last ad is decision A → A_refuse)
 #   decision_made                   decision, option (decision A: A_install or A_refuse, from the ads)
 #   chat_finished                   chat: the otto.yaml conversation that ended
+#   minigame_finished               game: the chart id; result: won or quit (lost and left counts as quit);
+#                                   rank, accuracy, misses (none of it is saved or sent)
 #
 # The game saves after each decision, each ad ignored and each puzzle solved. After a refresh
 # it plays that last event again, so put whatever follows a decision in its own
@@ -359,24 +362,29 @@
     - wait: 1
     - start_chat: ending_kept
 
-# Whatever the player answered to R (otto.yaml → ending_kept), the game opens: the same
-# actions after either answer's chat.
+# Whatever the player answered to R (otto.yaml → ending_kept), OTTO opens Beat Garden: Rui's rhythm
+# minigame, on the "creepy" part of the song Hero (customization/fnf/hero.chart.json, "from"–"until").
+# The same actions after either answer's chat.
 - id: end_kept_play_accepted
   when: { event: chat_finished, chat: ending_kept_accept }
   do:
+    - set_flag: beat_garden_opened
     - wait: 1
-    - open_app: rhythm_game
-    - wait: 8
-    - close_app: rhythm_game
-    - offer_missing
+    - play_minigame: hero
 
 - id: end_kept_play_refused
   when: { event: chat_finished, chat: ending_kept_refuse }
   do:
+    - set_flag: beat_garden_opened
     - wait: 1
-    - open_app: rhythm_game
-    - wait: 8
-    - close_app: rhythm_game
+    - play_minigame: hero
+
+# However the song ends (finished, lost and left, or left with Q; or stopped by a Shut down that was then
+# cancelled), OTTO asks for the missing files. Nothing of the minigame is recorded.
+- id: end_kept_after_game
+  when: { event: minigame_finished, game: hero }
+  if: { flag: beat_garden_opened }
+  do:
     - offer_missing
 
 - id: end_fed_after_all

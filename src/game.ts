@@ -21,6 +21,8 @@ import { guessCode, openCodePrompt } from './apps/code-prompt';
 import { openRhythmGame, runCaptchas } from './apps/horror';
 import { accuse, offerMissing, panic } from './apps/finale';
 import { glitch } from './os/glitch';
+import { loadChart, loadLyricsText } from './minigame/chart';
+import { OttoRhythm, type RhythmResult } from './minigame/rhythm';
 
 interface NotifyOptions {
   from?: 'otto' | 'friend' | 'system';
@@ -65,6 +67,11 @@ export class Game {
   private idleFired = false;
   private destroyed = false;
   private confirmingShutDown = false;
+  /** The Shut down question while it is on screen (a minigame stopped by it waits for the answer). */
+  private shutDownAsk: Promise<boolean> | null = null;
+  /** The rhythm minigame while it is playing (it covers the desktop, not the taskbar). */
+  private minigame: OttoRhythm | null = null;
+  private minigameLoading = false;
   private pleading = false;
   private pendingDecisions = new Map<string, Promise<string>>();
   private lockScreen: LockScreen | null = null;
@@ -136,6 +143,9 @@ export class Game {
         if (generation !== this.generation) return;
         this.chat.resume();
         if (resume) this.checkpoint(resume);
+        // Dev only: ?fnf (or ?fnf=<chart id>) starts the rhythm minigame straight away, for testing.
+        const test = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('fnf') : null;
+        if (test !== null) setTimeout(() => void this.playMinigame(test || 'hero'), 800);
       }, 500);
     }, 1400);
   }
@@ -426,6 +436,7 @@ export class Game {
     this.state.chat.active = null;
     this.wm.close('otto', true);
     this.wm.close('rhythm_game', true);
+    this.minigame?.stop();
     this.toastsEl.replaceChildren();
     this.stage.querySelector('.panic-layer')?.remove();
     this.setFlag('otto_removed');
@@ -551,19 +562,66 @@ export class Game {
     this.checkpoint(null);
   }
 
+  // ─── the rhythm minigame (Beat Garden, src/minigame/) ─────────────────────
+
+  /**
+   * Plays the rhythm minigame on customization/fnf/<id>.chart.json (only its "from"–"until" excerpt).
+   * It covers the desktop but not the taskbar. When it ends (song finished, lost and left, left with Q,
+   * or stopped by Shut down or by leaving the game), the flags "<id>_played" (and "<id>_won") are set and
+   * "minigame_finished" (game, result = won | quit, rank, accuracy, misses) plays for triggers.yaml.
+   * Nothing of it is sent. If it can't load, it counts as left, so the story goes on.
+   */
+  async playMinigame(id: string): Promise<void> {
+    if (this.minigame || this.minigameLoading || this.destroyed) return;
+    this.minigameLoading = true;
+    const generation = this.generation;
+    const gone = () => this.destroyed || generation !== this.generation;
+    // Dev only: Rui's tools ?fnfrecord, ?fnflyrics, ?fnfdebug and ?fnfstart=<seconds>.
+    const params = new URLSearchParams(import.meta.env.DEV ? window.location.search : '');
+    const record = params.has('fnfrecord');
+    const stamp = params.has('fnflyrics');
+    let result: RhythmResult = { result: 'quit', rank: '-', score: 0, accuracy: 0, misses: 0, maxCombo: 0 };
+    try {
+      const chart = await loadChart(id);
+      const lyricsStamp = stamp ? await loadLyricsText(id) : undefined;
+      if (stamp && !lyricsStamp?.length) throw new Error(`?fnflyrics needs customization/fnf/${id}.lyrics.txt (one line of the song per row)`);
+      if (this.shutDownAsk) await this.shutDownAsk; // Shut down was clicked while it loaded
+      if (!gone()) {
+        const debug = record || stamp || params.has('fnfdebug');
+        this.minigame = new OttoRhythm(this, chart, { record, debug, lyricsStamp, start: params.has('fnfdebug') ? Number(params.get('fnfstart')) || 0 : 0 });
+        this.minigameLoading = false;
+        result = await this.minigame.run();
+      }
+    } catch (err) {
+      console.error('[fnf] the minigame could not start', err);
+    }
+    this.minigame = null;
+    this.minigameLoading = false;
+    // Stopped by Shut down: nothing else may open behind the question, so wait for the answer.
+    if (this.shutDownAsk) await this.shutDownAsk;
+    if (gone() || record || stamp) return;
+    this.setFlag(`${id}_played`);
+    if (result.result === 'won') this.setFlag(`${id}_won`);
+    this.emit({ event: 'minigame_finished', game: id, result: result.result, rank: result.rank, accuracy: Math.round(result.accuracy), misses: result.misses });
+  }
+
   // ─── Shut down ────────────────────────────────────────────────────────────
 
   /** The taskbar's Shut down button: always available, never disabled. */
   async shutDown(): Promise<void> {
     if (this.confirmingShutDown || this.destroyed) return;
     this.confirmingShutDown = true;
+    // The minigame covers the desktop: its music, drawing and keys stop before the question is shown.
+    this.minigame?.stop();
     // OTTO begs once; the Shut down button in that same box always works.
     const beg = this.state.ottoInstalled && this.state.objective !== 'shut_down_now' && !this.state.flags.includes('otto_begged');
     if (beg) {
       this.state.flags.push('otto_begged');
       playSound('heartbeat');
     }
-    const yes = await this.confirm(this.ui('shut_down_title'), this.ui(beg ? 'shut_down_beg' : 'shut_down_text'), this.ui('shut_down'), this.ui('cancel'));
+    this.shutDownAsk = this.confirm(this.ui('shut_down_title'), this.ui(beg ? 'shut_down_beg' : 'shut_down_text'), this.ui('shut_down'), this.ui('cancel'));
+    const yes = await this.shutDownAsk;
+    this.shutDownAsk = null;
     this.confirmingShutDown = false;
     if (yes && !this.destroyed) this.hooks.onShutDown();
   }
@@ -644,6 +702,9 @@ export class Game {
           case 'offer_missing':
             await offerMissing(this);
             break;
+          case 'play_minigame':
+            await this.playMinigame(String(value));
+            break;
           case 'panic':
             this.markMainPartOver(); // Shut down now ends the game instead of leaving it
             panic(this, value as string[]);
@@ -674,7 +735,7 @@ export class Game {
 
   /** After a while with no clicks or keys: the "idle" event, and the objective's hint as a thought. */
   private checkIdle(): void {
-    if (this.dialogue.busy || this.wm.hasModal()) {
+    if (this.dialogue.busy || this.wm.hasModal() || this.minigame) {
       this.lastActivity = Date.now();
       return;
     }
@@ -693,6 +754,7 @@ export class Game {
   destroy(): void {
     this.destroyed = true;
     this.generation++;
+    this.minigame?.stop();
     for (const t of this.timers) clearInterval(t);
     this.stage.removeEventListener('pointerdown', this.onActivity);
     window.removeEventListener('keydown', this.onActivity);

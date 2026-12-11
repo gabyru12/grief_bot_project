@@ -10,7 +10,7 @@
 // Problems are reported in plain English. Errors stop "npm run build"; warnings don't.
 
 import fs from 'node:fs/promises';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load as parseYaml } from 'js-yaml';
@@ -21,6 +21,8 @@ const CUSTOM_DIR = path.join(ROOT, 'customization');
 // Flashback background images: a dialogue.yaml entry names one with "image: <file name>".
 const FLASHBACK_DIR = 'flashbacks';
 const CAPTCHA_DIR = 'captchas';
+// The rhythm minigame's songs: <id>.chart.json (notes, look, excerpt) and its mp3 (Rui's, src/minigame/).
+const CHART_DIR = 'fnf';
 const IMAGE_FILE = /\.(jpe?g|png|webp|svg)$/i;
 const OUT_DIR = path.join(ROOT, 'public', 'generated');
 
@@ -48,13 +50,13 @@ const DEFAULT_CATEGORY = {
 const EVENTS = [
   'game_started', 'file_opened', 'window_closed', 'idle', 'decision_made', 'puzzle_opened',
   'puzzle_solved', 'ad_ignored', 'otto_installed', 'chat_finished', 'otto_removed', 'captchas_done',
-  'flag_set', 'all_fed', 'left_unfed',
+  'flag_set', 'all_fed', 'left_unfed', 'minigame_finished',
 ];
 const ACTIONS = [
   'set_flag', 'set_objective', 'show_dialogue', 'open_app', 'open_file', 'close_app', 'notify',
   'start_chat', 'ask_decision', 'delete_file', 'play_sound', 'wait', 'set_closing_scene', 'end_main_part',
   'guess_code', 'glitch', 'run_captchas', 'corrupt_files',
-  'start_claim', 'accuse', 'offer_missing', 'panic', 'shut_down_now',
+  'start_claim', 'accuse', 'offer_missing', 'panic', 'shut_down_now', 'play_minigame',
 ];
 const ACTIONS_WITHOUT_VALUE = ['end_main_part', 'run_captchas', 'corrupt_files', 'offer_missing', 'shut_down_now'];
 const CONDITIONS = ['flag', 'not_flag', 'decision', 'otto_installed', 'objective', 'files_decided', 'chat_idle', 'main_part_over', 'chose', 'not_chose'];
@@ -326,6 +328,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
   const optionsOf = (d) => [...(d?.options ?? []), ...(d?.if_otto ?? []), ...(d?.if_no_otto ?? [])];
   const allOptionIds = new Set(Object.values(allDecisions).flatMap((d) => optionsOf(d).map((o) => o?.id)));
   const lockedFile = (p) => typeof p === 'string' && Boolean(disk[p.normalize('NFC')]?.locked);
+  const chartsChecked = new Set();
 
   const checkAction = (action, where) => {
     if (typeof action === 'string') {
@@ -404,6 +407,10 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
       case 'play_sound':
         if (!SOUNDS.includes(value)) report('warning', where, `"play_sound" knows these sounds: ${SOUNDS.join(', ')}.`);
         break;
+      case 'play_minigame':
+        if (!chartsChecked.has(value)) checkChart(value, where, report); // each chart once
+        chartsChecked.add(value);
+        break;
       default:
         break;
     }
@@ -446,6 +453,7 @@ function validateStory({ lang, disk, triggers, dialogue, decisions, ads, otto, o
       if (when.option !== undefined && !allOptionIds.has(when.option)) report('error', where, `"when → option" is "${when.option}", which is not an option in decisions.yaml.`);
       if (when.objective !== undefined && !objectives[when.objective]) report('error', where, `"when → objective" is "${when.objective}", which is not in objectives.yaml.`);
       if (when.chat !== undefined && !otto[when.chat]) report('error', where, `"when → chat" is "${when.chat}", which is not in otto.yaml.`);
+      if (when.game !== undefined && !existsSync(path.join(CUSTOM_DIR, CHART_DIR, `${when.game}.chart.json`))) report('error', where, `"when → game" is "${when.game}", but customization/${CHART_DIR}/${when.game}.chart.json does not exist.`);
     }
     if (t?.if !== undefined) checkCondition(t.if, where);
     if (!Array.isArray(t?.do) || t.do.length === 0) {
@@ -642,6 +650,39 @@ function checkFlashbackImage(image, where, report, folder = FLASHBACK_DIR, examp
     report('error', where, `"image" is "${name}", which is not a .jpg, .png, .webp or .svg image.`);
   } else if (!available.includes(name)) {
     report('error', where, `"image" is "${name}", but there is no such file in customization/${folder}/ (capital letters count). ${list}`);
+  }
+}
+
+/**
+ * "play_minigame: <id>": customization/fnf/<id>.chart.json must exist and be valid JSON, with its mp3,
+ * some notes, and (optional) an excerpt "from" … "until" in seconds that has notes in it.
+ */
+function checkChart(id, where, report) {
+  const file = `${CHART_DIR}/${id}.chart.json`;
+  if (typeof id !== 'string' || !id || !existsSync(path.join(CUSTOM_DIR, file))) {
+    report('error', where, `"play_minigame" points to "${id}", but customization/${file} does not exist.`);
+    return;
+  }
+  let chart;
+  try {
+    chart = JSON.parse(readFileSync(path.join(CUSTOM_DIR, file), 'utf8'));
+  } catch (err) {
+    report('error', `customization/${file}`, `This is not valid JSON: ${err.message}`);
+    return;
+  }
+  const here = `customization/${file}`;
+  const audio = chart.audio ?? `${CHART_DIR}/${id}.mp3`;
+  if (!existsSync(path.join(CUSTOM_DIR, audio))) report('error', here, `"audio" is "${audio}", but that file does not exist in customization/ (capital letters count).`);
+  const notes = (Array.isArray(chart.notes) ? chart.notes : []).filter((n) => Number.isFinite(n?.t) && [0, 1, 2, 3].includes(n?.lane));
+  if (!notes.length) report('error', here, '"notes" needs at least one note, e.g. { "t": 1.5, "lane": 0 } (t in seconds, lane 0–3).');
+  const { from, until } = chart;
+  if (from === undefined && until === undefined) return;
+  if (!Number.isFinite(from) || !Number.isFinite(until) || from < 0 || until <= from) {
+    report('error', here, '"from" and "until" (the part of the song that is played) must both be numbers of seconds, with "until" after "from".');
+  } else if (Number.isFinite(chart.duration) && until > chart.duration) {
+    report('error', here, `"until" is ${until} s, but the song lasts ${chart.duration} s ("duration").`);
+  } else if (!notes.some((n) => n.t >= from && n.t < until)) {
+    report('error', here, `There are no notes between "from" (${from} s) and "until" (${until} s).`);
   }
 }
 

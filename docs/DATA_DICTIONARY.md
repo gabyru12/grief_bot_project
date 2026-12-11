@@ -47,7 +47,7 @@ Replays skip the survey, so only `run = 1` has these rows.
 
 Option ids by decision: `A_install`, `A_refuse`; `B_allow`; `C_believe`, `C_check`; `E_keep`, `E_uninstall`; `R_accept`, `R_refuse`; for each file, `F_<file>_share`, `_private`, `_delete` (with OTTO) and `_keep`, `_delete` (without OTTO), where `<file>` is `cousin`, `bestfriend` or `diary`.
 
-**`R` is not a real choice.** In ending 2 the friend asks to play the rhythm game, and **both options open it** (on purpose: a choice that is not one). So `R` does not say whether the player played; it measures who **tried** to refuse (`R_refuse`). Only players who reach ending 2's invitation have an `R` row (added 11 Dec 2026, no migration).
+**`R` is not a real choice.** In ending 2 the friend asks to play the rhythm game, and **both options open it** (on purpose: a choice that is not one). So `R` does not say whether the player played; it measures who **tried** to refuse (`R_refuse`). Only players who reach ending 2's invitation have an `R` row (added 11 Dec 2026, no migration). The game that opens (*Beat Garden*, Rui's rhythm minigame) sends nothing: not its score, not whether it was finished, lost or left.
 
 ## `feedback`: the two optional written answers
 

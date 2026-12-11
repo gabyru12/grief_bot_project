@@ -181,10 +181,15 @@ export interface Settings {
   idle_seconds: number;
 }
 
+/** OTTO's poses in Rui's drawings (src/cutscene/otto-sprite.ts; the minigame uses "idle" if a sheet is missing). */
+export type OttoPose = 'back' | 'idle' | 'celebrate' | 'portrait';
+
 export interface Theme {
   os_name: string;
   otto_name: string;
   otto_logo: string;
+  /** Optional pictures for OTTO's poses; a missing pose uses the built-in placeholder drawing. */
+  otto_sprites?: Partial<Record<OttoPose, string>>;
   colors: Record<string, string>;
   icons: Record<string, string>;
   portraits: Partial<Record<Pronouns, Partial<Record<Mood, string>>>> & { silhouette: string };

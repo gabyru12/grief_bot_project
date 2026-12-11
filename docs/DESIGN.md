@@ -26,7 +26,7 @@ A short **horror** game. The player has the old laptop of a close friend who die
 
 There are **four themes** since 11 Dec 2026: theme D (*may OTTO message you whenever it likes?*) and its survey question were removed by the story team, so C leads straight to E. The letters are kept, so there is no D.
 
-**Endings:** (1) OTTO refused or removed: silence; if never installed and every locked file was deleted, the protagonist's closing thoughts. (2) kept, something held back: OTTO invites you to the rhythm game (decision R: *Okay. Just one time, though.* / *No. Stop messaging me.*; the game opens either way), then asks for the missing files; refusing (or having deleted one) starts a panic until you shut down. (3) every locked file fed: OTTO's speech, photos and accusations, and the laptop shuts itself down. After a refusal OTTO sends nothing, apart from the later ads.
+**Endings:** (1) OTTO refused or removed: silence; if never installed and every locked file was deleted, the protagonist's closing thoughts. (2) kept, something held back: OTTO invites you to the rhythm game (decision R: *Okay. Just one time, though.* / *No. Stop messaging me.*; the game opens either way: *Beat Garden*, Rui's rhythm minigame, about 40 s of the song *Hero* with a monster in the friend's place; finishing, losing and leaving all go on), then asks for the missing files; refusing (or having deleted one) starts a panic until you shut down. (3) every locked file fed: OTTO's speech, photos and accusations, and the laptop shuts itself down. After a refusal OTTO sends nothing, apart from the later ads.
 
 **Reflection:** every choice is listed and compared with the survey; the three highest-priority choices give the values and points of view; only the tactics the player met are shown.
 
@@ -89,7 +89,9 @@ ai_e_sociedade/
 ├─ customization/             ← look and branding, no code
 │  ├─ theme.yaml              ← colours, OS name, wallpaper, system texts
 │  ├─ logo-otto.svg, wallpaper.jpg
-│  └─ icons/                  ← folder.svg, text.svg, pdf.svg, image.svg, audio.svg, video.svg, …
+│  ├─ icons/                  ← folder.svg, text.svg, pdf.svg, image.svg, audio.svg, video.svg, …
+│  ├─ fnf/                    ← Beat Garden's song: hero.chart.json (notes, look, the excerpt played), Hero.mp3, hero.lrc (lyrics)
+│  └─ sprites/song_sprites/   ← Beat Garden's sprite sheets: monster_female / _male / _binary.png
 ├─ src/
 │  ├─ main.ts
 │  ├─ preflow/                ← plain screens before the laptop: language, warning, consent, survey, setup
@@ -98,6 +100,8 @@ ai_e_sociedade/
 │  ├─ apps/                   ← explorer, text / document / image / audio / video viewers, code prompt for locked files,
 │  │                             otto-ad, otto-installer, otto-chat, decision box
 │  ├─ engine/                 ← state, event bus, trigger runner, actions, save/resume, text tokens
+│  ├─ minigame/               ← Beat Garden, Rui's rhythm minigame (chart.ts reads a song, rhythm.ts plays it)
+│  ├─ cutscene/otto-sprite.ts ← OTTO's placeholder drawing (shown if a sprite sheet is missing)
 │  ├─ otto/                   ← resemblance level, ResponseProvider (scripted now, model later — §7)
 │  ├─ reflection/             ← composes the reflection from reflection.csv + state
 │  └─ data/                   ← session code, payload, adapters (local, database), withdrawal screen
@@ -196,17 +200,19 @@ The last form, `{friend: … | … | …}`, works for any sentence and is the ma
 
 There are no chapters: triggers depend on events, flags and decisions only.
 
-**Events:** `game_started` (a new run begins), `file_opened` (carries `file`, and `first: true` the first time that file is opened), `window_closed`, `idle` (carries the current `objective`), `decision_made` (`decision`, `option`), `puzzle_opened` (a password box opened) and `puzzle_solved` (both carry `puzzle: lockscreen`, or `file` for a locked file), `ad_ignored` (`ad: 1`–`3`), `otto_installed`, `chat_finished` (an OTTO conversation ended; `when: { event: chat_finished, chat: … }`).
+**Events:** `game_started` (a new run begins), `file_opened` (carries `file`, and `first: true` the first time that file is opened), `window_closed`, `idle` (carries the current `objective`), `decision_made` (`decision`, `option`), `puzzle_opened` (a password box opened) and `puzzle_solved` (both carry `puzzle: lockscreen`, or `file` for a locked file), `ad_ignored` (`ad: 1`–`3`), `otto_installed`, `chat_finished` (an OTTO conversation ended; `when: { event: chat_finished, chat: … }`), `minigame_finished` (Beat Garden ended: `game` (the chart id), `result` `won` or `quit`, `rank`, `accuracy`, `misses`; none of it is saved or sent).
 
 **Decision A** is not in `decisions.yaml`: the ads decide it. Its options are `A_install` (any ad's *Install*) and `A_refuse` (the last ad ignored); both arrive as `decision_made`. The planned `ads_refused` event was dropped for `decision_made` → `A_refuse`.
 
 **Conditions (`if`):** `flag` / `not_flag`, `decision` (e.g. `{ decision: A, is: A_install }`), `otto_installed`, `objective`, `files_decided` (every decision with a `file:` has been taken), `chat_idle` (OTTO isn't playing or waiting to play a conversation), `main_part_over`. The last four are `true` / `false`.
 
-**Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app` (`explorer`, `otto`, `otto_ad`), `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `set_closing_scene` (the dialogue entry played after Shut down at the end), `end_main_part` (shows the developers' message and the *Shut down* objective), `guess_code` (`{ file, code }`: once the dialogue box is free, the protagonist types `code` into that locked file's open password box and submits it; a wrong guess counts as a wrong attempt; used for the will's wrong album guess).
+**Actions (`do`):** `set_flag`, `set_objective`, `show_dialogue`, `open_app` (`explorer`, `otto`, `otto_ad`), `open_file`, `close_app`, `notify`, `start_chat`, `ask_decision`, `delete_file`, `play_sound`, `wait`, `set_closing_scene` (the dialogue entry played after Shut down at the end), `end_main_part` (shows the developers' message and the *Shut down* objective), `guess_code` (`{ file, code }`: once the dialogue box is free, the protagonist types `code` into that locked file's open password box and submits it; a wrong guess counts as a wrong attempt; used for the will's wrong album guess), `play_minigame` (`hero`: Beat Garden on `customization/fnf/hero.chart.json`; the next action waits until it ends).
 
 The checker (`scripts/content-lib.mjs`) only accepts the words listed there (`EVENTS`, `ACTIONS`, `CONDITIONS`, `APPS`).
 
 **Saving and triggers:** the game saves when a run starts and at each decision, each ad ignored and each puzzle solved. After a refresh it restores that save and plays its event again (`game_started`, `decision_made`, `ad_ignored`, `puzzle_solved`), so the triggers that follow it run again (and the next ad, or the installer, comes back). Actions written *after* an `ask_decision` in the same `do:` list are not replayed; put them in a `decision_made` trigger (the checker warns).
+
+**Beat Garden** (`play_minigame`, ending 2) is Rui's rhythm minigame (`src/minigame/`), ported on 11 Dec 2026. A song is `customization/fnf/<id>.chart.json`: its notes (`t` in seconds, `lane` 0–3, `len` for a held note), its looks (phases and the events that switch them), its settings, and an optional excerpt `from` … `until` (seconds); the game plays only 60.7–99.1 s of *Hero* (the monster part, 96 notes, about 40 s with a 2.5 s lead-in). Arrow keys or A S W D; Esc pauses (Q leaves); losing offers R (again) or Q (leave). It covers the desktop but not the taskbar, so Shut down always works: it stops the song, the drawing and the captured keys before asking, and if the player cancels, the story goes on after the question. With *Reduce flashing* there is no flash, glitch, static, shake or beat pulse. In `npm run dev` only: `?fnf` starts it when the laptop boots; `?fnfdebug` (with `&fnfstart=<seconds>`), `?fnfrecord` and `?fnflyrics` are Rui's tools (the last needs a `hero.lyrics.txt`, which is not in the repo).
 
 That small vocabulary covers the story. Anything bigger (lockscreen, password boxes, ads, installer, reflection) is coded, but all its text still comes from the content files. The coded part: each *Ignore* brings the next ad 1 s after the dialogue box is free; *Install* opens the installer, which asks decision `B` once in the dialogue box; either answer installs OTTO (`otto_installed`), and triggers pick the opening conversation from `B`.
 
@@ -474,7 +480,10 @@ Limits to know before adding it:
 | The other portraits in `customization/portraits/` (`male_*`, `nonbinary_*`) | added by the team, 8 Dec 2026; author not recorded | **to confirm** |
 | Captcha `customization/captchas/goya.jpg` | *Saturn Devouring His Son*, Francisco de Goya (1819–1823) | public domain |
 | Captcha `customization/captchas/lamb.jpg` | sent by Inês; it looks like Francisco de Zurbarán's *Agnus Dei* (17th century) | **to confirm** with Inês (public domain if it is the Zurbarán) |
-| Sound effects | synthesised in code (Web Audio API) | project-owned |
+| Beat Garden's sprite sheets `customization/sprites/song_sprites/monster_female.png`, `monster_male.png`, `monster_binary.png` | drawn by Rui for this project | team-owned |
+| Beat Garden's song `customization/fnf/Hero.mp3` (*Hero*) and its lyrics `hero.lrc` | brought by Rui; origin not recorded | **origem por confirmar** (it may be a commercial song) |
+| Beat Garden's chart `customization/fnf/hero.chart.json` | made by Rui (his `fnf-to-chart` tool, not in this repo, writes the draft); the excerpt fields `from` / `until` added on 11 Dec 2026 | team-owned |
+| Sound effects (including Beat Garden's miss thud) | synthesised in code (Web Audio API) | project-owned |
 | Font | system fonts (nothing shipped) | n/a |
 | Photos, voice notes, video, story text | the team | team-owned; no real people |
 

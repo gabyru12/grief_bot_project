@@ -57,6 +57,12 @@ From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.
 - [x] **Theme C** (identity and memories): a separate OTTO conversation, still to be thought out (Q83).
 - [x] **Theme D** (OTTO acting on its own), including Inês's rhythm-game idea, which depends on it (Q84). **Removed on 11 Dec** (the story team's decision), with its survey question `S_D`: C leads straight to E.
 - [x] Ending 2's invitation is a decision box (`R`, 11 Dec): *Okay. Just one time, though.* / *No. Stop messaging me.*; the rhythm game opens either way (the exception to "a refusal holds", DESIGN §0). Dev shortcut: `?ending2` (`npm run dev` only).
+- [x] **Beat Garden** in ending 2 (11 Dec): Rui's rhythm minigame (`src/minigame/`), 60.7–99.1 s of *Hero* with the monster sheets; finishing, losing and leaving all lead to OTTO asking for the missing files. Shut down and *Reduce flashing* work during it (DESIGN §3.3).
+  - [ ] Play it by hand (checklist in SESSION_LOG, 11 Dec): only scripted headless runs so far.
+  - [ ] Confirm the origin of `Hero.mp3` and its lyrics, (DESIGN §8, "origem por confirmar").
+  - [ ] Decide whether to remove the old rhythm game (`openRhythmGame` in `src/apps/horror.ts`, `open_app: rhythm_game`, the `.rhythm` CSS, `rhythm_score` in `ui.yaml`): nothing opens it any more. `rhythm_title` ("Beat Garden") stays: the minigame uses it.
+  - [ ] Rui's six `otto_*` sheets (8.7 MB) were left out: they come with the cutscene, once the origin of the Windows-style icons in them is known.
+  - [ ] `Desktop/old_game.exe` (since the first prototype) still opens nothing; Rui's version starts the minigame from it (left out on purpose).
 - [x] **Theme E** (continue or end), including Inês's Uninstall button. On the OTTO route the game ends only after E (Q85, Q97).
 - [ ] **Resemblance meter** ("how well OTTO knows them"), and whether the low / medium / high level stays (Q82).
 - [x] **What is saved and sent** to the database: ads ignored, each file's fate, and so on (Q92). This also fixes the reflection's action ids and DESIGN §4.1 and §6.3.
