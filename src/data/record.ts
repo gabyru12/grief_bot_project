@@ -165,10 +165,10 @@ export function clearPending(): void {
 
 // ─── the server ─────────────────────────────────────────────────────────────
 
-/** POSTs to our own API. The reply's body, or null if there is no answer from our server. */
+/** POSTs to our own API (on another site in the itch.io build). The reply's body, or null if there is no answer from our server. */
 async function post(path: string, body: unknown): Promise<{ ok?: boolean; deleted?: boolean } | null> {
   try {
-    const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await fetch(`${__API_BASE__}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     // The static dev server answers unknown paths with the page itself, so check for our own reply.
     const reply = (await res.json()) as { ok?: boolean; deleted?: boolean };
     return res.ok && reply?.ok === true ? reply : null;

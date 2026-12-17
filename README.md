@@ -33,6 +33,16 @@ Shortcuts for testing, in `npm run dev` only (the built site ignores them): `?en
 - `wrangler.jsonc`, `worker/`, `shared/` and `db/` save the answers on Cloudflare (the Worker is deployed; the database is set up with the steps below): see "The answers database" below and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 - `src/` holds the code. Writers and researchers never need to open it.
 
+## The itch.io version
+
+itch.io serves the game from its own address, so this build sends the answers to the Cloudflare site. The Worker accepts requests from itch.io's two game addresses only (`worker/index.js`).
+
+1. Put the site's address in a file `.env.itch` (git-ignored): `ITCH_API_URL=https://your-site`
+2. `npm run build:itch` (builds into `dist-itch/`).
+3. Zip the **contents** of `dist-itch/`, so that `index.html` is at the top of the ZIP.
+4. The Worker must already be deployed with these changes and the migrations applied, or nothing can be sent.
+5. On itch.io: kind of project **HTML**, upload the ZIP, tick "This file will be played in the browser", size 1280×720, fullscreen button on. Keep it a draft until a test run has been sent, checked in the database and withdrawn.
+
 ## The answers database (Cloudflare D1)
 
 Players' answers go to a Cloudflare **D1** database through a small Worker (`worker/index.js`, with `submit.js` and `withdraw.js`) that sits in front of the game's static files. The game calls only its own site (`/api/submit`, `/api/withdraw`), so no CORS and no change to the CSP. [`wrangler.jsonc`](wrangler.jsonc) declares the Worker, the `dist/` assets and the database binding. What is stored, and why: [docs/DESIGN.md §6](docs/DESIGN.md) and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md). **There are no environment variables or secrets to set**: the only configuration is `wrangler.jsonc`.

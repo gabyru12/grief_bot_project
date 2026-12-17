@@ -33,6 +33,8 @@ This section replaces any item below that conflicts with it (realistic tone, gui
 - [ ] Portuguese translation
 - [ ] Blog article (by 20 Dec): explain the horror direction and why a refusal still holds
 
+- [ ] itch.io version (branch `itch-build`, 17 Dec): ~~apply the migrations, deploy the Worker, build with the site's address~~ (done), upload as a draft, test sending and withdrawing, review consent `c4`, disclose generative AI, then make public
+
 ## Deadlines
 
 From the course assignment, [Project_Icarus_Dilemma.pdf](Project_Icarus_Dilemma.pdf):

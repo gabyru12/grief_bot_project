@@ -1,17 +1,17 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import path from 'node:path';
 import { buildContent } from './scripts/content-lib.mjs';
 
-// The only network rule of the game: everything comes from this site.
-// When the feedback database is chosen, its address is added to connect-src.
-const CSP = [
+// The only network rule of the game: everything comes from this site. The itch.io build (mode "itch") is served by
+// itch.io, so it may also connect to the site that stores the answers.
+const csp = (apiOrigin: string) => [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
   "media-src 'self'",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${apiOrigin}`.trim(),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",
@@ -26,8 +26,18 @@ function buildVersion(now = new Date()): string {
   return `${now.getUTCFullYear()}.${two(now.getUTCMonth() + 1)}.${two(now.getUTCDate())}.${two(now.getUTCHours())}${two(now.getUTCMinutes())}`;
 }
 
+/** The address of the site that stores the answers, for the itch.io build (ITCH_API_URL, e.g. in .env.itch). */
+function apiOrigin(mode: string): string {
+  if (mode !== 'itch') return '';
+  const value = loadEnv(mode, process.cwd(), 'ITCH_').ITCH_API_URL;
+  if (!value || !URL.canParse(value) || new URL(value).protocol !== 'https:') {
+    throw new Error('The itch.io build needs ITCH_API_URL=https://your-site (in .env.itch or the environment).');
+  }
+  return new URL(value).origin;
+}
+
 /** Turns content/ and customization/ into public/generated/ on every start, build and edit. */
-function contentPlugin(): Plugin {
+function contentPlugin(origin: string): Plugin {
   let isBuild = false;
   return {
     name: 'icarus-content',
@@ -57,14 +67,22 @@ function contentPlugin(): Plugin {
     transformIndexHtml(html) {
       // The CSP tag is only added to the built site; the dev server needs its own live-reload connection.
       if (!isBuild) return html;
-      return html.replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
+      return html.replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="${csp(origin)}" />`);
     },
   };
 }
 
-export default defineConfig({
-  base: './',
-  define: { __APP_VERSION__: JSON.stringify(buildVersion()) },
-  plugins: [contentPlugin()],
-  server: { port: 5173, strictPort: true },
+export default defineConfig(({ mode }) => {
+  const origin = apiOrigin(mode);
+  return {
+    base: './',
+    define: {
+      __APP_VERSION__: JSON.stringify(buildVersion()),
+      // Empty: the game calls its own site ("api/submit").
+      __API_BASE__: JSON.stringify(origin ? `${origin}/` : ''),
+    },
+    plugins: [contentPlugin(origin)],
+    build: { outDir: mode === 'itch' ? 'dist-itch' : 'dist' },
+    server: { port: 5173, strictPort: true },
+  };
 });

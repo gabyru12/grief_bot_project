@@ -87,6 +87,15 @@ try {
   check('the game page is served as a static file', page.ok && (await page.text()).includes('<div'), String(page.status));
   check('GET on the API is refused', (await fetch(`${BASE}/api/submit`)).status === 405);
 
+  // 0b. The itch.io build calls the API from another site: only itch.io's addresses are allowed.
+  const preflight = (origin) => fetch(`${BASE}/api/submit`, { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'POST' } });
+  let pre = await preflight('https://html-classic.itch.zone');
+  check('itch.io preflight allowed', pre.status === 204 && pre.headers.get('access-control-allow-origin') === 'https://html-classic.itch.zone', String(pre.status));
+  pre = await preflight('https://example.com');
+  check('another site gets no CORS headers', pre.status === 405 && !pre.headers.get('access-control-allow-origin'), String(pre.status));
+  const cross = await fetch(`${BASE}/api/withdraw`, { method: 'POST', headers: { origin: 'https://html.itch.zone', 'content-type': 'application/json' }, body: '{"session_code":"bad"}' });
+  check('itch.io can read the reply, errors included', cross.status === 400 && cross.headers.get('access-control-allow-origin') === 'https://html.itch.zone', String(cross.status));
+
   // 1. A first run is stored and read back.
   let r = await send('submit', record());
   check('first run accepted', r.status === 200 && r.body?.ok === true, JSON.stringify(r));

@@ -87,3 +87,5 @@ Updated 8 Dec 2026 (branch `horror-direction`). The flow, themes and endings are
 - DESIGN sections after §0 predate the horror direction.
 - The run counter was dropped from the saved record on 8 Dec and came back on 9 Dec, with a per-browser code (DESIGN §6.4).
 - DESIGN §6 now describes D1; the `question` field in `reflection.yaml` rows is unused.
+
+**itch.io build (17 Dec, merged into `horror-direction` to be deployed):** `npm run build:itch` makes a version that itch.io can host and that sends answers to the Cloudflare site (README). Not yet tried on itch.io.

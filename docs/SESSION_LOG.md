@@ -2,6 +2,15 @@
 
 What each working session did, newest first. Add an entry at the end of every session. Current state: [STATUS.md](STATUS.md). Everything left: [TODO.md](TODO.md).
 
+## 17 Dec 2026: an itch.io build (branch `itch-build`, merged into `horror-direction`, which deploys it)
+
+- **What:** `npm run build:itch` builds into `dist-itch/` and sends the answers to the site in `ITCH_API_URL` (`.env.itch`); its CSP allows that site. The Worker answers CORS requests from `html-classic.itch.zone` and `html.itch.zone` only. The normal build is unchanged. Consent is now `c4` (itch.io sees the visit). Steps: README, "The itch.io version".
+- **Checked:** `npm run check`, `npm run build`, `npm run test:db` (with three new CORS checks), and an itch build with a dummy address.
+- **Not checked:** anything on itch.io itself (the frame's origin, storage, sound, size), a browser playthrough of this build, the real database. Nothing was deployed or uploaded.
+- **Later the same day:** built for `https://griefbot.pt` and zipped (`dist-itch.zip`). The live site's content matched this branch apart from consent `c4` (live: build 2026.12.11.1507, consent `c3`, no CORS yet).
+- **Database:** no migrations pending on the real one (`wrangler d1 migrations list --remote`).
+- **Next:** upload as a draft and test; review consent `c4`; disclose generative AI on the itch.io page.
+
 ## 11 Dec 2026 (late night): winning Beat Garden ends the game with three endings (branch `with_otto_intro`, nothing committed)
 
 - **Winning Beat Garden** now shows no score or results: the HUD is covered, the music fades and the screen goes black (`silentWin` in `rhythm.ts`, `play_final_minigame` in `triggers.yaml`). OTTO's **back sprite** fades in slowly on the black screen (`finale.ts`: `finaleLayer`, `ottoEnters`, `ottoLeaves`; CSS `.finale`; actions `otto_enters` / `otto_leaves`), trembles, and gives his breakdown (`otto_breakdown` in `dialogue.yaml`: he wanted to keep the friend alive and the player happy, and knows it was not right). The black layer covers the taskbar, so nothing else can be done.
